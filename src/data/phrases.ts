@@ -1,4 +1,5 @@
 import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
+import { LETTER_WORDS, type LetterWord } from './alphabet';
 import { CREATURES, type CreatureInfo } from './creatures';
 
 /**
@@ -66,6 +67,17 @@ function keyLine(item: LearningItem): Line {
   return { id: `key-${item.char}`, text: item.spoken, clip: `${clipName(set, item)}.` };
 }
 
+/** "A is for apple!" Few easy words start with X, so its word ends with the letter instead. */
+function wordLine({ letter, word }: LetterWord): Line {
+  const set = CONTENT_SETS.letters;
+  const item = set.items.find((it) => it.char === letter)!;
+  const make = (said: string) =>
+    word.startsWith(letter.toLowerCase())
+      ? `${said} is for ${word}!`
+      : `${word[0].toUpperCase()}${word.slice(1)} ends with ${said}!`;
+  return { id: `word-${letter}`, text: make(item.spoken), clip: make(clipName(set, item)) };
+}
+
 const praiseLine = (k: number): Line => ({ id: `praise-${k + 1}`, text: PRAISE[k] });
 const tryAgainLine = (k: number): Line => ({ id: `tryagain-${k + 1}`, text: TRY_AGAIN[k] });
 
@@ -80,6 +92,7 @@ export const phrases = {
   finished: (name: string): Line[] => [{ id: 'finished', text: `You did it, ${name}! Great job!`, clip: 'You did it! Great job!' }],
   playgroundIntro: (): Line[] => [{ id: 'playground-intro', text: 'Press any letter or number!' }],
   playgroundKey: (item: LearningItem): Line[] => [keyLine(item)],
+  playgroundWord: (w: LetterWord): Line[] => [wordLine(w)],
   animalsIntro: (): Line[] => [{ id: 'animals-intro', text: 'Tap an animal or a bird!' }],
   creatureSays: (c: CreatureInfo): Line[] => [
     { id: `creature-${c.id}`, text: `The ${c.label.toLowerCase()} says ${c.says.toLowerCase()}!` },
@@ -98,6 +111,7 @@ export function allLines(): Line[] {
     ...phrases.playgroundIntro(),
     ...phrases.animalsIntro(),
     ...CREATURES.flatMap((c) => phrases.creatureSays(c)),
+    ...LETTER_WORDS.map(wordLine),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),
     ...TRY_AGAIN.map((_, k) => tryAgainLine(k)),

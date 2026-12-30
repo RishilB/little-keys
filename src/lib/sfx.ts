@@ -1,4 +1,5 @@
-import type { CreatureId } from '../data/creatures';
+import type { SoundId } from '../data/alphabet';
+import { CREATURES } from '../data/creatures';
 import { RECORDED, recordingUrl, scheduleGenerated } from './creatureSounds';
 
 /** Synthesized sound effects: soft chimes, a crowd cheer, a silly raspberry, plus recorded animal calls. */
@@ -202,15 +203,19 @@ class Sfx {
 
   private creatureOut: AnalyserNode | null = null;
   private creatureGain: GainNode | null = null;
-  private recordings = new Map<CreatureId, Promise<AudioBuffer | null>>();
+  private recordings = new Map<SoundId, Promise<AudioBuffer | null>>();
   private levels = new Float32Array(512);
 
   /** Fetches the recorded calls so the first tap plays without a wait. */
   loadCreatures() {
-    for (const id of Object.keys(RECORDED) as CreatureId[]) void this.recording(id);
+    this.loadSounds(CREATURES.map((c) => c.id));
   }
 
-  private recording(id: CreatureId): Promise<AudioBuffer | null> {
+  loadSounds(ids: SoundId[]) {
+    for (const id of ids) if (id in RECORDED) void this.recording(id);
+  }
+
+  private recording(id: SoundId): Promise<AudioBuffer | null> {
     let loading = this.recordings.get(id);
     if (!loading) {
       loading = fetch(recordingUrl(id))
@@ -226,8 +231,8 @@ class Sfx {
     return loading;
   }
 
-  /** Plays an animal or bird call, replacing any that is still sounding. */
-  creature(id: CreatureId) {
+  /** Plays the sound of an animal, bird or alphabet object, replacing any that is still sounding. */
+  creature(id: SoundId) {
     this.stopCreature();
     const ctx = this.ready();
     if (!ctx) return;
@@ -237,10 +242,9 @@ class Sfx {
     out.connect(meter).connect(ctx.destination);
     this.creatureGain = out;
     this.creatureOut = meter;
-    if (!(id in RECORDED)) {
-      scheduleGenerated(ctx, out, this.noiseBuffer(ctx), id, ctx.currentTime + 0.02);
-      return;
-    }
+    // The train has both: a generated whistle over recorded wheels.
+    scheduleGenerated(ctx, out, this.noiseBuffer(ctx), id, ctx.currentTime + 0.02);
+    if (!(id in RECORDED)) return;
     void this.recording(id).then((buffer) => {
       // Another creature may have been tapped while this one was loading.
       if (!buffer || this.creatureGain !== out) return;

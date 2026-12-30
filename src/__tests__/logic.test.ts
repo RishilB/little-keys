@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { keyEventToChar } from '../lib/keys';
 import { firstIndex, nextIndex, nextRandomIndex } from '../lib/sequence';
-import { addChar, layoutFor, MAX_VISIBLE, type PlacedChar } from '../lib/playground';
+import { addChar, layoutFor, stageBox, MAX_VISIBLE, type PlacedChar } from '../lib/playground';
 
 const key = (key: string, code = '', mods: Partial<KeyboardEvent> = {}) =>
   keyEventToChar({ key, code, ctrlKey: false, metaKey: false, altKey: false, ...mods } as KeyboardEvent);
@@ -90,6 +90,13 @@ describe('playground placement', () => {
         if (layout.orientation === 'sides') expect(Math.abs(it.x - 50)).toBeGreaterThan(23);
         else expect(Math.abs(it.y - 50)).toBeGreaterThan(23);
       }
+      // A letter's scene fits between the resting cells.
+      const box = stageBox(layout);
+      for (const c of layout.cells) {
+        const [cx, cy] = [(c.x / 100) * w, (c.y / 100) * h];
+        const inside = cx > box.left && cx < box.left + box.width && cy > box.top && cy < box.top + box.height;
+        expect(inside).toBe(false);
+      }
       // The spotlight character is much bigger than a resting one.
       expect(layout.spotPx).toBeGreaterThan(layout.cellPx * 2);
     });
@@ -132,18 +139,38 @@ describe('narration lines', () => {
   });
 });
 
+describe('alphabet words', () => {
+  it('gives every letter a word that shows the letter, spoken from a known line', async () => {
+    const { LETTER_WORDS } = await import('../data/alphabet');
+    const { CONTENT_SETS } = await import('../data/characters');
+    const { allLines, phrases } = await import('../data/phrases');
+    expect(LETTER_WORDS.map((w) => w.letter)).toEqual(CONTENT_SETS.letters.items.map((it) => it.char));
+    const known = new Set(allLines().map((l) => l.id));
+    for (const w of LETTER_WORDS) {
+      const letter = w.letter.toLowerCase();
+      expect(w.word.startsWith(letter) || w.word.endsWith(letter), w.word).toBe(true);
+      expect(Boolean(w.creature) !== Boolean(w.thing), w.word).toBe(true);
+      expect(known.has(phrases.playgroundWord(w)[0].id)).toBe(true);
+    }
+    expect(phrases.playgroundWord(LETTER_WORDS[0])[0].text).toBe('ay is for apple!');
+    expect(phrases.playgroundWord(LETTER_WORDS[23])[0].text).toBe('Box ends with X!');
+  });
+
+  it('gives every object a sound', async () => {
+    const { LETTER_WORDS } = await import('../data/alphabet');
+    const { soundLength } = await import('../lib/creatureSounds');
+    for (const { sound, word } of LETTER_WORDS) expect(soundLength(sound), word).toBeGreaterThan(0);
+  });
+});
+
 describe('creature sounds', () => {
   it('gives every creature a sound, and recordings match their stated length', async () => {
     // @ts-expect-error The app has no Node typings; only this test reads files.
     const { readFileSync } = await import('node:fs');
     const { CREATURES } = await import('../data/creatures');
     const { GENERATED, RECORDED } = await import('../lib/creatureSounds');
-    for (const { id } of CREATURES) {
-      const seconds = RECORDED[id];
-      if (seconds === undefined) {
-        expect(GENERATED[id], id).toBeDefined();
-        continue;
-      }
+    for (const { id } of CREATURES) expect(RECORDED[id] ?? GENERATED[id], id).toBeDefined();
+    for (const [id, seconds] of Object.entries(RECORDED)) {
       const wav = readFileSync(`public/sounds/${id}.wav`);
       const bytesPerSecond = wav.readUInt32LE(28);
       expect((wav.length - 44) / bytesPerSecond, id).toBeCloseTo(seconds, 1);

@@ -14,8 +14,9 @@ npm run build    # typecheck + production build in dist/
 - **Find the Key** – one large character; the child presses the matching key. Numbers (0–9) or
   Alphabets (A–Z), In Order (ends with a celebration) or Random (never the same twice in a row,
   runs until a grown-up leaves).
-- **Keyboard Playground** – every letter or number pops onto the canvas and is spoken. At most 9
-  are visible; the oldest fade out.
+- **Keyboard Playground** – every letter or number pops onto the canvas and is spoken. Each letter
+  then brings its word to life ("A is for apple!"); tap the object to see it again. At most 9
+  characters are visible; the oldest fade out.
 - **Animals & Birds** – tap a sticker and that animal or bird comes to life, moving around its
   habitat and making its sound. Tap it again to hear it again.
 
@@ -27,7 +28,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 241 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 268 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; Vercel deploys it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -42,7 +43,9 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/avatars.ts`, `src/components/Avatar.tsx` | Avatar list and their SVG artwork |
 | `src/data/creatures.ts` | Animals and birds: names, sounds as words, habitats |
 | `src/components/Creature.tsx`, `src/components/creature/*` | Their jointed SVG artwork, landscapes and motion (`creature.css`) |
-| `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion and parrot are still generated |
+| `src/data/alphabet.ts` | The word and object for each letter |
+| `src/components/alphabet/*` | The objects' SVG artwork, motion (`things.css`) and stage |
+| `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot and most alphabet effects are generated |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/playground.ts` | Non-overlapping placement and fade-out for the playground |

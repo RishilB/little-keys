@@ -1,4 +1,4 @@
-import type { CreatureId } from '../data/creatures';
+import type { SoundId } from '../data/alphabet';
 
 /**
  * Animal and bird sounds. Most are real recordings; the rest are generated.
@@ -24,6 +24,8 @@ interface Call {
   vibrato?: [number, number];
   attack?: number;
   gain?: number;
+  /** Only air, no voice: splashes, crunches, wind. `breath` sets how much. */
+  airy?: boolean;
 }
 
 interface Sound {
@@ -44,8 +46,43 @@ const squawk = (at: number, dur: number): Call => ({
   attack: 0.02,
 });
 
-/** Stand-ins for creatures that don't have a real recording yet. */
-export const GENERATED: Partial<Record<CreatureId, Sound>> = {
+/** A burst of filtered noise. */
+const air = (at: number, dur: number, hz: Curve, more: Partial<Call> = {}): Call => ({
+  at,
+  dur,
+  pitch: flat(100),
+  airy: true,
+  breath: 1,
+  mouth: [[hz, 1]],
+  attack: Math.min(0.02, dur / 4),
+  ...more,
+});
+
+/** A soft pure tone. */
+const tone = (at: number, dur: number, pitch: Curve, more: Partial<Call> = {}): Call => ({
+  at,
+  dur,
+  pitch,
+  wave: 'sine',
+  attack: 0.015,
+  ...more,
+});
+
+const chime = (notes: number[], gap: number, dur: number, wave: OscillatorType = 'triangle'): Call[] =>
+  notes.map((hz, i) => tone(i * gap, dur, flat(hz), { wave }));
+
+/** Hooves on a path: alternating "clip" and "clop". */
+const hooves = (count: number, gap: number): Call[] =>
+  Array.from({ length: count }, (_, i) => [
+    tone(i * gap, 0.07, i % 2 ? [[0, 760], [1, 430]] : [[0, 980], [1, 560]], { attack: 0.003 }),
+    air(i * gap, 0.05, flat(i % 2 ? 1100 : 1500), { gain: 0.8, attack: 0.003 }),
+  ]).flat();
+
+/**
+ * Sounds made by the app: stand-ins for animals without a real recording yet,
+ * and simple effects for the alphabet objects, timed to match things.css.
+ */
+export const GENERATED: Partial<Record<SoundId, Sound>> = {
   lion: {
     level: 2.8,
     calls: [
@@ -61,13 +98,56 @@ export const GENERATED: Partial<Record<CreatureId, Sound>> = {
     ],
   },
   parrot: { level: 1.7, calls: [squawk(0, 0.3), squawk(0.42, 0.45)] },
+  apple: {
+    level: 4.5,
+    calls: [0, 0.05, 0.09, 0.15, 0.19].map((d, i) => air(0.12 + d, 0.05, flat(i % 2 ? 3200 : 1900), { gain: 1 - i * 0.12, attack: 0.003 })),
+  },
+  // One boing each time the ball lands.
+  ball: { level: 0.9, calls: [0, 0.9, 1.8].map((at) => tone(at, 0.34, [[0, 170], [0.3, 390], [1, 250]], { vibrato: [19, 0.12], wave: 'triangle' })) },
+  // No made-up bleats or neighs: a little bell and trotting hooves until there are recordings.
+  goat: { level: 0.55, calls: [0, 0.42, 0.84].flatMap((at) => [tone(at, 0.5, flat(1760)), tone(at, 0.4, flat(2637), { gain: 0.5 })]) },
+  horse: { level: 0.9, calls: hooves(8, 0.2) },
+  zebra: { level: 0.9, calls: hooves(6, 0.25) },
+  icecream: { level: 4, calls: [0.1, 0.8, 1.5].map((at) => air(at, 0.32, [[0, 900], [0.6, 2600], [1, 3200]], { flutter: [38, 0.6], attack: 0.08 })) },
+  juice: {
+    level: 4.8,
+    calls: [air(0, 1.75, [[0, 700], [1, 1500]], { flutter: [17, 0.8], attack: 0.1 }), air(1.75, 0.45, [[0, 500], [1, 900]], { flutter: [26, 1], gain: 1.3 })],
+  },
+  kite: { level: 3.4, calls: [air(0, 1.9, [[0, 400], [0.35, 1500], [0.6, 700], [0.85, 1700], [1, 500]], { attack: 0.4 })] },
+  moon: { level: 0.5, calls: chime([784, 659.3, 784, 659.3, 523.3], 0.42, 0.9, 'sine') },
+  queen: { level: 0.42, calls: [...[523.3, 523.3, 523.3].map((hz, i) => tone(i * 0.16, 0.15, flat(hz), { wave: 'triangle' })), ...[659.3, 784, 1046.5].map((hz) => tone(0.5, 1, flat(hz), { wave: 'triangle' }))] },
+  sun: { level: 0.5, calls: chime([392, 523.3, 659.3, 784, 1046.5], 0.14, 0.7) },
+  // "Choo choo": three whistle notes together, over the recorded wheels.
+  train: {
+    level: 0.5,
+    calls: [
+      ...[[0, 0.3], [0.45, 0.75]].flatMap(([at, dur]) => [
+        ...[311, 370, 466].map((hz) => tone(at, dur, [[0, hz * 0.94], [0.15, hz], [0.8, hz], [1, hz * 0.95]], { wave: 'triangle', attack: 0.05 })),
+        air(at, dur, flat(2200), { gain: 0.35, attack: 0.05 }),
+      ]),
+    ],
+  },
+  umbrella: {
+    level: 2.2,
+    calls: [
+      air(0, 0.3, [[0, 500], [0.5, 1500], [1, 500]], { gain: 1.5 }),
+      ...[0.6, 0.72, 0.9, 1.0, 1.17, 1.32, 1.4, 1.58].map((at, i) => tone(at, 0.05, [[0, 520 + (i % 3) * 120], [1, 300]], { gain: 0.35, attack: 0.003 })),
+    ],
+  },
+  van: { level: 0.42, calls: [0, 0.45].flatMap((at) => [415, 523].map((hz) => tone(at, 0.28, flat(hz), { wave: 'square', mouth: [[flat(900), 1], [flat(480), 1]] }))) },
+  whale: {
+    level: 1.8,
+    calls: [air(0, 1.5, [[0, 1200], [0.2, 3000], [1, 900]], { attack: 0.08 }), tone(0.7, 1.4, [[0, 190], [0.4, 330], [1, 150]], { gain: 0.35, attack: 0.3, vibrato: [4, 0.03] })],
+  },
+  box: { level: 1, calls: [air(0, 0.08, flat(700), { gain: 1.4 }), tone(0.05, 0.5, [[0, 190], [0.45, 760], [1, 560]], { vibrato: [14, 0.08], wave: 'triangle' })] },
+  yoyo: { level: 1.1, calls: [0, 1.2].map((at) => tone(at, 1.15, [[0, 620], [0.5, 230], [1, 620]], { wave: 'triangle', attack: 0.08, gain: 0.7 })) },
 };
 
 /**
  * Real recordings in public/sounds/<id>.wav and their length in seconds.
  * Sources and licences are in public/sounds/CREDITS.md.
  */
-export const RECORDED: Partial<Record<CreatureId, number>> = {
+export const RECORDED: Partial<Record<SoundId, number>> = {
   dog: 0.93,
   cat: 1.94,
   cow: 2.02,
@@ -81,12 +161,14 @@ export const RECORDED: Partial<Record<CreatureId, number>> = {
   penguin: 1.6,
   owl: 2.72,
   crow: 1.48,
+  rain: 2.5,
+  train: 2.5,
 };
 
-export const recordingUrl = (id: CreatureId) => `${import.meta.env.BASE_URL}sounds/${id}.wav`;
+export const recordingUrl = (id: SoundId) => `${import.meta.env.BASE_URL}sounds/${id}.wav`;
 
-export function soundLength(id: CreatureId): number {
-  return RECORDED[id] ?? Math.max(0, ...(GENERATED[id]?.calls ?? []).map((c) => c.at + c.dur));
+export function soundLength(id: SoundId): number {
+  return Math.max(RECORDED[id] ?? 0, ...(GENERATED[id]?.calls ?? []).map((c) => c.at + c.dur));
 }
 
 function follow(param: AudioParam, curve: Curve, start: number, dur: number) {
@@ -99,7 +181,7 @@ export function scheduleGenerated(
   ctx: BaseAudioContext,
   out: AudioNode,
   noise: AudioBuffer,
-  id: CreatureId,
+  id: SoundId,
   when: number,
 ): void {
   const sound = GENERATED[id];
@@ -139,13 +221,15 @@ export function scheduleGenerated(
       bus = flutter;
     }
 
-    const voice = ctx.createOscillator();
-    voice.type = call.wave ?? 'sawtooth';
-    follow(voice.frequency, call.pitch, start, call.dur);
-    if (call.vibrato) lfo(call.vibrato[0], call.vibrato[1] * call.pitch[0][1], voice.frequency);
-    run(voice);
-
-    const sources: AudioNode[] = [voice];
+    const sources: AudioNode[] = [];
+    if (!call.airy) {
+      const voice = ctx.createOscillator();
+      voice.type = call.wave ?? 'sawtooth';
+      follow(voice.frequency, call.pitch, start, call.dur);
+      if (call.vibrato) lfo(call.vibrato[0], call.vibrato[1] * call.pitch[0][1], voice.frequency);
+      run(voice);
+      sources.push(voice);
+    }
     if (call.breath) {
       const air = ctx.createBufferSource();
       air.buffer = noise;

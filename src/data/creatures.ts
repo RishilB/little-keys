@@ -18,7 +18,7 @@ export type CreatureId =
 /** How the creature gets around once it is on the stage. */
 export type Movement = 'walk' | 'sit' | 'fly' | 'swim' | 'waddle';
 
-export type Habitat = 'farm' | 'savanna' | 'jungle' | 'pond' | 'night' | 'ice';
+export type Habitat = 'farm' | 'savanna' | 'jungle' | 'pond' | 'night' | 'ice' | 'sea' | 'rain' | 'play';
 
 export interface CreatureInfo {
   id: CreatureId;

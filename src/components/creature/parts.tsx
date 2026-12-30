@@ -177,10 +177,22 @@ interface LegProps {
   color: string;
   lower?: string;
   foot: { kind: 'paw' | 'hoof' | 'pad'; color: string };
+  /** Colour of stripes around the leg. */
+  bands?: string;
+}
+
+/** Stripes across a limb segment, a little narrower than the limb. */
+function Bands({ len, a, b, color }: { len: number; a: number; b: number; color: string }) {
+  let d = '';
+  for (let y = 5; y < len - 2; y += 9) {
+    const w = (a + (b - a) * Math.min(1, (y / len) * 1.4)) * 0.92;
+    d += `M${r1(-w)} ${r1(y)}Q0 ${r1(y + 4)} ${r1(w)} ${r1(y)}`;
+  }
+  return <path d={d} stroke={color} strokeWidth={3.6} fill="none" />;
 }
 
 /** A three-jointed leg. CSS swings each joint in turn, so the foot plants, pushes back, folds and reaches. */
-export function Leg({ x, hind = false, shape, phase, color, lower = color, foot }: LegProps) {
+export function Leg({ x, hind = false, shape, phase, color, lower = color, foot, bands }: LegProps) {
   const { len, w, bend } = shape;
   const rad = Math.PI / 180;
   const abs = [bend[0], bend[0] + bend[1], bend[0] + bend[1] + bend[2]];
@@ -201,9 +213,11 @@ export function Leg({ x, hind = false, shape, phase, color, lower = color, foot 
                   </g>
                 </g>
                 <Part d={taper(len[2], w[2], w[3])} fill={lower} shade={0.5} limb />
+                {bands && <Bands len={len[2]} a={w[2]} b={w[3]} color={bands} />}
               </g>
             </g>
             <Part d={taper(len[1], w[1], w[2])} fill={color} shade={0.5} limb />
+            {bands && <Bands len={len[1]} a={w[1]} b={w[2]} color={bands} />}
           </g>
         </g>
       </g>

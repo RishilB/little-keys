@@ -1,0 +1,942 @@
+/* Motion for the alphabet objects. Idle motion always runs; `.act` plays the
+   big moment once, timed to match the sound in lib/creatureSounds.ts. */
+
+.act .ground-shadow {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sway-slow {
+  animation: sway-slow 3.4s ease-in-out infinite;
+}
+
+@keyframes sway-slow {
+  0%,
+  100% {
+    transform: rotate(-2deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+/* Moon and sun come up from behind the hills. */
+.rise {
+  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.3, 1.1);
+}
+
+.act .rise {
+  animation: none;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(260px);
+  }
+}
+
+/* Apple: drops and wobbles, then loses a bite. */
+.apple {
+  animation: apple-drop 0.9s ease-out;
+}
+
+.act .apple {
+  animation: apple-bite 0.7s ease-out;
+}
+
+@keyframes apple-drop {
+  0% {
+    transform: translateY(-300px);
+    animation-timing-function: ease-in;
+  }
+  45% {
+    transform: scale(1.1, 0.88);
+  }
+  62% {
+    transform: translateY(-34px) rotate(-5deg);
+    animation-timing-function: ease-in;
+  }
+  80% {
+    transform: scale(1.04, 0.96) rotate(4deg);
+  }
+}
+
+@keyframes apple-bite {
+  0%,
+  100% {
+    transform: none;
+  }
+  25% {
+    transform: rotate(-9deg) scale(0.95, 1.03);
+  }
+  60% {
+    transform: rotate(5deg);
+  }
+}
+
+.leaf {
+  animation: sway-slow 1.7s ease-in-out infinite;
+}
+
+.bitten,
+.crumb,
+.act .whole {
+  opacity: 0;
+}
+
+.act .whole {
+  animation: vanish 0.16s step-end;
+}
+
+.act .bitten {
+  opacity: 1;
+  animation: appear 0.16s step-end;
+}
+
+@keyframes vanish {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.act .crumb {
+  animation: crumb 0.7s ease-in 0.14s;
+}
+
+@keyframes crumb {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.9;
+    transform: translate(var(--x), var(--y));
+  }
+}
+
+/* Ball: rolls along, then bounces. */
+.roll {
+  animation: turn 2.4s linear infinite;
+}
+
+@keyframes turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.act .bounce {
+  animation: bounce 0.9s infinite;
+}
+
+@keyframes bounce {
+  0%,
+  100% {
+    transform: scale(1.18, 0.8);
+    animation-timing-function: ease-out;
+  }
+  10% {
+    transform: scale(0.96, 1.05);
+    animation-timing-function: cubic-bezier(0.2, 0.6, 0.5, 1);
+  }
+  52% {
+    transform: translateY(-118px);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.4);
+  }
+  92% {
+    transform: scale(0.96, 1.05);
+  }
+}
+
+.is-ball .act .ground-shadow {
+  animation: bounce-shadow 0.9s ease-in-out infinite;
+}
+
+@keyframes bounce-shadow {
+  0%,
+  100% {
+    transform: scale(1.15);
+  }
+  52% {
+    transform: scale(0.6);
+  }
+}
+
+/* Ice cream: three licks, each leaving a little less. */
+.act .scoop-top {
+  transform: scale(0.5);
+  animation: licks 2.1s ease-in-out;
+}
+
+.act .scoops {
+  transform: scale(0.94);
+  animation: lick-push 0.7s ease-in-out 3;
+}
+
+@keyframes licks {
+  0% {
+    transform: none;
+  }
+  14%,
+  33% {
+    transform: scale(0.84);
+  }
+  48%,
+  66% {
+    transform: scale(0.67);
+  }
+  81%,
+  100% {
+    transform: scale(0.5);
+  }
+}
+
+@keyframes lick-push {
+  0%,
+  100% {
+    transform: none;
+  }
+  35% {
+    transform: rotate(-6deg) scale(1.03, 0.95);
+  }
+}
+
+.drip {
+  animation: drip 2.6s ease-in calc(var(--n) * -1.3s) infinite;
+}
+
+@keyframes drip {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(88px);
+    opacity: 0;
+  }
+}
+
+/* Juice: slurped down to the last drop. */
+.act .juice-level {
+  transform: translateY(116px);
+  animation: slurp 2.1s linear;
+}
+
+@keyframes slurp {
+  from {
+    transform: none;
+  }
+}
+
+.bubble {
+  animation: bubble 1.7s ease-in calc(var(--n) * -0.37s) infinite;
+}
+
+@keyframes bubble {
+  0% {
+    transform: none;
+    opacity: 0;
+  }
+  15%,
+  80% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(-84px);
+    opacity: 0;
+  }
+}
+
+/* Kite: rides the wind, then swoops. */
+.kite {
+  animation: kite-float 3.2s ease-in-out infinite;
+}
+
+.act .kite {
+  animation: kite-swoop 1.9s ease-in-out, kite-float 3.2s ease-in-out 1.9s infinite;
+}
+
+@keyframes kite-float {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translate(10px, -12px) rotate(6deg);
+  }
+}
+
+@keyframes kite-swoop {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  30% {
+    transform: translate(-46px, 44px) rotate(-30deg);
+  }
+  65% {
+    transform: translate(52px, -20px) rotate(28deg);
+  }
+}
+
+.kite-tail {
+  animation: kite-tail 1.1s ease-in-out calc(var(--n) * 0.16s) infinite alternate;
+}
+
+@keyframes kite-tail {
+  from {
+    transform: rotate(-15deg);
+  }
+  to {
+    transform: rotate(19deg);
+  }
+}
+
+/* Moon: a big yawn, then asleep. */
+.moon-lid,
+.moon-yawn,
+.zeds,
+.act .moon-eye {
+  opacity: 0;
+}
+
+.act .moon-lid {
+  opacity: 1;
+  animation: appear 0.5s step-end;
+}
+
+.act .moon-eye {
+  animation: vanish 0.5s step-end;
+}
+
+.act .moon-yawn {
+  animation: yawn 1.6s ease-in-out;
+}
+
+.act .moon-smile {
+  animation: yawn-smile 1.6s step-end;
+}
+
+@keyframes yawn {
+  0% {
+    opacity: 1;
+    transform: scale(0.2);
+  }
+  45%,
+  65% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  99% {
+    opacity: 1;
+    transform: scale(0.3, 0.1);
+  }
+}
+
+@keyframes yawn-smile {
+  0% {
+    opacity: 0;
+  }
+  98% {
+    opacity: 1;
+  }
+}
+
+.act .zeds {
+  opacity: 1;
+  animation: appear 1.7s step-end;
+}
+
+.zed {
+  animation: zed 2.4s ease-in-out calc(var(--n) * 0.5s) infinite;
+}
+
+@keyframes zed {
+  0%,
+  100% {
+    opacity: 0.15;
+    transform: none;
+  }
+  50% {
+    opacity: 1;
+    transform: translate(5px, -10px);
+  }
+}
+
+.is-moon .scene-sun,
+.is-sun .scene-sun,
+.is-kite .scene-sun,
+.scene-rain .scene-sun {
+  display: none;
+}
+
+/* Nest: the babies pop up; beaks follow the sound. */
+.baby {
+  transform: translateY(20px);
+  animation: baby-peek 2.6s ease-in-out calc(var(--n) * -0.8s) infinite;
+}
+
+.act .baby {
+  transform: translateY(-6px);
+  animation: baby-pop 0.55s ease-in-out calc(var(--n) * 0.12s) 4;
+}
+
+@keyframes baby-peek {
+  50% {
+    transform: translateY(10px);
+  }
+}
+
+@keyframes baby-pop {
+  0%,
+  100% {
+    transform: translateY(-2px);
+  }
+  50% {
+    transform: translateY(-20px);
+  }
+}
+
+.beak-top {
+  transform: translateY(calc(var(--mouth) * -9px));
+}
+
+.beak-in {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  transform: scaleY(var(--mouth));
+}
+
+/* Queen: a royal wave. */
+.wave-arm {
+  transform: rotate(14deg);
+}
+
+.act .wave-arm {
+  transform: rotate(-6deg);
+  transition: transform 0.3s ease;
+}
+
+.wave-hand {
+  animation: wave-hand 1.5s ease-in-out infinite;
+}
+
+.act .wave-hand {
+  animation-duration: 0.55s;
+}
+
+@keyframes wave-hand {
+  0%,
+  100% {
+    transform: rotate(-16deg);
+  }
+  50% {
+    transform: rotate(24deg);
+  }
+}
+
+.blink-pair {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink-pair 3.8s linear infinite;
+}
+
+@keyframes blink-pair {
+  0%,
+  93%,
+  99% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+.twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 1.6s ease-in-out calc(var(--n) * -0.43s) infinite;
+}
+
+@keyframes twinkle {
+  0%,
+  100% {
+    transform: scale(0.25);
+    opacity: 0.3;
+  }
+  50% {
+    transform: scale(1.1) rotate(20deg);
+    opacity: 1;
+  }
+}
+
+/* Rain and umbrella. */
+.drop {
+  animation: fall 1.1s linear infinite;
+}
+
+.splash {
+  opacity: 0;
+  animation: splash 1.1s linear infinite;
+}
+
+@keyframes fall {
+  0% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  78% {
+    transform: translateY(var(--fall));
+    opacity: 1;
+  }
+  79%,
+  100% {
+    transform: translateY(var(--fall));
+    opacity: 0;
+  }
+}
+
+@keyframes splash {
+  0%,
+  77% {
+    opacity: 0;
+    transform: none;
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+}
+
+.ripple {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ripple 1.5s ease-out calc(var(--n) * -0.5s) infinite;
+}
+
+@keyframes ripple {
+  from {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+.cloud {
+  animation: cloud-drift 4s ease-in-out infinite;
+}
+
+.act .cloud {
+  animation-duration: 1.2s;
+}
+
+@keyframes cloud-drift {
+  50% {
+    transform: translate(8px, -4px);
+  }
+}
+
+.canopy {
+  transform: scale(0.15, 1.55);
+}
+
+.act .canopy {
+  transform: none;
+  animation: umbrella-open 0.55s ease-out;
+}
+
+@keyframes umbrella-open {
+  0% {
+    transform: scale(0.15, 1.55);
+  }
+  55% {
+    transform: scale(1.12, 0.9);
+  }
+  80% {
+    transform: scale(0.96, 1.04);
+  }
+}
+
+.umbrella-rain {
+  opacity: 0;
+}
+
+.act .umbrella-rain {
+  opacity: 1;
+  transition: opacity 0.4s ease 0.4s;
+}
+
+/* Sun: rays turn; a beaming smile. */
+.rays {
+  animation: turn 16s linear infinite;
+}
+
+.act .rays {
+  animation-duration: 5s;
+}
+
+.sun-smile {
+  transform: scale(0.8, 0.45);
+}
+
+.act .sun-smile {
+  transform: scale(1.12);
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Train and van. One wheel turn covers 214 units; the ground keeps pace. */
+.is-train {
+  --step: 1.1s;
+  --tile: 1.87;
+}
+
+.is-van {
+  --step: 0.9s;
+  --tile: 1.87;
+}
+
+.wheel {
+  animation: turn calc(var(--step) * var(--turn)) linear infinite;
+}
+
+.sleepers {
+  animation: sleepers calc(var(--step) * 40 / 214) linear infinite;
+}
+
+@keyframes sleepers {
+  to {
+    stroke-dashoffset: 40;
+  }
+}
+
+.road-line {
+  animation: road-line calc(var(--step) * 80 / 214) linear infinite;
+}
+
+@keyframes road-line {
+  to {
+    stroke-dashoffset: 80;
+  }
+}
+
+.rod {
+  animation: rod var(--step) linear infinite;
+}
+
+/* A point 19 units from the wheel centre, going round with the wheel. */
+@keyframes rod {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  12.5% {
+    transform: translate(-13.4px, -5.6px);
+  }
+  25% {
+    transform: translate(-19px, -19px);
+  }
+  37.5% {
+    transform: translate(-13.4px, -32.4px);
+  }
+  50% {
+    transform: translate(0, -38px);
+  }
+  62.5% {
+    transform: translate(13.4px, -32.4px);
+  }
+  75% {
+    transform: translate(19px, -19px);
+  }
+  87.5% {
+    transform: translate(13.4px, -5.6px);
+  }
+}
+
+.chug,
+.van-bob {
+  animation: chug 0.275s ease-in-out infinite;
+}
+
+@keyframes chug {
+  50% {
+    transform: translateY(-2px);
+  }
+}
+
+.puff {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: puff 2s ease-out calc(var(--n) * -0.4s) infinite;
+}
+
+@keyframes puff {
+  0% {
+    transform: scale(0.4);
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate(-190px, -78px) scale(2.4);
+    opacity: 0;
+  }
+}
+
+.beam,
+.toot {
+  opacity: 0;
+}
+
+.act .beam {
+  animation: beep 0.45s linear 2;
+}
+
+.act .toot {
+  animation: beep 0.45s linear 2;
+}
+
+@keyframes beep {
+  0%,
+  65% {
+    opacity: 0.8;
+  }
+  66%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Whale: rolls in the swell, then blows. */
+.is-whale {
+  --step: 2.4s;
+  --tile: 3;
+}
+
+.whale {
+  animation: whale-roll 3.2s ease-in-out infinite;
+}
+
+.act .whale {
+  animation: whale-surface 1.8s ease-in-out, whale-roll 3.2s ease-in-out 1.8s infinite;
+}
+
+@keyframes whale-roll {
+  0%,
+  100% {
+    transform: translateY(8px) rotate(2deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(-3deg);
+  }
+}
+
+@keyframes whale-surface {
+  0%,
+  100% {
+    transform: translateY(8px) rotate(2deg);
+  }
+  35%,
+  60% {
+    transform: translateY(-16px) rotate(-7deg);
+  }
+}
+
+.fluke {
+  animation: fluke 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes fluke {
+  from {
+    transform: rotate(-10deg);
+  }
+  to {
+    transform: rotate(12deg);
+  }
+}
+
+.spout {
+  transform-origin: 262px 130px;
+  transform: scaleY(0);
+}
+
+.act .spout {
+  animation: spout 1.8s ease-out;
+}
+
+@keyframes spout {
+  0% {
+    transform: scale(0.3, 0);
+    opacity: 1;
+  }
+  25% {
+    transform: translateY(-14px) scale(1.05);
+  }
+  35%,
+  60% {
+    transform: translateY(-20px) scale(0.98, 0.93);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.1, 0.4);
+    opacity: 0;
+  }
+}
+
+.waves {
+  animation: waves 1.8s linear infinite;
+}
+
+.waves.slow {
+  animation-duration: 2.6s;
+}
+
+@keyframes waves {
+  to {
+    transform: translateX(-100px);
+  }
+}
+
+/* Box: rattles shut, then the X jumps out. */
+.pop-x {
+  transform: translateY(30px) scale(0.6);
+  opacity: 0;
+}
+
+.act .pop-x {
+  opacity: 1;
+  transform: translateY(-84px);
+  animation: pop-x 0.75s ease-out;
+}
+
+@keyframes pop-x {
+  0% {
+    transform: translateY(30px) scale(0.6);
+  }
+  50% {
+    transform: translateY(-122px) scale(1.05, 1.1);
+  }
+  75% {
+    transform: translateY(-70px) scale(1.06, 0.94);
+  }
+}
+
+.wiggle-x {
+  animation: wiggle-x 1.3s ease-in-out infinite;
+}
+
+@keyframes wiggle-x {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+.flap-l,
+.flap-r {
+  animation: flap-rattle 0.5s ease-in-out infinite alternate;
+}
+
+@keyframes flap-rattle {
+  60% {
+    transform: none;
+  }
+  to {
+    transform: rotate(var(--rattle, -7deg));
+  }
+}
+
+.flap-r {
+  --rattle: 7deg;
+}
+
+.act .flap-l,
+.act .flap-r {
+  animation: none;
+  transition: transform 0.25s ease-out;
+}
+
+.act .flap-l {
+  transform: rotate(-142deg);
+}
+
+.act .flap-r {
+  transform: rotate(142deg);
+}
+
+/* Yo-yo: down and back up. */
+.act .yoyo {
+  animation: yoyo 1.2s infinite;
+}
+
+@keyframes yoyo {
+  0%,
+  100% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.8, 0.6);
+  }
+  50% {
+    transform: translateY(146px);
+    animation-timing-function: cubic-bezier(0.2, 0.4, 0.5, 1);
+  }
+}
+
+.spin {
+  animation: sway-slow 1.6s ease-in-out infinite;
+}
+
+.act .spin {
+  animation: turn 0.6s linear infinite;
+}
+
+/* Hoofed animals. */
+.is-goat {
+  --step: 0.85s;
+  --tile: 4;
+}
+
+.is-horse {
+  --step: 0.8s;
+  --tile: 3;
+}
+
+.is-zebra {
+  --step: 1s;
+  --tile: 3.3;
+}
+
+.is-goat .creature,
+.is-horse .creature {
+  animation: canter var(--step) ease-in-out infinite;
+}
+
+.is-horse .tail {
+  animation-duration: 0.5s;
+}
+
+@keyframes canter {
+  0%,
+  100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: translateY(-3%) rotate(1.8deg);
+  }
+}

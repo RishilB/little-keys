@@ -4,6 +4,7 @@ import { Backdrop, Foreground } from '../components/creature/Scene';
 import { ParentBar } from '../components/ParentBar';
 import { CREATURES, creatureInfo, type CreatureId } from '../data/creatures';
 import { phrases } from '../data/phrases';
+import { useMouth } from '../hooks/useMouth';
 import { soundLength } from '../lib/creatureSounds';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
@@ -35,21 +36,7 @@ export function AnimalFriends({ onHome, onOpenSettings }: Props) {
   }, []);
 
   // Move the mouth with the loudness of the call.
-  useEffect(() => {
-    const el = stage.current;
-    if (!calling || !el) return;
-    let mouth = 0;
-    let frame = requestAnimationFrame(function follow(now) {
-      const target = sfx.enabled ? sfx.creatureLevel() : 0.4 + 0.4 * Math.sin(now / 90);
-      mouth += (target - mouth) * 0.35;
-      el.style.setProperty('--mouth', mouth.toFixed(3));
-      frame = requestAnimationFrame(follow);
-    });
-    return () => {
-      cancelAnimationFrame(frame);
-      el.style.setProperty('--mouth', '0');
-    };
-  }, [calling, current]);
+  useMouth(stage, calling, current);
 
   /** Sound first, straight away; then the voice names it. A new tap replaces both. */
   const play = (id: CreatureId) => {

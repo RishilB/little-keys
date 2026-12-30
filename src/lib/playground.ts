@@ -38,6 +38,18 @@ export interface Layout {
 
 /** Visible characters before the oldest start fading out. */
 export const MAX_VISIBLE = 9;
+/**
+ * Where a letter's living scene goes: the middle of the canvas, clear of the
+ * resting keys. A CSS box in px.
+ */
+export function stageBox({ width, height, orientation }: Layout) {
+  const gap = 12;
+  const free = 1 - 2 * SIDE_SHARE;
+  const w = orientation === 'sides' ? width * free - gap : width - 2 * gap;
+  const h = orientation === 'sides' ? Math.min(height - 2 * gap, w * 1.05) : height * free - gap;
+  return { left: (width - w) / 2, top: (height - h) / 2, width: w, height: h };
+}
+
 /** Share of the canvas given to each side column (or band). */
 const SIDE_SHARE = 0.27;
 

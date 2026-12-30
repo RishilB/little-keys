@@ -64,6 +64,28 @@
   --ground-b: #cfe4f1;
 }
 
+.scene-sea {
+  --sky-a: #8fd0ee;
+  --sky-b: #e8f8fd;
+  --ground-a: #5fb2d6;
+  --ground-b: #2f7ba6;
+}
+
+.scene-rain {
+  --sky-a: #8ea3b8;
+  --sky-b: #d5dfe7;
+  --ground-a: #86ab7c;
+  --ground-b: #587f55;
+  --cloud: rgba(255, 255, 255, 0.4);
+}
+
+.scene-play {
+  --sky-a: #dff1fb;
+  --sky-b: #f8fcff;
+  --ground-a: #f7dcae;
+  --ground-b: #e9bf82;
+}
+
 .backdrop,
 .foreground {
   position: absolute;
@@ -200,6 +222,11 @@
   display: block;
   width: 100%;
   overflow: visible;
+}
+
+/* Things pop up where they stand; vehicles drive in like the animals. */
+.creature-btn.move-still {
+  animation: none;
 }
 
 /* Soft contact shadow. */

@@ -71,6 +71,10 @@ function far(h: Habitat) {
       return <path d={HILLS} fill="#d8b878" />;
     case 'jungle':
       return <path d={PEAKS} fill="#8cc3a0" />;
+    case 'sea':
+      return null;
+    case 'rain':
+      return <path d={HILLS} fill="#8fb09a" />;
     default:
       return <path d={HILLS} fill="#a9cfa0" />;
   }
@@ -78,6 +82,7 @@ function far(h: Habitat) {
 
 function near(h: Habitat) {
   switch (h) {
+    case 'rain':
     case 'farm':
       return (
         <>
@@ -133,6 +138,9 @@ function near(h: Habitat) {
 
 function ground(h: Habitat, seed: number) {
   switch (h) {
+    case 'play':
+      return null;
+    case 'sea':
     case 'pond':
       return (
         <path
@@ -147,7 +155,7 @@ function ground(h: Habitat, seed: number) {
     case 'ice':
       return <path d="M20 90q40 -14 90 0M170 70q30 -10 60 0M270 92q40 -14 90 0" stroke="#bcd9ea" strokeWidth={5} strokeLinecap="round" fill="none" />;
     default: {
-      const [a, b] = { savanna: ['#b38a3e', '#cfa856'], night: ['#26315a', '#4a5788'], jungle: ['#2c7443', '#66b377'], farm: ['#4f8a3c', '#83bf66'] }[h];
+      const [a, b] = { savanna: ['#b38a3e', '#cfa856'], night: ['#26315a', '#4a5788'], jungle: ['#2c7443', '#66b377'], farm: ['#4f8a3c', '#83bf66'], rain: ['#4c7f49', '#79a96b'] }[h];
       return (
         <>
           <path d={tufts(seed, 9, 46)} stroke={a} strokeWidth={4} strokeLinecap="round" fill="none" />
@@ -172,6 +180,14 @@ function Strip({ layer, children }: { layer: string; children: ReactNode }) {
 
 /** Landscape layers that slide past at different speeds, as if a camera follows the creature. */
 export const Backdrop = memo(function Backdrop({ habitat }: { habitat: Habitat }) {
+  // A plain, softly lit room: nothing competes with the object.
+  if (habitat === 'play') {
+    return (
+      <div className="backdrop" aria-hidden="true">
+        <span className="scene-ground" />
+      </div>
+    );
+  }
   return (
     <div className="backdrop" aria-hidden="true">
       <span className="scene-sun" />

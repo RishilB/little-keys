@@ -114,7 +114,7 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
               <span>months</span>
             </label>
           </div>
-          <p className="setting-hint">Little Keys is designed for children about 1½ to 3 years old.</p>
+          <p className="setting-hint">Little Keys is designed for children about 2 to 4 years old.</p>
         </fieldset>
 
         <fieldset className="field">

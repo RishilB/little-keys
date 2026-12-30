@@ -1,18 +1,25 @@
 import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { LetterStage } from '../components/alphabet/LetterStage';
 import { Icon } from '../components/Icon';
 import { OnScreenKeyboard } from '../components/OnScreenKeyboard';
 import { ParentBar } from '../components/ParentBar';
-import { KEYBOARD_ROWS, itemForChar } from '../data/characters';
+import { LETTER_WORDS, wordForChar, type LetterWord } from '../data/alphabet';
+import { KEYBOARD_ROWS, colorForChar, itemForChar } from '../data/characters';
 import { phrases } from '../data/phrases';
 import { useCharInput } from '../hooks/useCharInput';
+import { soundLength } from '../lib/creatureSounds';
 import { narrator } from '../lib/narrator';
-import { addChar, layoutFor, type PlacedChar } from '../lib/playground';
+import { addChar, layoutFor, stageBox, type PlacedChar } from '../lib/playground';
 import { sfx } from '../lib/sfx';
 import { useApp } from '../state/AppContext';
 
 const FADE_MS = 700;
 /** How long a new key stays big in the center before gliding to the side. */
 const SPOTLIGHT_MS = 1100;
+/** A letter hands over to its object sooner, so quick little fingers still get to see it. */
+const LETTER_MS = 750;
+/** Time for the object to arrive before its big moment. */
+const ARRIVE_MS = 700;
 const ROWS = [KEYBOARD_ROWS.numbers[0], ...KEYBOARD_ROWS.letters];
 
 interface Props {
@@ -30,6 +37,11 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   const timers = useRef<number[]>([]);
   const [spotlightId, setSpotlightId] = useState<number | null>(null);
   const spotlightTimer = useRef<number | undefined>(undefined);
+
+  // The letter whose object is on stage, how often it has performed, and whether it's sounding.
+  const [stage, setStage] = useState<{ word: LetterWord; key: number; act: number } | null>(null);
+  const [calling, setCalling] = useState(false);
+  const actTimer = useRef<number | undefined>(undefined);
 
   const layout = layoutFor(size.w, size.h);
 
@@ -57,27 +69,67 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   useEffect(() => {
     (document.activeElement as HTMLElement | null)?.blur?.();
     narrator.speak(phrases.playgroundIntro());
+    sfx.loadSounds(LETTER_WORDS.map((w) => w.sound));
     return () => {
       narrator.cancel();
+      sfx.stopCreature();
+      window.clearTimeout(actTimer.current);
       timers.current.forEach((t) => window.clearTimeout(t));
       window.clearTimeout(spotlightTimer.current);
     };
   }, []);
 
+  /** The object's big moment, with its sound. */
+  const perform = (word: LetterWord) => {
+    window.clearTimeout(actTimer.current);
+    setStage((s) => s && { ...s, act: s.act + 1 });
+    setCalling(true);
+    sfx.creature(word.sound);
+    actTimer.current = window.setTimeout(() => setCalling(false), soundLength(word.sound) * 1000 + 150);
+  };
+
+  const leaveStage = () => {
+    window.clearTimeout(actTimer.current);
+    sfx.stopCreature();
+    setStage(null);
+    setCalling(false);
+  };
+
   const handleChar = (char: string) => {
     const item = itemForChar(char);
     if (!item) return;
     sfx.pop();
+    leaveStage();
+    const word = wordForChar(item.char);
     // Each press interrupts the previous name, so speech never queues up.
-    narrator.speak(phrases.playgroundKey(item), { tag: 'playground' });
+    if (word) {
+      // "A is for apple!", and once that's said the apple does its thing.
+      const pressed = performance.now();
+      narrator.speak(phrases.playgroundWord(word), {
+        tag: 'playground',
+        onEnd: () => {
+          const wait = Math.max(0, LETTER_MS + ARRIVE_MS - (performance.now() - pressed));
+          actTimer.current = window.setTimeout(() => perform(word), wait);
+        },
+      });
+    } else {
+      narrator.speak(phrases.playgroundKey(item), { tag: 'playground' });
+    }
     const wasLeaving = new Set(itemsRef.current.filter((it) => it.leaving).map((it) => it.id));
     const next = addChar(itemsRef.current, item.char, layout);
     commit(next);
     removeLater(next.filter((it) => it.leaving && !wasLeaving.has(it.id)).map((it) => it.id));
     // The newest key takes the spotlight; any previous one glides to its spot right away.
-    setSpotlightId(next[next.length - 1].id);
+    const id = next[next.length - 1].id;
+    setSpotlightId(id);
     window.clearTimeout(spotlightTimer.current);
-    spotlightTimer.current = window.setTimeout(() => setSpotlightId(null), SPOTLIGHT_MS);
+    spotlightTimer.current = window.setTimeout(
+      () => {
+        setSpotlightId(null);
+        if (word) setStage({ word, key: id, act: 0 });
+      },
+      word ? LETTER_MS : SPOTLIGHT_MS,
+    );
   };
 
   useCharInput(handleChar, inputEnabled);
@@ -85,6 +137,9 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   const clear = (e: MouseEvent<HTMLButtonElement>) => {
     e.currentTarget.blur();
     const current = itemsRef.current;
+    window.clearTimeout(spotlightTimer.current);
+    narrator.cancel();
+    leaveStage();
     setSpotlightId(null);
     commit(current.map((it) => ({ ...it, leaving: true })));
     removeLater(current.map((it) => it.id));
@@ -94,7 +149,7 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   const spotPx = Math.max(96, layout.spotPx);
   const restScale = Math.max(40, layout.cellPx * 0.72) / spotPx;
   const spotlight = items.find((it) => it.id === spotlightId && !it.leaving);
-  const isEmpty = items.every((it) => it.leaving);
+  const isEmpty = !stage && items.every((it) => it.leaving);
   const showKeyboard = settings.onScreenKeyboard === 'show' || (settings.onScreenKeyboard === 'auto' && coarsePointer);
 
   return (
@@ -114,6 +169,20 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
           )}
           {spotlight && (
             <span key={`halo-${spotlight.id}`} className="spot-halo" style={{ background: spotlight.color }} aria-hidden="true" />
+          )}
+          {stage && (
+            <LetterStage
+              key={stage.key}
+              word={stage.word}
+              color={colorForChar(stage.word.letter)}
+              act={stage.act}
+              calling={calling}
+              style={stageBox(layout)}
+              onTap={() => {
+                narrator.cancel();
+                perform(stage.word);
+              }}
+            />
           )}
           {items.map((it) => (
             <span

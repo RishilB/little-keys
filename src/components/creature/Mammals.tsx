@@ -16,14 +16,16 @@ interface Build {
   markings?: ReactNode;
   tail: ReactNode;
   head: ReactNode;
+  /** Colour of stripes around the legs. */
+  bands?: string;
   /** Drawn over the shoulder, behind the head (a mane). */
   ruff?: ReactNode;
 }
 
 /** Four-legged walk: each hind foot is followed by the fore foot on the same side. */
 function Quadruped({ b }: { b: Build }) {
-  const farLeg = { color: b.far, lower: b.farLower ?? b.far, foot: { ...b.foot, color: b.farLower ?? b.far } };
-  const nearLeg = { color: b.coat, lower: b.lower, foot: b.foot };
+  const farLeg = { bands: b.bands, color: b.far, lower: b.farLower ?? b.far, foot: { ...b.foot, color: b.farLower ?? b.far } };
+  const nearLeg = { bands: b.bands, color: b.coat, lower: b.lower, foot: b.foot };
   return (
     <>
       <Leg x={b.hindX + 16} hind shape={b.hind} phase={0.5} {...farLeg} />
@@ -522,7 +524,215 @@ const ELEPHANT: Build = {
   ),
 };
 
-const BUILDS = { lion: LION, dog: DOG, cat: CAT, cow: COW, sheep: SHEEP, pig: PIG, elephant: ELEPHANT };
+/* ---------- Goat ---------- */
+
+const GOAT: Build = {
+  coat: '#ece4d6',
+  far: '#b5a996',
+  farLower: '#8d7f6d',
+  lower: '#d9cdb9',
+  foot: { kind: 'hoof', color: '#3a302a' },
+  fore: { len: [42, 40, 28], w: [15, 9, 6, 6], bend: [10, -13, 3] },
+  hind: { len: [44, 40, 34], w: [20, 10, 6, 6], bend: [-22, 50, -30] },
+  foreX: 244,
+  hindX: 122,
+  body: [[258, 112], [214, 122], [168, 120], [122, 114], [96, 128], [92, 160], [108, 188], [150, 206], [196, 214], [238, 208], [272, 190], [286, 152], [280, 120]],
+  markings: (
+    <>
+      <path d={smooth([[88, 110], [140, 106], [176, 122], [166, 156], [128, 172], [92, 160]])} fill="#a8733f" />
+      <Texture d={hairs(71, BODY_BOX, 420, -7, 12)} dark="#6b5237" opacity={0.3} />
+    </>
+  ),
+  tail: (
+    <Tail at={[100, 124]}>
+      <Part d={smooth([[6, 6], [-6, -8], [-16, -28], [-24, -26], [-20, -6], [-8, 12]])} fill="#a8733f" />
+    </Tail>
+  ),
+  head: (
+    <Head
+      at={[272, 116]}
+      jawAt={[24, -4]}
+      open={22}
+      behind={
+        <Part d={smooth([[-30, 0], [-12, -24], [6, -48], [28, -46], [32, -16], [22, 22], [2, 50], [-24, 38]])} fill="#ece4d6">
+          <Texture d={hairs(72, [-30, -50, 64, 100], 110, -5, 12)} dark="#6b5237" opacity={0.3} />
+        </Part>
+      }
+      jaw={
+        <>
+          <path d="M-2 -10L36 4L32 12L0 6Z" fill={MOUTH} />
+          <Part d={smooth([[-8, -4], [10, 4], [34, 12], [37, 18], [28, 22], [8, 14], [-8, 6]])} fill="#d9cdb9" />
+          <path d="M14 14Q14 32 22 44Q30 32 30 20Z" fill="#f6f1e6" stroke="#b9ab93" strokeWidth={1} />
+        </>
+      }
+    >
+      <path d="M8 -50Q0 -78 -22 -88Q-2 -92 12 -74Q20 -62 20 -48Z" fill="#8b7a64" stroke="#5f523f" strokeWidth={1} />
+      <path d="M-14 -87l5 4M-6 -84l3 6M2 -76l0 7M8 -66l-2 7" stroke="#5f523f" strokeWidth={1.6} />
+      <Part d={smooth([[-2, -34], [6, -54], [24, -56], [38, -40], [52, -20], [64, -4], [64, 6], [54, 10], [38, 2], [18, -8], [2, -18]])} fill="#ece4d6">
+        <path d={smooth([[0, -60], [22, -60], [34, -42], [26, -28], [6, -22], [-6, -36]])} fill="#a8733f" />
+        <Texture d={hairs(73, [-4, -56, 60, 60], 60, -6, -5)} dark="#6b5237" opacity={0.25} />
+      </Part>
+      <path d="M58 -6q4 1 5 5" stroke="#5b3a30" strokeWidth={3} fill="none" strokeLinecap="round" />
+      <path d="M62 5Q50 5 38 -2" stroke="#5b4433" strokeWidth={1.7} fill="none" strokeLinecap="round" />
+      <Eye x={26} y={-34} r={4.4} iris="#d2a23a" lid="#a8733f" />
+      <rect x={23.4} y={-35} width={5.4} height={2.2} rx={1} fill="#0b0705" />
+      <g className="ear">
+        <Part d={smooth([[8, -44], [-10, -48], [-30, -34], [-28, -26], [-10, -28], [6, -34]])} fill="#8c5d31">
+          <ellipse cx={-14} cy={-36} rx={11} ry={4} fill="#d8a79a" transform="rotate(-22 -14 -36)" />
+        </Part>
+      </g>
+    </Head>
+  ),
+};
+
+/* ---------- Horse and zebra ---------- */
+
+/** Hair along the crest of the neck, falling back (horse) or standing up (zebra). */
+function crest(seed: number, count: number, dx: number, dy: number): string {
+  const rand = rng(seed);
+  let d = '';
+  for (let i = 0; i < count; i++) {
+    const t = rand();
+    const x = 34 - t * 62 + (rand() - 0.5) * 6;
+    const y = -82 + t * 70 + (rand() - 0.5) * 6;
+    const k = 0.6 + rand() * 0.5;
+    d += `M${x.toFixed(1)} ${y.toFixed(1)}q${(dx * k * 0.7).toFixed(1)} ${(dy * k * 0.2).toFixed(1)} ${(dx * k).toFixed(1)} ${(dy * k).toFixed(1)}`;
+  }
+  return d;
+}
+
+const NECK: Pt[] = [[-46, 0], [-22, -26], [4, -56], [26, -80], [46, -72], [44, -44], [32, -10], [18, 28], [-8, 50], [-36, 34]];
+const FACE: Pt[] = [[20, -62], [28, -84], [46, -84], [60, -68], [74, -42], [84, -22], [82, -8], [70, -6], [58, -18], [44, -34], [28, -42]];
+
+function equineHead(o: { coat: string; dark: string; muzzle: string; mane: ReactNode; neckMarks: ReactNode; faceMarks: ReactNode; jaw: string }) {
+  return (
+    <Head
+      at={[276, 122]}
+      jawAt={[48, -34]}
+      open={18}
+      behind={
+        <>
+          <Part d={smooth(NECK)} fill={o.coat}>
+            {o.neckMarks}
+          </Part>
+          {o.mane}
+        </>
+      }
+      jaw={
+        <>
+          <path d="M-4 -8L30 14L26 24L-2 6Z" fill={MOUTH} />
+          <Part d={smooth([[-10, -6], [4, 2], [22, 18], [30, 26], [24, 33], [10, 24], [-8, 8]])} fill={o.jaw} />
+        </>
+      }
+    >
+      <Part d="M24 -76Q20 -96 30 -108Q42 -96 42 -80Z" fill={o.dark} />
+      <Part d={smooth(FACE)} fill={o.coat}>
+        {o.faceMarks}
+        <path d={smooth([[66, -34], [84, -30], [92, -10], [76, 2], [60, -8], [60, -22]])} fill={o.muzzle} />
+      </Part>
+      <ellipse cx={78} cy={-18} rx={2.8} ry={4.4} fill="#1d1210" transform="rotate(-24 78 -18)" />
+      <path d="M80 -8Q70 -8 60 -17" stroke="#1d1210" strokeOpacity={0.7} strokeWidth={1.7} fill="none" strokeLinecap="round" />
+      <Eye x={46} y={-64} r={4.6} iris="#3a2112" lid={o.coat} />
+      <g className="ear">
+        <Part d="M30 -78Q30 -98 42 -110Q52 -96 48 -78Z" fill={o.coat}>
+          <path d="M36 -82Q36 -94 42 -101Q46 -92 44 -82Z" fill="#6b4a40" />
+        </Part>
+      </g>
+    </Head>
+  );
+}
+
+const HORSE: Build = {
+  coat: '#a9683a',
+  far: '#6f4021',
+  lower: '#3d2618',
+  farLower: '#2c1b11',
+  foot: { kind: 'hoof', color: '#2a211d' },
+  fore: { len: [52, 52, 36], w: [19, 12, 7.5, 7], bend: [12, -14, 3] },
+  hind: { len: [54, 50, 44], w: [26, 13, 7.5, 7], bend: [-22, 48, -28] },
+  foreX: 248,
+  hindX: 114,
+  body: [[256, 98], [212, 106], [164, 102], [116, 94], [86, 108], [78, 142], [94, 172], [140, 184], [190, 192], [238, 194], [274, 180], [294, 146], [288, 108]],
+  markings: <Texture d={hairs(81, [60, 80, 260, 130], 420, -9, 4)} dark="#3a1d0b" opacity={0.22} />,
+  tail: (
+    <Tail at={[84, 108]}>
+      <path d={smooth([[6, -4], [-18, -4], [-38, 26], [-44, 74], [-38, 112], [-24, 116], [-18, 70], [-6, 24]])} fill="#2b1a12" />
+      <Texture d={hairs(82, [-42, 4, 30, 80], 60, -4, 30)} dark="#7a5137" opacity={0.5} width={1.4} />
+    </Tail>
+  ),
+  head: equineHead({
+    coat: '#a9683a',
+    dark: '#7d4926',
+    muzzle: '#4c2f22',
+    jaw: '#955a32',
+    mane: (
+      <>
+        <path d={crest(83, 220, -12, 34)} stroke="#24150e" strokeWidth={3} strokeLinecap="round" fill="none" />
+        <path d={crest(84, 90, -12, 32)} stroke="#5a3a28" strokeWidth={1.6} strokeLinecap="round" fill="none" />
+      </>
+    ),
+    neckMarks: <Texture d={hairs(85, [-46, -80, 96, 130], 160, -8, 10)} dark="#3a1d0b" opacity={0.22} />,
+    faceMarks: <path d={smooth([[44, -86], [54, -78], [74, -46], [80, -32], [72, -34], [58, -58]])} fill="#f3ebe0" />,
+  }),
+};
+
+const STRIPE = '#241f20';
+
+const ZEBRA: Build = {
+  ...HORSE,
+  coat: '#f3efe8',
+  far: '#b9b3aa',
+  lower: '#f3efe8',
+  farLower: '#b0aaa1',
+  bands: STRIPE,
+  fore: { len: [50, 48, 32], w: [18, 12, 8, 7], bend: [12, -14, 3] },
+  hind: { len: [52, 46, 40], w: [26, 13, 8, 7], bend: [-22, 48, -28] },
+  markings: (
+    <g stroke={STRIPE} fill="none" strokeLinecap="round">
+      <path d="M272 92Q262 140 276 188M250 92Q236 140 248 196M228 96Q214 144 222 196M206 98Q194 142 200 192M184 98Q176 138 178 186" strokeWidth={9} />
+      <path d="M164 96Q160 128 146 150Q130 168 96 176M144 92Q138 120 120 136Q104 148 78 154M122 88Q114 110 98 120Q88 126 74 128" strokeWidth={8.5} />
+      <path d="M160 186Q160 166 168 150" strokeWidth={6} />
+    </g>
+  ),
+  tail: (
+    <Tail at={[84, 112]}>
+      <path d="M2 -2C-16 6 -20 30 -22 66" stroke="#e7e1d7" strokeWidth={7} strokeLinecap="round" fill="none" />
+      <path d="M-10 8l-8 -4M-14 22l-9 -3M-17 36l-9 -2" stroke={STRIPE} strokeWidth={3.4} />
+      <Part d={smooth([[-27, 58], [-16, 58], [-14, 88], [-22, 106], [-32, 90]])} fill={STRIPE} />
+    </Tail>
+  ),
+  head: equineHead({
+    coat: '#f3efe8',
+    dark: '#c9c3b9',
+    muzzle: '#2b2627',
+    jaw: '#e4dfd6',
+    mane: (
+      <>
+        <path d={crest(86, 200, -9, -15)} stroke={STRIPE} strokeWidth={3} strokeLinecap="round" fill="none" />
+        <path d="M22 -78l-6 -8M4 -58l-8 -8M-14 -36l-8 -8" stroke="#f3efe8" strokeWidth={6} />
+      </>
+    ),
+    neckMarks: (
+      <path
+        d="M20 -84Q30 -66 48 -58M6 -68Q18 -46 42 -36M-8 -50Q6 -26 36 -14M-24 -32Q-8 -6 26 10M-40 -12Q-22 18 12 34"
+        stroke={STRIPE}
+        strokeWidth={8}
+        fill="none"
+      />
+    ),
+    faceMarks: (
+      <path
+        d="M24 -52L42 -46M26 -62L38 -58M34 -84Q40 -78 38 -72M46 -88Q50 -80 58 -76M54 -78Q58 -66 52 -52M62 -68Q66 -54 58 -42M70 -54Q72 -44 64 -32M48 -50L46 -38"
+        stroke={STRIPE}
+        strokeWidth={3.6}
+        fill="none"
+        strokeLinecap="round"
+      />
+    ),
+  }),
+};
+
+const BUILDS = { lion: LION, dog: DOG, cat: CAT, cow: COW, sheep: SHEEP, pig: PIG, elephant: ELEPHANT, goat: GOAT, horse: HORSE, zebra: ZEBRA };
 export type MammalId = keyof typeof BUILDS;
 
 export function Mammal({ id }: { id: MammalId }) {
