@@ -5,6 +5,7 @@ import { narrator } from './lib/narrator';
 import type { SequenceMode } from './lib/sequence';
 import { sfx } from './lib/sfx';
 import { useApp } from './state/AppContext';
+import { AnimalFriends } from './screens/AnimalFriends';
 import { FindSetup } from './screens/FindSetup';
 import { FindTheKey } from './screens/FindTheKey';
 import { Home } from './screens/Home';
@@ -18,7 +19,8 @@ type Screen =
   | { name: 'home' }
   | { name: 'find-setup' }
   | { name: 'find'; content: ContentId; sequence: SequenceMode; round: number }
-  | { name: 'playground' };
+  | { name: 'playground' }
+  | { name: 'animals' };
 
 export default function App() {
   const { profile } = useApp();
@@ -77,6 +79,7 @@ export default function App() {
         <Home
           onFindTheKey={() => setScreen({ name: 'find-setup' })}
           onPlayground={() => setScreen({ name: 'playground' })}
+          onAnimals={() => setScreen({ name: 'animals' })}
           onOpenSettings={openSettings}
         />
       );
@@ -105,6 +108,9 @@ export default function App() {
       break;
     case 'playground':
       content = <Playground inputEnabled={!settingsOpen} onHome={goHome} onOpenSettings={openSettings} />;
+      break;
+    case 'animals':
+      content = <AnimalFriends onHome={goHome} onOpenSettings={openSettings} />;
       break;
   }
 

@@ -12,6 +12,7 @@
   --primary-soft-ink: #2b44b8;
   --card-a: #d8f3ea;
   --card-b: #ffe4d1;
+  --card-c: #fff0bd;
   --canvas-a: #fffdf7;
   --canvas-b: #f6f1ff;
   --danger: #c9405b;
@@ -35,6 +36,7 @@
   --primary-soft-ink: #9c2752;
   --card-a: #fbdce8;
   --card-b: #ece2fb;
+  --card-c: #ffe9d6;
   --canvas-a: #fffafc;
   --canvas-b: #f8edff;
   --parent-bg: #fbeff4;
@@ -51,6 +53,7 @@
   --primary-soft-ink: #1c5d93;
   --card-a: #d5f0e8;
   --card-b: #dcebfa;
+  --card-c: #e6e4fb;
   --canvas-a: #fbfeff;
   --canvas-b: #e9f5fb;
   --parent-bg: #e8f1f8;
@@ -610,6 +613,16 @@ input[aria-invalid='true'] {
   line-height: 1;
 }
 
+.scatter {
+  gap: 8px;
+}
+
+.scatter .keycap {
+  width: 84px;
+  height: 84px;
+  font-size: 3.5rem;
+}
+
 .scatter .keycap:nth-child(2) {
   margin-top: -36px;
 }
@@ -873,6 +886,169 @@ input[aria-invalid='true'] {
   transform: translate(-50%, -50%);
   pointer-events: none;
   animation: halo-in 0.6s ease-out;
+}
+
+/* ---------- Animals & Birds ---------- */
+
+.activity-card.animals {
+  background: var(--card-c);
+}
+
+.activity-card.animals .sticker-art {
+  width: 88px;
+}
+
+.activity-card.animals .sticker-art:nth-child(2) {
+  margin-top: -36px;
+}
+
+.sticker-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: visible;
+  filter: drop-shadow(0 4px 5px rgba(47, 53, 80, 0.2));
+}
+
+.animals-stage {
+  padding: 12px;
+}
+
+.scene-hint {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  text-align: center;
+  font-size: clamp(1.5rem, 5vw, 2.6rem);
+  font-weight: 700;
+}
+
+.creature-caption {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  margin: 0;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: clamp(1.3rem, 3.6vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.creature-name,
+.creature-says {
+  padding: 6px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+}
+
+.creature-says {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.creature-says.calling {
+  animation: says-pulse 0.4s ease-in-out infinite alternate;
+}
+
+.sticker-tray {
+  display: flex;
+  justify-content: center;
+  gap: 10px 28px;
+  padding: 8px 14px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.sticker-group {
+  flex: 8 1 0;
+  max-width: 760px;
+}
+
+.sticker-group.bird {
+  flex-grow: 6;
+  max-width: 570px;
+}
+
+.sticker-title {
+  margin-bottom: 6px;
+  font-size: 1rem;
+  color: var(--muted);
+}
+
+.sticker-row {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bird .sticker-row {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.sticker {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  touch-action: manipulation;
+  transition: transform 0.15s ease;
+}
+
+.sticker:hover {
+  transform: scale(1.07) rotate(-4deg);
+}
+
+.sticker:active {
+  transform: scale(0.94);
+}
+
+.sticker.active {
+  box-shadow: 0 0 0 4px var(--primary);
+}
+
+@media (max-width: 760px) {
+  .sticker-tray {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .sticker-group,
+  .sticker-group.bird {
+    flex: none;
+    width: 100%;
+    max-width: 440px;
+  }
+
+  .animal .sticker-row {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .sticker-group .sticker-row,
+  .bird .sticker-row {
+    grid-template-columns: repeat(auto-fit, 60px);
+    justify-content: center;
+    gap: 6px 14px;
+  }
+
+  .sticker-title {
+    text-align: center;
+    margin-bottom: 2px;
+  }
+}
+
+@keyframes says-pulse {
+  to {
+    transform: scale(1.12);
+  }
 }
 
 /* ---------- On-screen keyboard ---------- */
@@ -1397,6 +1573,7 @@ html[data-motion='reduced'] .placed {
 
 html[data-motion='reduced'] .activity-card:hover,
 html[data-motion='reduced'] .avatar-option:hover,
-html[data-motion='reduced'] .choice:hover {
+html[data-motion='reduced'] .choice:hover,
+html[data-motion='reduced'] .sticker:hover {
   transform: none;
 }

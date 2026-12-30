@@ -1,4 +1,5 @@
 import { Avatar } from '../components/Avatar';
+import { Sticker } from '../components/Creature';
 import { FloatingFriends } from '../components/FloatingFriends';
 import { ParentBar } from '../components/ParentBar';
 import { colorForChar } from '../data/characters';
@@ -7,6 +8,7 @@ import { useApp } from '../state/AppContext';
 interface Props {
   onFindTheKey: () => void;
   onPlayground: () => void;
+  onAnimals: () => void;
   onOpenSettings: () => void;
 }
 
@@ -18,7 +20,7 @@ function KeyCap({ char, tilt = 0 }: { char: string; tilt?: number }) {
   );
 }
 
-export function Home({ onFindTheKey, onPlayground, onOpenSettings }: Props) {
+export function Home({ onFindTheKey, onPlayground, onAnimals, onOpenSettings }: Props) {
   const { profile } = useApp();
 
   return (
@@ -50,6 +52,15 @@ export function Home({ onFindTheKey, onPlayground, onOpenSettings }: Props) {
             </span>
             <span className="activity-name">Keyboard Playground</span>
             <span className="activity-desc">Press any key and see</span>
+          </button>
+          <button type="button" className="activity-card animals" onClick={onAnimals}>
+            <span className="activity-art" aria-hidden="true">
+              <Sticker id="lion" />
+              <Sticker id="parrot" />
+              <Sticker id="cow" />
+            </span>
+            <span className="activity-name">Animals &amp; Birds</span>
+            <span className="activity-desc">Tap one and hear it</span>
           </button>
         </div>
       </main>

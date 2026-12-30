@@ -1,4 +1,5 @@
 import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
+import { CREATURES, type CreatureInfo } from './creatures';
 
 /**
  * All narration lives here so wording stays short, gentle and consistent.
@@ -79,6 +80,10 @@ export const phrases = {
   finished: (name: string): Line[] => [{ id: 'finished', text: `You did it, ${name}! Great job!`, clip: 'You did it! Great job!' }],
   playgroundIntro: (): Line[] => [{ id: 'playground-intro', text: 'Press any letter or number!' }],
   playgroundKey: (item: LearningItem): Line[] => [keyLine(item)],
+  animalsIntro: (): Line[] => [{ id: 'animals-intro', text: 'Tap an animal or a bird!' }],
+  creatureSays: (c: CreatureInfo): Line[] => [
+    { id: `creature-${c.id}`, text: `The ${c.label.toLowerCase()} says ${c.says.toLowerCase()}!` },
+  ],
   voiceTest: (name: string): Line[] => [
     { id: 'voice-test', text: `Hello ${name}! Let's find the letter ay.`, clip: "Hello! Let's find the letter [[A]]." },
   ],
@@ -91,6 +96,8 @@ export function allLines(): Line[] {
     ...phrases.findIntro(),
     ...phrases.finished(''),
     ...phrases.playgroundIntro(),
+    ...phrases.animalsIntro(),
+    ...CREATURES.flatMap((c) => phrases.creatureSays(c)),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),
     ...TRY_AGAIN.map((_, k) => tryAgainLine(k)),

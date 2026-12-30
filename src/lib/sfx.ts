@@ -1,4 +1,7 @@
-/** Synthesized sound effects: soft chimes, a crowd cheer and a silly raspberry. No audio files. */
+import type { CreatureId } from '../data/creatures';
+import { RECORDED, recordingUrl, scheduleGenerated } from './creatureSounds';
+
+/** Synthesized sound effects: soft chimes, a crowd cheer, a silly raspberry, plus recorded animal calls. */
 
 interface NoteOptions {
   type?: OscillatorType;
@@ -197,16 +200,87 @@ class Sfx {
     return dur;
   }
 
+  private creatureOut: AnalyserNode | null = null;
+  private creatureGain: GainNode | null = null;
+  private recordings = new Map<CreatureId, Promise<AudioBuffer | null>>();
+  private levels = new Float32Array(512);
+
+  /** Fetches the recorded calls so the first tap plays without a wait. */
+  loadCreatures() {
+    for (const id of Object.keys(RECORDED) as CreatureId[]) void this.recording(id);
+  }
+
+  private recording(id: CreatureId): Promise<AudioBuffer | null> {
+    let loading = this.recordings.get(id);
+    if (!loading) {
+      loading = fetch(recordingUrl(id))
+        .then((res) => (res.ok ? res.arrayBuffer() : Promise.reject(new Error(String(res.status)))))
+        .then((data) => new OfflineAudioContext(1, 1, 44100).decodeAudioData(data))
+        .catch(() => {
+          // Forget the failure so the next tap tries again.
+          this.recordings.delete(id);
+          return null;
+        });
+      this.recordings.set(id, loading);
+    }
+    return loading;
+  }
+
+  /** Plays an animal or bird call, replacing any that is still sounding. */
+  creature(id: CreatureId) {
+    this.stopCreature();
+    const ctx = this.ready();
+    if (!ctx) return;
+    const out = ctx.createGain();
+    const meter = ctx.createAnalyser();
+    meter.fftSize = 512;
+    out.connect(meter).connect(ctx.destination);
+    this.creatureGain = out;
+    this.creatureOut = meter;
+    if (!(id in RECORDED)) {
+      scheduleGenerated(ctx, out, this.noiseBuffer(ctx), id, ctx.currentTime + 0.02);
+      return;
+    }
+    void this.recording(id).then((buffer) => {
+      // Another creature may have been tapped while this one was loading.
+      if (!buffer || this.creatureGain !== out) return;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.connect(out);
+      src.start();
+    });
+  }
+
+  /** How loud the call is right now, 0..1, so the mouth can move with it. */
+  creatureLevel(): number {
+    if (!this.creatureOut) return 0;
+    this.creatureOut.getFloatTimeDomainData(this.levels);
+    let sum = 0;
+    for (const v of this.levels) sum += v * v;
+    return Math.min(1, Math.sqrt(sum / this.levels.length) * 5);
+  }
+
+  stopCreature() {
+    // A very short fade avoids a click.
+    if (this.ctx) this.creatureGain?.gain.setTargetAtTime(0, this.ctx.currentTime, 0.015);
+    this.creatureGain = null;
+    this.creatureOut = null;
+  }
+
   private noise: AudioBuffer | null = null;
 
-  private noiseSource(ctx: AudioContext): AudioBufferSourceNode {
+  private noiseBuffer(ctx: AudioContext): AudioBuffer {
     if (!this.noise) {
       this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = this.noise.getChannelData(0);
       for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     }
+    return this.noise;
+  }
+
+  private noiseSource(ctx: AudioContext): AudioBufferSourceNode {
     const src = ctx.createBufferSource();
-    src.buffer = this.noise;
+    src.buffer = this.noiseBuffer(ctx);
     return src;
   }
 

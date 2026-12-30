@@ -228,6 +228,10 @@ export function SettingsPanel({ onClose, onEditProfile }: Props) {
         <p className="privacy-note">
           Little Keys saves the profile and settings only in this browser. Nothing is sent anywhere.
         </p>
+        <p className="privacy-note">
+          Animal recordings: duck by Jonathon Jongsma (CC BY-SA 3.0), penguin by Mikeybear (CC BY 3.0), chicks by Ready
+          Street and owl by Michael &amp; Katie LaTour (both CC BY-SA 4.0), all edited. <a href={`${import.meta.env.BASE_URL}sounds/CREDITS.md`} target="_blank" rel="noreferrer">All sound credits</a>
+        </p>
       </div>
     </div>
   );

@@ -16,6 +16,8 @@ npm run build    # typecheck + production build in dist/
   runs until a grown-up leaves).
 - **Keyboard Playground** – every letter or number pops onto the canvas and is spoken. At most 9
   are visible; the oldest fade out.
+- **Animals & Birds** – tap a sticker and that animal or bird comes to life, moving around its
+  habitat and making its sound. Tap it again to hear it again.
 
 ## Natural voice (Azure "Neerja")
 
@@ -25,7 +27,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 226 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 241 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; Vercel deploys it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -38,6 +40,9 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/characters.ts` | Character sets, pronunciations, colors, on-screen keyboard rows |
 | `src/data/phrases.ts` | Every narration phrase and feedback label |
 | `src/data/avatars.ts`, `src/components/Avatar.tsx` | Avatar list and their SVG artwork |
+| `src/data/creatures.ts` | Animals and birds: names, sounds as words, habitats |
+| `src/components/Creature.tsx`, `src/components/creature/*` | Their jointed SVG artwork, landscapes and motion (`creature.css`) |
+| `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion and parrot are still generated |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/playground.ts` | Non-overlapping placement and fade-out for the playground |
@@ -45,7 +50,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/lib/sfx.ts` | Soft Web Audio chimes (no failure sounds) |
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |
 | `src/state/AppContext.tsx` | Profile + settings, saved in `localStorage` |
-| `src/screens/*` | Profile form, Welcome, Home, Find setup, Find the Key, Playground |
+| `src/screens/*` | Profile form, Welcome, Home, Find setup, Find the Key, Playground, Animals & Birds |
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.

@@ -100,6 +100,7 @@ describe('narration lines', () => {
   it('has unique clip ids and covers every line the app can say', async () => {
     const { allLines, phrases, PRAISE } = await import('../data/phrases');
     const { CONTENT_SETS } = await import('../data/characters');
+    const { CREATURES } = await import('../data/creatures');
     const ids = allLines().map((l) => l.id);
     expect(new Set(ids).size).toBe(ids.length);
     const known = new Set(ids);
@@ -109,6 +110,8 @@ describe('narration lines', () => {
       ...phrases.finished('Mia'),
       ...phrases.playgroundIntro(),
       ...phrases.voiceTest('Mia'),
+      ...phrases.animalsIntro(),
+      ...CREATURES.flatMap((c) => phrases.creatureSays(c)),
     ];
     for (const set of Object.values(CONTENT_SETS)) {
       for (const item of set.items) {
@@ -125,6 +128,25 @@ describe('narration lines', () => {
     for (const line of [...phrases.greeting('Mia'), ...phrases.finished('Mia'), ...phrases.voiceTest('Mia')]) {
       expect(line.text).toContain('Mia');
       expect(line.clip).not.toContain('Mia');
+    }
+  });
+});
+
+describe('creature sounds', () => {
+  it('gives every creature a sound, and recordings match their stated length', async () => {
+    // @ts-expect-error The app has no Node typings; only this test reads files.
+    const { readFileSync } = await import('node:fs');
+    const { CREATURES } = await import('../data/creatures');
+    const { GENERATED, RECORDED } = await import('../lib/creatureSounds');
+    for (const { id } of CREATURES) {
+      const seconds = RECORDED[id];
+      if (seconds === undefined) {
+        expect(GENERATED[id], id).toBeDefined();
+        continue;
+      }
+      const wav = readFileSync(`public/sounds/${id}.wav`);
+      const bytesPerSecond = wav.readUInt32LE(28);
+      expect((wav.length - 44) / bytesPerSecond, id).toBeCloseTo(seconds, 1);
     }
   });
 });
