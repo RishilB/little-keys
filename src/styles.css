@@ -972,8 +972,8 @@ input[aria-invalid='true'] {
 }
 
 .sticker-group.bird {
-  flex-grow: 6;
-  max-width: 570px;
+  flex-grow: 7;
+  max-width: 665px;
 }
 
 .sticker-title {
@@ -989,7 +989,7 @@ input[aria-invalid='true'] {
 }
 
 .bird .sticker-row {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .sticker {

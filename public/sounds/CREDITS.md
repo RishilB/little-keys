@@ -12,6 +12,7 @@ chick and owl clips are shared under the same licences as their originals.
 | Pig | Pigs in a farm (10 pigs inside a French farm) | felix.blume | [Freesound](http://www.freesound.org/people/felix.blume/sounds/166644/), via ESC-50 | CC0 |
 | Frog | file0306_pond_frog_bird_3.wav | maphill | [Freesound](http://www.freesound.org/people/maphill/sounds/187201/), via ESC-50 | CC0 |
 | Rooster | brahma-rooster.wav | signorvaso | [Freesound](http://www.freesound.org/people/signorvaso/sounds/154957/), via ESC-50 | CC0 |
+| Crow | crow 1 | pepv | [Freesound](http://www.freesound.org/people/pepv/sounds/188287/), via ESC-50 | CC0 |
 | Elephant | Elephant voice - trumpeting | தகவலுழவன் | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | CC0 |
 | Duck | Anas platyrhynchos - Mallard - XC62258 | Jonathon Jongsma | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | Penguin | Little Penguin calls at St Kilda Breakwater | Mikeybear | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:20091121_Little_Penguin_calls_at_St_Kilda_Breakwater.ogg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |

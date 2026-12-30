@@ -259,6 +259,10 @@
   --step: 1.1s;
   --tile: 3;
 }
+.is-crow {
+  --step: 0.8s;
+  --tile: 4;
+}
 .is-parrot {
   --step: 0.62s;
   --tile: 4.5;

@@ -474,6 +474,59 @@ function Owl() {
   );
 }
 
+const CROW: FlyerLook = {
+  body: '#2b2e3b',
+  primary: (i) => ['#1b1d27', '#262a38'][i % 2],
+  secondary: (i) => ['#222532', '#30364a'][i % 2],
+  covert: '#2c3042',
+  covertEdge: '#0b0c12',
+  shadow: ['#14161e', '#1b1e29'],
+};
+
+function Crow() {
+  return (
+    <Flyer
+      look={CROW}
+      body={FLYING_BODY}
+      feet="#1a1b21"
+      markings={
+        <>
+          <Texture d={scallops([110, 126, 170, 84], 12)} dark="#0b0c12" opacity={0.55} width={1.4} />
+          {/* Blue-violet gloss along the back. */}
+          <path d="M140 172Q196 146 262 140" stroke="#6f7fc0" strokeOpacity={0.35} strokeWidth={9} strokeLinecap="round" fill="none" />
+        </>
+      }
+      tail={
+        <g transform="translate(138 186)">
+          <Fan count={7} from={[4, 8]} to={[4, -10]} angle={[66, 92]} len={[72, 78]} w={9} color={(i) => ['#1b1d27', '#2a2e3d'][i % 2]} />
+        </g>
+      }
+      head={
+        <Head
+          at={[266, 152]}
+          jawAt={[34, -12]}
+          open={24}
+          jaw={
+            <>
+              <path d="M-8 -5L20 -4L18 2L-6 5Z" fill="#8d3b40" />
+              <Part d={smooth([[-8, -2], [10, 0], [32, 1], [20, 7], [2, 10], [-10, 7]])} fill="#1d1e25" />
+            </>
+          }
+        >
+          <Part d={smooth([[-22, 8], [-20, -20], [-4, -38], [18, -42], [36, -32], [40, -16], [32, 2], [16, 18], [-6, 22]])} fill="#2b2e3b">
+            <Texture d={hairs(121, [-26, -44, 72, 70], 120, -6, 5)} dark="#0b0c12" opacity={0.55} width={1.4} />
+            <path d="M-10 -26Q8 -40 28 -32" stroke="#7f8fd0" strokeOpacity={0.4} strokeWidth={6} strokeLinecap="round" fill="none" />
+          </Part>
+          {/* A long, stout beak with a gently hooked tip and bristles over the nostril. */}
+          <Part d={smooth([[32, -31], [46, -32], [62, -26], [76, -13], [78, -6], [66, -10], [48, -12], [32, -12]])} fill="#30323c" />
+          <path d="M30 -25L48 -24M30 -22L46 -20M31 -28L44 -28" stroke="#0f1016" strokeWidth={1.8} strokeLinecap="round" />
+          <Eye x={22} y={-22} r={4.2} iris="#6b452a" lid="#3d4154" />
+        </Head>
+      }
+    />
+  );
+}
+
 /* ---------- Frog (an honorary guest: it sits and hops rather than walks) ---------- */
 
 export function Frog() {
@@ -526,7 +579,7 @@ export function Frog() {
   );
 }
 
-const BIRDS = { duck: Duck, rooster: Rooster, chick: Chick, penguin: Penguin, parrot: Parrot, owl: Owl };
+const BIRDS = { duck: Duck, rooster: Rooster, chick: Chick, penguin: Penguin, parrot: Parrot, owl: Owl, crow: Crow };
 export type BirdId = keyof typeof BIRDS;
 
 export function Bird({ id }: { id: BirdId }) {

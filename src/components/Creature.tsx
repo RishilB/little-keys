@@ -14,6 +14,7 @@ function Drawing({ id }: { id: CreatureId }) {
     case 'penguin':
     case 'parrot':
     case 'owl':
+    case 'crow':
       return <Bird id={id} />;
     default:
       return <Mammal id={id} />;
@@ -44,6 +45,7 @@ const PORTRAIT: Record<CreatureId, [number, number, number]> = {
   chick: [180, 98, 132],
   owl: [224, 72, 118],
   parrot: [226, 92, 118],
+  crow: [226, 82, 126],
   penguin: [162, 42, 146],
 };
 

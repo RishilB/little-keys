@@ -80,6 +80,7 @@ export const RECORDED: Partial<Record<CreatureId, number>> = {
   chick: 2.15,
   penguin: 1.6,
   owl: 2.72,
+  crow: 1.48,
 };
 
 export const recordingUrl = (id: CreatureId) => `${import.meta.env.BASE_URL}sounds/${id}.wav`;

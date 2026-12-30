@@ -12,6 +12,7 @@ export type CreatureId =
   | 'chick'
   | 'owl'
   | 'parrot'
+  | 'crow'
   | 'penguin';
 
 /** How the creature gets around once it is on the stage. */
@@ -45,6 +46,7 @@ export const CREATURES: CreatureInfo[] = [
   { id: 'chick', label: 'Chick', kind: 'bird', says: 'Cheep cheep', movement: 'walk', habitat: 'farm', bg: '#FFF0B8' },
   { id: 'owl', label: 'Owl', kind: 'bird', says: 'Hoo hoo', movement: 'fly', habitat: 'night', bg: '#EFE3D3' },
   { id: 'parrot', label: 'Parrot', kind: 'bird', says: 'Squawk', movement: 'fly', habitat: 'jungle', bg: '#DDF3E4' },
+  { id: 'crow', label: 'Crow', kind: 'bird', says: 'Caw caw', movement: 'fly', habitat: 'farm', bg: '#E3E6F2' },
   { id: 'penguin', label: 'Penguin', kind: 'bird', says: 'Honk honk', movement: 'waddle', habitat: 'ice', bg: '#DCE9F7' },
 ];
 
