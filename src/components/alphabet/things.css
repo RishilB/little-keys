@@ -819,7 +819,7 @@
 
 .act .pop-x {
   opacity: 1;
-  transform: translateY(-84px);
+  transform: translateY(-74px) scale(0.84);
   animation: pop-x 0.75s ease-out;
 }
 
@@ -828,10 +828,10 @@
     transform: translateY(30px) scale(0.6);
   }
   50% {
-    transform: translateY(-122px) scale(1.05, 1.1);
+    transform: translateY(-92px) scale(0.86, 0.92);
   }
   75% {
-    transform: translateY(-70px) scale(1.06, 0.94);
+    transform: translateY(-66px) scale(0.9, 0.78);
   }
 }
 

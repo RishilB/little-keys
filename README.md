@@ -14,9 +14,8 @@ npm run build    # typecheck + production build in dist/
 - **Find the Key** – one large character; the child presses the matching key. Numbers (0–9) or
   Alphabets (A–Z), In Order (ends with a celebration) or Random (never the same twice in a row,
   runs until a grown-up leaves).
-- **Keyboard Playground** – every letter or number pops onto the canvas and is spoken. Each letter
-  then brings its word to life ("A is for apple!"); tap the object to see it again. At most 9
-  characters are visible; the oldest fade out.
+- **Keyboard Playground** – every letter or number fills the play area and is spoken. A letter then
+  brings its word to life full screen ("A is for apple!") until the next key; tap to hear it again.
 - **Animals & Birds** – tap a sticker and that animal or bird comes to life, moving around its
   habitat and making its sound. Tap it again to hear it again.
 
@@ -48,7 +47,6 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot and most alphabet effects are generated |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
-| `src/lib/playground.ts` | Non-overlapping placement and fade-out for the playground |
 | `src/lib/narrator.ts` | Single-voice speech: each new line cancels the last, no queue; female English voice preferred |
 | `src/lib/sfx.ts` | Soft Web Audio chimes (no failure sounds) |
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |

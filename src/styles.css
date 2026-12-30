@@ -823,82 +823,59 @@ input[aria-invalid='true'] {
 /* ---------- Playground ---------- */
 
 .playground-stage {
-  padding: 12px;
-}
-
-.canvas {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  border-radius: 36px;
+  padding: 0;
+  container-type: size;
   background: linear-gradient(160deg, var(--canvas-a) 0%, var(--canvas-b) 100%);
-  box-shadow: inset 0 0 0 3px #efe7da;
-  overflow: hidden;
 }
 
-.canvas-hint {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+.playground-hint {
   margin: 0;
+  padding: 16px;
   font-size: clamp(1.4rem, 4vw, 2.2rem);
   color: #b7b2c6;
   font-weight: 700;
   text-align: center;
-  padding: 16px;
 }
 
-.placed {
+/* The pressed key fills the play area, on a soft wash of its own colour. */
+.playground-stage > .big-char.big-char {
   position: absolute;
-  z-index: 1;
-  /* At rest: in its side spot, scaled down from the big spotlight size. */
-  transform: translate(-50%, -50%) rotate(var(--rot)) scale(var(--rest));
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  font-size: min(92cqh, 84cqw);
   font-weight: 700;
   line-height: 1;
   user-select: none;
-  text-shadow: 0 10px 0 rgba(47, 53, 80, 0.06);
-  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.45, 0, 0.2, 1);
 }
 
-/* The newest key: big in the center of the canvas. */
-.placed.spotlight {
-  z-index: 2;
-  transform: translate(-50%, -50%) translate(var(--dx), var(--dy));
-  text-shadow: 0 0 40px rgba(255, 255, 255, 0.9), 0 14px 0 rgba(47, 53, 80, 0.07);
-  animation: spot-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+.big-char span {
+  /* Capitals sit low in their line, so lift them to the optical center. */
+  margin-top: -0.12em;
+  text-shadow: 0 0.03em 0 rgba(47, 53, 80, 0.08);
+  animation: big-char-in 0.4s cubic-bezier(0.34, 1.5, 0.64, 1);
 }
 
-.placed.leaving {
-  opacity: 0;
-  transform: translate(-50%, -50%) rotate(var(--rot)) scale(calc(var(--rest) * 0.8));
+@keyframes big-char-in {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
 }
 
-/* Soft glow in the key's colour behind the spotlight. */
-.spot-halo {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(62%, 78vh);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  opacity: 0.14;
-  transform: translate(-50%, -50%);
-  pointer-events: none;
-  animation: halo-in 0.6s ease-out;
-}
-
-/* A letter's object in its own little world, between the resting keys. */
+/* A letter's object in its own world, edge to edge. */
 .letter-scene {
   position: absolute;
-  z-index: 1;
-  border-radius: 30px;
-  animation: stage-in 0.45s cubic-bezier(0.34, 1.4, 0.64, 1);
+  inset: 0;
+  border-radius: 0;
+  animation: stage-in 0.35s ease-out;
 }
 
 @keyframes stage-in {
   from {
-    transform: scale(0.5);
+    transform: scale(1.06);
     opacity: 0;
   }
 }
@@ -920,15 +897,23 @@ input[aria-invalid='true'] {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.94);
   transform: translateX(-50%);
-  font-size: clamp(1.3rem, 9cqmin, 3rem);
+  font-size: clamp(1.4rem, 9cqmin, 4rem);
   font-weight: 700;
   line-height: 1.25;
   white-space: nowrap;
   pointer-events: none;
 }
 
+/* A phone held sideways: keep the name beside the object, not over it. */
+@container (max-height: 220px) {
+  .letter-caption {
+    left: 16px;
+    transform: none;
+  }
+}
+
 .letter-caption b {
-  font-size: 1.25em;
+  font-size: 1.5em;
 }
 
 /* ---------- Animals & Birds ---------- */
@@ -1485,28 +1470,6 @@ input[aria-invalid='true'] {
   }
 }
 
-@keyframes spot-in {
-  from {
-    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(0.3);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, -50%) translate(var(--dx), var(--dy)) scale(1);
-    opacity: 1;
-  }
-}
-
-@keyframes halo-in {
-  from {
-    transform: translate(-50%, -50%) scale(0.4);
-    opacity: 0;
-  }
-  to {
-    transform: translate(-50%, -50%) scale(1);
-    opacity: 0.14;
-  }
-}
-
 @keyframes rise-in {
   from {
     transform: translateY(12px);
@@ -1607,11 +1570,6 @@ html[data-motion='reduced'] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   scroll-behavior: auto !important;
-}
-
-/* Calm: keys still show big in the center, then appear in their spot without gliding. */
-html[data-motion='reduced'] .placed {
-  transition: opacity 0.4s linear;
 }
 
 html[data-motion='reduced'] .activity-card:hover,

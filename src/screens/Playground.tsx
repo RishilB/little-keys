@@ -1,6 +1,5 @@
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LetterStage } from '../components/alphabet/LetterStage';
-import { Icon } from '../components/Icon';
 import { OnScreenKeyboard } from '../components/OnScreenKeyboard';
 import { ParentBar } from '../components/ParentBar';
 import { LETTER_WORDS, wordForChar, type LetterWord } from '../data/alphabet';
@@ -9,18 +8,27 @@ import { phrases } from '../data/phrases';
 import { useCharInput } from '../hooks/useCharInput';
 import { soundLength } from '../lib/creatureSounds';
 import { narrator } from '../lib/narrator';
-import { addChar, layoutFor, stageBox, type PlacedChar } from '../lib/playground';
 import { sfx } from '../lib/sfx';
 import { useApp } from '../state/AppContext';
 
-const FADE_MS = 700;
-/** How long a new key stays big in the center before gliding to the side. */
-const SPOTLIGHT_MS = 1100;
-/** A letter hands over to its object sooner, so quick little fingers still get to see it. */
+/** How long a letter fills the screen before its object takes over. */
 const LETTER_MS = 750;
 /** Time for the object to arrive before its big moment. */
 const ARRIVE_MS = 700;
+/** Pause before the object quietly does its thing again. */
+const REPEAT_MS = 5000;
 const ROWS = [KEYBOARD_ROWS.numbers[0], ...KEYBOARD_ROWS.letters];
+
+/** What fills the screen: the pressed character, then (for letters) its object until the next press. */
+interface Shown {
+  char: string;
+  /** New for every press, so pressing the same key again starts over. */
+  press: number;
+  word?: LetterWord;
+  onStage: boolean;
+  /** How often the object has had its big moment. */
+  act: number;
+}
 
 interface Props {
   inputEnabled: boolean;
@@ -30,184 +38,99 @@ interface Props {
 
 export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   const { settings, coarsePointer } = useApp();
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ w: 0, h: 0 });
-  const [items, setItems] = useState<PlacedChar[]>([]);
-  const itemsRef = useRef<PlacedChar[]>([]);
-  const timers = useRef<number[]>([]);
-  const [spotlightId, setSpotlightId] = useState<number | null>(null);
-  const spotlightTimer = useRef<number | undefined>(undefined);
-
-  // The letter whose object is on stage, how often it has performed, and whether it's sounding.
-  const [stage, setStage] = useState<{ word: LetterWord; key: number; act: number } | null>(null);
+  const [shown, setShown] = useState<Shown | null>(null);
   const [calling, setCalling] = useState(false);
+  const presses = useRef(0);
+  const stageTimer = useRef<number | undefined>(undefined);
   const actTimer = useRef<number | undefined>(undefined);
 
-  const layout = layoutFor(size.w, size.h);
-
-  const commit = (next: PlacedChar[]) => {
-    itemsRef.current = next;
-    setItems(next);
+  const stopEverything = () => {
+    window.clearTimeout(stageTimer.current);
+    window.clearTimeout(actTimer.current);
+    narrator.cancel();
+    sfx.stopCreature();
   };
-
-  const removeLater = (ids: number[]) => {
-    if (ids.length === 0) return;
-    const gone = new Set(ids);
-    timers.current.push(window.setTimeout(() => commit(itemsRef.current.filter((it) => !gone.has(it.id))), FADE_MS));
-  };
-
-  useEffect(() => {
-    const el = canvasRef.current;
-    if (!el) return;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, []);
 
   useEffect(() => {
     (document.activeElement as HTMLElement | null)?.blur?.();
     narrator.speak(phrases.playgroundIntro());
     sfx.loadSounds(LETTER_WORDS.map((w) => w.sound));
-    return () => {
-      narrator.cancel();
-      sfx.stopCreature();
-      window.clearTimeout(actTimer.current);
-      timers.current.forEach((t) => window.clearTimeout(t));
-      window.clearTimeout(spotlightTimer.current);
-    };
+    return stopEverything;
   }, []);
 
-  /** The object's big moment, with its sound. */
-  const perform = (word: LetterWord) => {
+  /** The object's big moment. Only the first time and taps make a sound; after that it repeats quietly. */
+  const perform = (word: LetterWord, aloud: boolean) => {
     window.clearTimeout(actTimer.current);
-    setStage((s) => s && { ...s, act: s.act + 1 });
-    setCalling(true);
-    sfx.creature(word.sound);
-    actTimer.current = window.setTimeout(() => setCalling(false), soundLength(word.sound) * 1000 + 150);
-  };
-
-  const leaveStage = () => {
-    window.clearTimeout(actTimer.current);
-    sfx.stopCreature();
-    setStage(null);
-    setCalling(false);
+    setShown((s) => s && { ...s, act: s.act + 1 });
+    if (aloud) {
+      setCalling(true);
+      sfx.creature(word.sound);
+    }
+    actTimer.current = window.setTimeout(() => {
+      setCalling(false);
+      actTimer.current = window.setTimeout(() => perform(word, false), REPEAT_MS);
+    }, soundLength(word.sound) * 1000 + 150);
   };
 
   const handleChar = (char: string) => {
     const item = itemForChar(char);
     if (!item) return;
+    // Each press replaces the one before it, sound and all.
+    stopEverything();
+    setCalling(false);
     sfx.pop();
-    leaveStage();
     const word = wordForChar(item.char);
-    // Each press interrupts the previous name, so speech never queues up.
-    if (word) {
-      // "A is for apple!", and once that's said the apple does its thing.
-      const pressed = performance.now();
-      narrator.speak(phrases.playgroundWord(word), {
-        tag: 'playground',
-        onEnd: () => {
-          const wait = Math.max(0, LETTER_MS + ARRIVE_MS - (performance.now() - pressed));
-          actTimer.current = window.setTimeout(() => perform(word), wait);
-        },
-      });
-    } else {
+    setShown({ char: item.char, press: ++presses.current, word, onStage: false, act: 0 });
+    if (!word) {
       narrator.speak(phrases.playgroundKey(item), { tag: 'playground' });
+      return;
     }
-    const wasLeaving = new Set(itemsRef.current.filter((it) => it.leaving).map((it) => it.id));
-    const next = addChar(itemsRef.current, item.char, layout);
-    commit(next);
-    removeLater(next.filter((it) => it.leaving && !wasLeaving.has(it.id)).map((it) => it.id));
-    // The newest key takes the spotlight; any previous one glides to its spot right away.
-    const id = next[next.length - 1].id;
-    setSpotlightId(id);
-    window.clearTimeout(spotlightTimer.current);
-    spotlightTimer.current = window.setTimeout(
-      () => {
-        setSpotlightId(null);
-        if (word) setStage({ word, key: id, act: 0 });
+    stageTimer.current = window.setTimeout(() => setShown((s) => s && { ...s, onStage: true }), LETTER_MS);
+    // "A is for apple!", and once that's said the apple does its thing.
+    const pressed = performance.now();
+    narrator.speak(phrases.playgroundWord(word), {
+      tag: 'playground',
+      onEnd: () => {
+        const wait = Math.max(0, LETTER_MS + ARRIVE_MS - (performance.now() - pressed));
+        actTimer.current = window.setTimeout(() => perform(word, true), wait);
       },
-      word ? LETTER_MS : SPOTLIGHT_MS,
-    );
+    });
   };
 
   useCharInput(handleChar, inputEnabled);
 
-  const clear = (e: MouseEvent<HTMLButtonElement>) => {
-    e.currentTarget.blur();
-    const current = itemsRef.current;
-    window.clearTimeout(spotlightTimer.current);
-    narrator.cancel();
-    leaveStage();
-    setSpotlightId(null);
-    commit(current.map((it) => ({ ...it, leaving: true })));
-    removeLater(current.map((it) => it.id));
-  };
-
-  // Characters are drawn at spotlight size (crisp when big) and scaled down at rest.
-  const spotPx = Math.max(96, layout.spotPx);
-  const restScale = Math.max(40, layout.cellPx * 0.72) / spotPx;
-  const spotlight = items.find((it) => it.id === spotlightId && !it.leaving);
-  const isEmpty = !stage && items.every((it) => it.leaving);
   const showKeyboard = settings.onScreenKeyboard === 'show' || (settings.onScreenKeyboard === 'auto' && coarsePointer);
 
   return (
     <div className="screen">
-      <ParentBar title="Keyboard Playground" onHome={onHome} onOpenSettings={onOpenSettings}>
-        <button type="button" className="pbtn pbtn-accent" onClick={clear}>
-          <Icon name="eraser" />
-          <span className="pbtn-label keep">Clear</span>
-        </button>
-      </ParentBar>
+      <ParentBar title="Keyboard Playground" onHome={onHome} onOpenSettings={onOpenSettings} />
       <main className="stage playground-stage">
-        <div ref={canvasRef} className="canvas" aria-label="Playground canvas">
-          {isEmpty && (
-            <p className="canvas-hint" aria-hidden="true">
-              Press a letter or number
-            </p>
-          )}
-          {spotlight && (
-            <span key={`halo-${spotlight.id}`} className="spot-halo" style={{ background: spotlight.color }} aria-hidden="true" />
-          )}
-          {stage && (
-            <LetterStage
-              key={stage.key}
-              word={stage.word}
-              color={colorForChar(stage.word.letter)}
-              act={stage.act}
-              calling={calling}
-              style={stageBox(layout)}
-              onTap={() => {
-                narrator.cancel();
-                perform(stage.word);
-              }}
-            />
-          )}
-          {items.map((it) => (
-            <span
-              key={it.id}
-              className={`placed${it.leaving ? ' leaving' : ''}${it === spotlight ? ' spotlight' : ''}`}
-              style={
-                {
-                  left: `${it.x}%`,
-                  top: `${it.y}%`,
-                  color: it.color,
-                  fontSize: spotPx,
-                  '--rot': `${it.rotate}deg`,
-                  '--rest': restScale,
-                  // Offset from the resting spot to the canvas center.
-                  '--dx': `${((50 - it.x) / 100) * size.w}px`,
-                  '--dy': `${((50 - it.y) / 100) * size.h}px`,
-                } as CSSProperties
-              }
-            >
-              {it.char}
-            </span>
-          ))}
-          <div className="sr-only" aria-live="polite">
-            {items.length > 0 ? items[items.length - 1].char : ''}
+        {!shown && (
+          <p className="playground-hint" aria-hidden="true">
+            Press a letter or number
+          </p>
+        )}
+        {shown && !shown.onStage && (
+          <div key={shown.press} className="big-char" style={{ color: colorForChar(shown.char) }} aria-hidden="true">
+            <span>{shown.char}</span>
           </div>
+        )}
+        {shown?.word && shown.onStage && (
+          <LetterStage
+            key={shown.press}
+            word={shown.word}
+            color={colorForChar(shown.char)}
+            act={shown.act}
+            calling={calling}
+            onTap={() => {
+              const { word } = shown;
+              narrator.cancel();
+              if (word) perform(word, true);
+            }}
+          />
+        )}
+        <div className="sr-only" aria-live="polite">
+          {shown?.char}
         </div>
       </main>
       {showKeyboard && <OnScreenKeyboard rows={ROWS} onPress={handleChar} />}

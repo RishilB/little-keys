@@ -12,8 +12,7 @@ export type IconName =
   | 'close'
   | 'trash'
   | 'edit'
-  | 'play'
-  | 'eraser';
+  | 'play';
 
 const PATHS: Record<IconName, string> = {
   home: 'M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z',
@@ -31,7 +30,6 @@ const PATHS: Record<IconName, string> = {
   trash: 'M4 7h16 M9 7V4.5h6V7 M6.5 7l1 13h9l1-13 M10 11v5 M14 11v5',
   edit: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
   play: 'M7 5v14l12-7z',
-  eraser: 'M8 20h12 M5.5 15.5l9-9a2 2 0 0 1 2.8 0l1.7 1.7a2 2 0 0 1 0 2.8L12 18H8z M10 11l5 5',
 };
 
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {

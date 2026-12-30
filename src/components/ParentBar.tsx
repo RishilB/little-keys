@@ -7,7 +7,7 @@ interface Props {
   title?: string;
   onHome?: () => void;
   onOpenSettings: () => void;
-  /** Activity-specific controls (e.g. Repeat, Clear). */
+  /** Activity-specific controls (e.g. Repeat). */
   children?: ReactNode;
 }
 

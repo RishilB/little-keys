@@ -1,4 +1,4 @@
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 import type { LetterWord } from '../../data/alphabet';
 import { useMouth } from '../../hooks/useMouth';
 import { Creature } from '../Creature';
@@ -22,12 +22,11 @@ interface Props {
   /** Counts how often the big moment has played; 0 while waiting for its sound. */
   act: number;
   calling: boolean;
-  style?: CSSProperties;
   onTap: () => void;
 }
 
-/** A small living scene for one letter: its object, moving and making its sound. */
-export function LetterStage({ word, color, act, calling, style, onTap }: Props) {
+/** A living scene that fills the play area for one letter: its object, moving and making its sound. */
+export function LetterStage({ word, color, act, calling, onTap }: Props) {
   const button = useRef<HTMLButtonElement>(null);
   const id = word.creature ?? word.thing!;
   useMouth(button, calling, id);
@@ -36,7 +35,7 @@ export function LetterStage({ word, color, act, calling, style, onTap }: Props) 
   const label = word.word[0].toUpperCase() + word.word.slice(1);
   const at = label.toUpperCase().indexOf(word.letter);
   return (
-    <div className={`scene letter-scene scene-${word.habitat} is-${id}${word.travels ? ' travelling' : ''}`} style={style}>
+    <div className={`scene letter-scene scene-${word.habitat} is-${id}${word.travels ? ' travelling' : ''}`}>
       <Backdrop habitat={word.habitat} />
       <button
         ref={button}

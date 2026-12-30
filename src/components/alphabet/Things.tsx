@@ -288,8 +288,8 @@ function BabyBird({ x, n }: { x: number; n: number }) {
 
 const Nest = () => (
   <>
-    <path d="M-900 290Q100 262 200 268T1300 284" stroke="#6f4d30" strokeWidth={26} fill="none" />
-    <path d="M-900 284Q100 256 200 262T1300 278" stroke="#98704a" strokeWidth={7} fill="none" />
+    <path d="M-2400 300Q100 262 200 268T2800 300" stroke="#6f4d30" strokeWidth={26} fill="none" />
+    <path d="M-2400 294Q100 256 200 262T2800 294" stroke="#98704a" strokeWidth={7} fill="none" />
     <path d={smooth([[92, 214], [130, 196], [200, 190], [270, 196], [308, 214], [270, 232], [200, 236], [130, 232]])} fill="#4a321c" />
     <BabyBird x={138} n={0} />
     <BabyBird x={262} n={1} />
@@ -450,8 +450,8 @@ function Wheel({ x, r, spokes = 8, color = '#b3272d' }: { x: number; r: number; 
 
 const Train = () => (
   <>
-    <path d="M-900 286H1300" stroke="#8a6a48" strokeWidth={12} strokeDasharray="22 18" className="sleepers" />
-    <path d="M-900 279H1300" stroke="#8b919c" strokeWidth={5} />
+    <path d="M-2400 286H2800" stroke="#8a6a48" strokeWidth={12} strokeDasharray="22 18" className="sleepers" />
+    <path d="M-2400 279H2800" stroke="#8b919c" strokeWidth={5} />
     {[0, 1, 2, 3, 4].map((n) => (
       <circle key={n} className="puff" style={vars({ '--n': n })} cx={299} cy={84} r={17} fill="#fff" />
     ))}
@@ -514,8 +514,8 @@ const Umbrella = () => (
 
 const Van = () => (
   <>
-    <path d="M-900 287H1300" stroke="#6c6f7c" strokeWidth={40} />
-    <path d="M-900 294H1300" stroke="#fff" strokeWidth={5} strokeDasharray="44 36" className="road-line" />
+    <path d="M-2400 287H2800" stroke="#6c6f7c" strokeWidth={40} />
+    <path d="M-2400 294H2800" stroke="#fff" strokeWidth={5} strokeDasharray="44 36" className="road-line" />
     <g className="van-bob">
       <Part d="M48 104Q48 88 64 88H262Q282 88 294 104L330 158L358 170Q368 174 368 188V240Q368 248 358 248H56Q48 248 48 240Z" fill="#2f8fd6">
         <path d="M40 196H380" stroke="#fdf9f0" strokeWidth={16} />
@@ -526,7 +526,11 @@ const Van = () => (
       <path d="M84 150L106 114M162 150L184 114M244 152L262 116" stroke="#fff" strokeOpacity={0.8} strokeWidth={6} strokeLinecap="round" />
       <path d="M226 98V242M226 178H308V242" stroke="#1f5f92" strokeWidth={2.6} fill="none" />
       <path d="M236 190H254" stroke="#e9edf2" strokeWidth={5} strokeLinecap="round" />
-      <path className="beam" d="M364 196L520 160V262L364 214Z" fill="#fff3b0" />
+      <linearGradient id="van-beam">
+        <stop offset="0" stopColor="#fff3b0" />
+        <stop offset="1" stopColor="#fff3b0" stopOpacity="0" />
+      </linearGradient>
+      <path className="beam" d="M364 196L520 160V262L364 214Z" fill="url(#van-beam)" />
       <ellipse cx={362} cy={204} rx={7} ry={12} fill="#fff0a8" stroke="#d6dbe2" strokeWidth={3} />
       <rect x={44} y={196} width={9} height={22} rx={3} fill="#e2454f" />
       <path d="M40 246H376" stroke="#c9ced8" strokeWidth={10} strokeLinecap="round" />
@@ -552,7 +556,7 @@ const Van = () => (
 
 /* ---------- W: whale ---------- */
 
-const wave = (y: number, h: number) => `M-900 ${y}q25 -${h} 50 0${'t50 0'.repeat(43)}V520H-900Z`;
+const wave = (y: number, h: number) => `M-2400 ${y}q25 -${h} 50 0${'t50 0'.repeat(103)}V520H-2400Z`;
 
 const Whale = () => (
   <>
