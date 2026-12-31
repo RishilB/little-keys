@@ -6,6 +6,7 @@ import { sfx } from '../lib/sfx';
 import { useApp, type KeyboardSetting, type MotionSetting, type VoiceSource } from '../state/AppContext';
 import { ChildrenSettings, GateSettings } from './ChildrenSettings';
 import { Icon } from './Icon';
+import { InstallSettings } from './InstallSettings';
 import { Segmented } from './Segmented';
 
 interface Props {
@@ -160,12 +161,13 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
           )}
         </section>
 
+        <InstallSettings />
+
         <p className="privacy-note">
           Little Keys saves profiles and settings only on this device. Nothing is sent anywhere.
         </p>
         <p className="privacy-note">
-          Animal recordings: duck by Jonathon Jongsma (CC BY-SA 3.0), penguin by Mikeybear (CC BY 3.0), chicks by Ready
-          Street and owl by Michael &amp; Katie LaTour (both CC BY-SA 4.0), all edited. <a href={`${import.meta.env.BASE_URL}sounds/CREDITS.md`} target="_blank" rel="noreferrer">All sound credits</a>
+          Most animal sounds are real recordings that people have kindly made free for everyone. <a href={`${import.meta.env.BASE_URL}sounds/CREDITS.md`} target="_blank" rel="noreferrer">All sound credits</a>
         </p>
       </div>
     </div>

@@ -129,8 +129,8 @@ const CALL: Record<BuddyId, [number, number, number]> = {
   cow: [0.05, 1.3, 0.5],
   elephant: [0.1, 0.95, 0.7],
   cat: [0.2, 0.75, 0.6],
-  duck: [0.03, 0.4, 0.7],
-  owl: [0.3, 0.75, 0.5],
+  duck: [0.02, 0.38, 0.7],
+  owl: [0.02, 0.85, 0.5],
 };
 
 /** The animals play along to one song. Whenever they are tapped, they come in on the beat. */

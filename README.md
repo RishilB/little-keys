@@ -44,7 +44,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
 4. Record everything: `npm run voice` (about 329 short clips, well inside Azure's free tier).
-5. Commit `public/voice/neerja/` and push; Vercel deploys it.
+5. Commit `public/voice/neerja/` and push; GitHub Pages publishes it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
 Recordings don't include the child's name; the on-screen text still shows it.
@@ -68,6 +68,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/components/Gate.tsx` | The grown-ups check |
 | `src/data/band.ts`, `src/data/buddies.ts`, `src/components/buddies/*` | Songs, the cartoon cast, their instruments and beds |
 | `src/lib/music.ts` | Plays the band and the lullaby in time |
+| `src/lib/install.ts`, `scripts/service-worker.js` | Installing, and working without internet |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/narrator.ts` | Single-voice speech: each new line cancels the last, no queue; female English voice preferred |
@@ -78,6 +79,13 @@ Recordings don't include the child's name; the on-screen text still shows it.
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.
+
+## Installing and offline use
+
+The app can be installed from Settings (or the browser's own menu; on iPhone, Share → Add to Home Screen).
+`npm run build` lists every file the app needs in `dist/sw.js` (from `scripts/service-worker.js`), which keeps
+a copy on the device. With internet the newest version always opens; without it, the saved copy does.
+The dev server doesn't use it: try it with `npm run build` and `npm run preview`.
 
 ## Privacy
 

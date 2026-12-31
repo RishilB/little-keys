@@ -1,7 +1,6 @@
 # Sound credits
 
-Every clip was trimmed, converted to mono and evened out in loudness. The edited duck,
-chick and owl clips are shared under the same licences as their originals.
+Every recording is in the public domain (CC0). Each was trimmed, converted to mono and evened out in loudness.
 
 | Sound | Original | By | Source | Licence |
 | --- | --- | --- | --- | --- |
@@ -14,10 +13,10 @@ chick and owl clips are shared under the same licences as their originals.
 | Rooster | brahma-rooster.wav | signorvaso | [Freesound](http://www.freesound.org/people/signorvaso/sounds/154957/), via ESC-50 | CC0 |
 | Crow | crow 1 | pepv | [Freesound](http://www.freesound.org/people/pepv/sounds/188287/), via ESC-50 | CC0 |
 | Elephant | Elephant voice - trumpeting | தகவலுழவன் | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | CC0 |
-| Duck | Anas platyrhynchos - Mallard - XC62258 | Jonathon Jongsma | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Anas_platyrhynchos_-_Mallard_-_XC62258.ogg) | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
-| Penguin | Little Penguin calls at St Kilda Breakwater | Mikeybear | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:20091121_Little_Penguin_calls_at_St_Kilda_Breakwater.ogg) | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
-| Chick | Chicks and Cock Sound | Ready Street | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Chicks_and_Cock_Sound.ogg) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
-| Owl | Bubo virginianus - Great Horned Owl XC450919 | Michael & Katie LaTour | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Bubo_virginianus_-_Great_Horned_Owl_XC450919.mp3) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| Duck | Ducks (0276) | BigSoundBank | [BigSoundBank](https://bigsoundbank.com/search?q=duck) | CC0 |
+| Penguin | Penguin sounds | Bidone, cleaned up by AntumDeluge | [OpenGameArt](https://opengameart.org/content/penguin-sounds), from [Freesound](https://freesound.org/s/66150/) | CC0 |
+| Chick | Chick 1 (0430) | BigSoundBank | [BigSoundBank](https://bigsoundbank.com/search?q=chick) | CC0 |
+| Owl | Tawny Owl #2 (1764) | BigSoundBank | [BigSoundBank](https://bigsoundbank.com/search?q=owl) | CC0 |
 | Train | chichibu.wav | Heigh-hoo | [Freesound](http://www.freesound.org/people/Heigh-hoo/sounds/88409/), via ESC-50 | CC0 |
 | Rain | EXT_RainInPuddle.wav | jongrubbs | [Freesound](http://www.freesound.org/people/jongrubbs/sounds/202898/), via ESC-50 | CC0 |
 
