@@ -3,6 +3,7 @@ import { Frog } from '../components/creature/Birds';
 import { ParentBar } from '../components/ParentBar';
 import { Castle } from '../components/wizard/Castle';
 import { BREWS, Bubble, Butterflies, Cauldron, Chest, Feather, SpellIcon, Stump, Teapot } from '../components/wizard/Props';
+import { Disco, Egg, NapCloud, Rainbow, Snowfall, Snowman, Zzz } from '../components/wizard/Magic';
 import { Hat, Wizard, type Mood } from '../components/wizard/Wizards';
 import '../components/wizard/wizard.css';
 import type { SoundId } from '../data/alphabet';
@@ -147,7 +148,8 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
   const friendMood: Mood = phase === 'cast' ? 'oh' : landed ? 'laugh' : 'smile';
   let foeMood: Mood = 'grumpy';
   if (phase === 'cast') foeMood = 'oh';
-  else if (hitting === 'giggle') foeMood = 'laugh';
+  else if (hitting === 'giggle' || hitting === 'dance' || hitting === 'rainbow') foeMood = 'laugh';
+  else if (hitting === 'sleep') foeMood = 'sleep';
   else if (phase === 'hit') foeMood = 'oh';
   else if (phase === 'after') foeMood = spell?.id === 'come' ? 'oh' : 'laugh';
 
@@ -176,8 +178,19 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
               </radialGradient>
             </defs>
 
+            {now === 'rainbow' && (
+              <g key={`r${casts}`} transform={`translate(300 ${FLOOR - 8})`}>
+                <Rainbow />
+              </g>
+            )}
+            {hitting === 'dance' && (
+              <g transform={`translate(300 ${FLOOR})`}>
+                <Disco />
+              </g>
+            )}
+
             <g transform={`translate(300 ${FLOOR - 4}) scale(${PROP})`}>
-              {!spell?.prop && (
+              {(!spell?.prop || spell.prop === 'cauldron') && (
                 <g
                   className="cauldron"
                   role="button"
@@ -187,7 +200,9 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
                     sceneSound('spellbubble');
                   }}
                 >
-                  <Cauldron brew={brew} />
+                  <g className="cauldron-move">
+                    <Cauldron brew={brew} />
+                  </g>
                   {brew > 0 && (
                     <g key={brew} transform="translate(0 -70)">
                       {Array.from({ length: 7 }, (_, i) => (
@@ -197,6 +212,11 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
                       ))}
                     </g>
                   )}
+                </g>
+              )}
+              {spell?.prop === 'egg' && (
+                <g key={casts} className="prop-in">
+                  <Egg open={landed} />
                 </g>
               )}
               {spell?.prop === 'teapot' && (
@@ -226,12 +246,22 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
                       </g>
                     </g>
                   </g>
+                ) : hitting === 'snow' ? (
+                  <g className="snowman-in">
+                    <Snowman id={foe} />
+                  </g>
                 ) : (
                   <g className="foe-size">
                     <g transform="scale(-1 1)">
                       <Wizard id={foe} mood={foeMood} hat={!hatGone} />
                     </g>
                   </g>
+                )}
+                {hitting === 'sleep' && (
+                  <>
+                    <NapCloud />
+                    <Zzz />
+                  </>
                 )}
                 {hitting === 'bubble' && (
                   <g transform="translate(0 -122)">
@@ -255,7 +285,7 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
                   </g>
                 </>
               )}
-              {spell?.id === 'frog' && landed && (
+              {(spell?.id === 'frog' || spell?.id === 'snow') && landed && (
                 <g key={phase} transform="translate(0 -110)">
                   <Poof />
                 </g>
@@ -324,6 +354,7 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
               </g>
             )}
           </svg>
+          {now === 'snow' && <Snowfall key={`s${casts}`} />}
           {spell && busy.current && (
             <p className="spell-shout" key={casts} aria-live="polite" style={{ '--spell': spell.color } as CSSProperties}>
               {spell.words}

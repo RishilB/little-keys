@@ -7,7 +7,7 @@ import { hairs, Part, rng, smooth, Texture, type Pt } from '../creature/parts';
  * the grumpy ones are mirrored so they face the friendly ones.
  */
 
-export type Mood = 'smile' | 'grumpy' | 'oh' | 'laugh';
+export type Mood = 'smile' | 'grumpy' | 'oh' | 'laugh' | 'sleep';
 
 const INK = '#23162b';
 
@@ -275,6 +275,9 @@ function Eyes({ look, mood, grumpy }: { look: Look; mood: Mood; grumpy: boolean 
   if (mood === 'laugh') {
     return <path d="M-22 -4Q-13 -17 -4 -4M14 -4Q23 -17 32 -4" stroke={INK} strokeWidth={4.6} fill="none" strokeLinecap="round" />;
   }
+  if (mood === 'sleep') {
+    return <path d="M-23 -8Q-13 3 -3 -8M13 -8Q23 3 33 -8" stroke={INK} strokeWidth={4.6} fill="none" strokeLinecap="round" />;
+  }
   const wide = mood === 'oh' ? 1.15 : 1;
   const lid = grumpy && mood === 'grumpy';
   return (
@@ -300,6 +303,7 @@ const BROWS: Record<Mood, string> = {
   smile: 'M-25 -26Q-14 -33 -3 -27M13 -27Q24 -33 35 -26',
   laugh: 'M-25 -27Q-14 -35 -3 -29M13 -29Q24 -35 35 -27',
   oh: 'M-25 -31Q-14 -40 -3 -32M13 -32Q24 -40 35 -31',
+  sleep: 'M-25 -24Q-14 -29 -3 -25M13 -25Q24 -29 35 -24',
   grumpy: 'M-28 -28Q-12 -26 -1 -16M11 -16Q22 -26 38 -28',
 };
 
@@ -309,6 +313,8 @@ function Mouth({ mood }: { mood: Mood }) {
       return <path d="M-10 21Q6 34 22 20" stroke={INK} strokeWidth={4} fill="none" strokeLinecap="round" />;
     case 'grumpy':
       return <path d="M-8 30Q6 20 20 30" stroke={INK} strokeWidth={4.4} fill="none" strokeLinecap="round" />;
+    case 'sleep':
+      return <ellipse className="snore-mouth" cx={6} cy={26} rx={6} ry={6} fill="#5a1626" stroke={INK} strokeWidth={2} />;
     case 'oh':
       return <ellipse cx={6} cy={26} rx={7} ry={8.5} fill="#5a1626" stroke={INK} strokeWidth={2} />;
     case 'laugh':

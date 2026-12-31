@@ -32,7 +32,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 304 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 319 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; Vercel deploys it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).

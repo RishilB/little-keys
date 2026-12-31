@@ -2,6 +2,7 @@ import { useId, type CSSProperties } from 'react';
 import type { SpellId } from '../../data/wizards';
 import { Frog } from '../creature/Birds';
 import { Part, smooth } from '../creature/parts';
+import { Egg, NapCloud, Snowman, Zzz } from './Magic';
 import { Hat } from './Wizards';
 
 /** Things the spells work on. The middle of the bottom is at (0, 0). */
@@ -226,6 +227,49 @@ const ICONS: Record<SpellId, JSX.Element> = {
     <g transform="translate(50 92) scale(0.66)">
       <Chest open />
     </g>
+  ),
+  dragon: (
+    <g transform="translate(50 92) scale(0.52)">
+      <Egg open />
+    </g>
+  ),
+  tiny: (
+    <>
+      <path d="M14 14L30 30M30 14V30H14M86 14L70 30M70 14V30H86" stroke="#fff" strokeWidth={7} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      <g transform="translate(50 84) scale(0.46)">
+        <Hat id="grumble" />
+      </g>
+    </>
+  ),
+  dance: (
+    <>
+      <path d="M36 74V24L80 14V64M36 40L80 30" stroke="#5a2a86" strokeWidth={8} fill="none" strokeLinejoin="round" />
+      <ellipse cx={26} cy={75} rx={14} ry={11} fill="#5a2a86" />
+      <ellipse cx={70} cy={65} rx={14} ry={11} fill="#5a2a86" />
+    </>
+  ),
+  snow: (
+    <g transform="translate(50 94) scale(0.36)">
+      <Snowman id="grumble" />
+    </g>
+  ),
+  sleep: (
+    <>
+      <g transform="translate(46 84) scale(0.42)">
+        <NapCloud />
+      </g>
+      <g transform="translate(20 152) scale(0.52)">
+        <Zzz />
+      </g>
+    </>
+  ),
+  rainbow: (
+    <>
+      {['#ff5f7e', '#ffb03b', '#ffe45c', '#6fdc6a', '#5fa8ff'].map((c, i) => (
+        <path key={c} d={`M${8 + i * 7} 76A${42 - i * 7} ${42 - i * 7} 0 0 1 ${92 - i * 7} 76`} stroke={c} strokeWidth={7.500} fill="none" />
+      ))}
+      <path d="M4 82a10 10 0 0 1 12 -14a12 12 0 0 1 20 4a8 8 0 0 1 2 14H10ZM62 86a8 8 0 0 1 2 -14a12 12 0 0 1 20 -4a10 10 0 0 1 12 14Z" fill="#fff" />
+    </>
   ),
 };
 

@@ -181,6 +181,41 @@ export const GENERATED: Partial<Record<SoundId, Sound>> = {
   // Clink, clink, clink, ta-da!
   spellfix: { level: 0.55, calls: [...[0, 0.13, 0.24, 0.36].map((at, i) => tone(at, 0.16, flat(2100 + i * 260), { attack: 0.002 })), ...[523, 659, 784, 1047].map((hz) => tone(0.62, 0.9, flat(hz), { wave: 'triangle', gain: 0.6 }))] },
   spellzoom: { level: 2.6, calls: [air(0, 1.1, [[0, 500], [0.6, 2600], [1, 700]], { attack: 0.3 }), tone(0.1, 0.9, [[0, 260], [1, 900]], { gain: 0.14, attack: 0.2 }), tone(1.1, 0.25, [[0, 200], [1, 330]], { gain: 0.4, wave: 'triangle' })] },
+  // Tap, tap, crack!
+  spellhatch: { level: 1.5, calls: [...[0, 0.22, 0.4, 0.52, 0.6].map((at) => air(at, 0.06, flat(2300), { gain: 1.2, attack: 0.002 })), air(0.7, 0.22, [[0, 3000], [1, 900]], { gain: 1.6, attack: 0.003 }), ...chime([784, 1047, 1319], 0.09, 0.4, 'sine').map((c) => ({ ...c, at: c.at + 0.75, gain: 0.25 }))] },
+  // A tiny "rrraa?", a hiccup, and a puff of sparks.
+  spelldragon: {
+    level: 1.3,
+    calls: [
+      { at: 0, dur: 0.55, pitch: [[0, 210], [0.5, 390], [1, 300]], mouth: [[[[0, 600], [0.5, 1200], [1, 800]], 1], [flat(2300), 0.4]], flutter: [30, 0.6], attack: 0.05 },
+      tone(0.8, 0.13, [[0, 420], [1, 980]], { attack: 0.005, gain: 0.7 }),
+      air(0.92, 0.5, [[0, 900], [0.3, 1800], [1, 500]], { gain: 1.6 }),
+    ],
+  },
+  // Down it goes, then pitter-patter squeaks.
+  spelltiny: { level: 0.55, calls: [tone(0, 0.6, [[0, 900], [1, 260]], { vibrato: [9, 0.08] }), ...Array.from({ length: 11 }, (_, i) => tone(0.85 + i * 0.27, 0.1, [[0, 1250 + (i % 3) * 170], [1, 1750 + (i % 3) * 170]], { gain: 0.6, attack: 0.008 }))] },
+  spellgrow: { level: 0.7, calls: [tone(0, 0.5, [[0, 220], [1, 880]], { vibrato: [10, 0.06] }), tone(0.5, 0.3, [[0, 150], [1, 85]], { attack: 0.008 })] },
+  // Two bars of a bouncy tune with a thumpy bass and a shaker, at 120 beats a minute.
+  spelldance: {
+    level: 0.5,
+    calls: [
+      ...[147, 147, 175, 196, 147, 147, 220, 196, 147, 147].map((hz, i) => tone(i * 0.5, 0.3, [[0, hz * 1.25], [0.15, hz], [1, hz]], { wave: 'triangle', gain: 1, attack: 0.006 })),
+      ...[587, 0, 698, 784, 0, 880, 784, 698, 587, 0, 698, 784, 1047, 880, 784, 698, 587, 698, 880, 1175].flatMap((hz, i) => (hz ? [tone(i * 0.25, 0.2, flat(hz), { wave: 'square', gain: 0.22, attack: 0.008 })] : [])),
+      ...Array.from({ length: 20 }, (_, i) => air(i * 0.25, 0.05, flat(5200), { gain: i % 2 ? 1.6 : 0.8, attack: 0.002 })),
+    ],
+  },
+  // An icy breeze with little bells.
+  spellsnow: { level: 0.8, calls: [air(0, 2.6, [[0, 500], [0.3, 1300], [0.6, 800], [1, 500]], { gain: 2.2, attack: 0.5 }), ...[1568, 2093, 1760, 2349, 1976, 2637, 2093].map((hz, i) => tone(0.2 + i * 0.32, 0.6, flat(hz), { gain: 0.3 }))] },
+  // "Honk... shooo."
+  spellsnore: {
+    level: 2.8,
+    calls: [0.3, 1.9, 3.5].flatMap((at) => [
+      { at, dur: 0.75, pitch: [[0, 78], [0.6, 108], [1, 92]], mouth: [[[[0, 380], [1, 620]], 1], [flat(1300), 0.25]], breath: 0.35, flutter: [24, 0.75], attack: 0.2 } as Call,
+      tone(at + 0.85, 0.55, [[0, 900], [1, 420]], { gain: 0.14, attack: 0.12 }),
+    ]),
+  },
+  // Up, up, up and ta-da!
+  spellrainbow: { level: 0.5, calls: [...[523, 587, 659, 784, 880, 1047].map((hz, i) => tone(i * 0.14, 0.5, flat(hz), { wave: 'triangle' })), ...[523, 659, 784, 1047, 1319].map((hz) => tone(0.95, 1.2, flat(hz), { wave: 'triangle', gain: 0.5 }))] },
   // A shy "ooo-OOO-ooo".
   spellghost: { level: 0.75, calls: [tone(0, 1.7, [[0, 330], [0.35, 560], [0.6, 520], [1, 300]], { vibrato: [5.5, 0.07], attack: 0.25 }), tone(0.05, 1.6, [[0, 332], [0.35, 565], [0.6, 523], [1, 302]], { vibrato: [4.7, 0.06], attack: 0.3, gain: 0.5 })] },
   // A merry witch: "ah-hee-hee-hee-hee!"

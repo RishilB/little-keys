@@ -19,7 +19,7 @@ export const WIZARDS: WizardInfo[] = [
 export const wizardsOf = (team: WizardInfo['team']) => WIZARDS.filter((w) => w.team === team);
 export const wizardInfo = (id: WizardId) => WIZARDS.find((w) => w.id === id)!;
 
-export type SpellId = 'giggle' | 'bubble' | 'frog' | 'fix' | 'come' | 'open';
+export type SpellId = 'giggle' | 'bubble' | 'frog' | 'fix' | 'come' | 'open' | 'dragon' | 'tiny' | 'dance' | 'snow' | 'sleep' | 'rainbow';
 
 export interface Spell {
   id: SpellId;
@@ -27,7 +27,7 @@ export interface Spell {
   words: string;
   color: string;
   /** What the spell is aimed at, when it isn't the grumpy wizard. */
-  prop?: 'teapot' | 'chest';
+  prop?: 'teapot' | 'chest' | 'egg' | 'cauldron';
   /** How long the magic lasts, in ms. */
   lasts: number;
   /** What it did stays that way until the next spell. */
@@ -67,10 +67,36 @@ export const SPELLS: Spell[] = [
     id: 'open', words: 'Open-pop!', color: '#ff9f45', prop: 'chest', lasts: 1500, stays: true, sounds: [[0, 'spellopen']], sayAt: 1700,
     result: () => 'Look! Butterflies!',
   },
+  {
+    id: 'dragon', words: 'Hatchy-patchy!', color: '#5bd49a', prop: 'egg', lasts: 3200, stays: true, sounds: [[0, 'spellhatch'], [1500, 'spelldragon']], sayAt: 2900,
+    result: () => 'Look! A baby dragon!',
+  },
+  {
+    id: 'tiny', words: 'Teeny-weeny!', color: '#ffb0d8', lasts: 4200, sounds: [[0, 'spelltiny'], [4200, 'spellgrow']], sayAt: 2400,
+    result: (_, foe) => `${foe} is teeny tiny!`, names: 'grumpy',
+  },
+  {
+    id: 'dance', words: 'Boogie-woogie!', color: '#ffd84a', lasts: 5000, sounds: [[0, 'spelldance']], sayAt: 5000,
+    result: () => 'Everybody dance!',
+  },
+  {
+    id: 'snow', words: 'Snowy-blowy!', color: '#a9ddff', lasts: 4600, sounds: [[0, 'spellsnow'], [4600, 'spellpoof']], sayAt: 1800,
+    result: (_, foe) => `${foe} is a snowman!`, names: 'grumpy',
+  },
+  {
+    id: 'sleep', words: 'Sleepy-snore!', color: '#8f9bff', lasts: 5000, sounds: [[0, 'spellsnore'], [5000, 'spellpop']], sayAt: 3400,
+    result: (_, foe) => `Shh! ${foe} is asleep.`, names: 'grumpy',
+  },
+  {
+    id: 'rainbow', words: 'Rainbow-bow!', color: '#ff8f6b', prop: 'cauldron', lasts: 2200, stays: true, sounds: [[0, 'spellrainbow']], sayAt: 2000,
+    result: () => 'What a big rainbow!',
+  },
 ];
 
 /** Sounds the wizards need that aren't an animal or a letter. */
-export type SpellSoundId = 'spellcast' | 'spellgiggle' | 'spellbubble' | 'spellpop' | 'spellpoof' | 'spellfix' | 'spellzoom' | 'spellopen' | 'spellghost' | 'spellcackle';
+export type SpellSoundId =
+  | 'spellhatch' | 'spelldragon' | 'spelltiny' | 'spellgrow' | 'spelldance' | 'spellsnow' | 'spellsnore' | 'spellrainbow'
+  | 'spellcast' | 'spellgiggle' | 'spellbubble' | 'spellpop' | 'spellpoof' | 'spellfix' | 'spellzoom' | 'spellopen' | 'spellghost' | 'spellcackle';
 
 /** From raising the wand to the spell landing. */
 export const CAST_MS = 1250;
