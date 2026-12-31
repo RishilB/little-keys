@@ -273,6 +273,97 @@ class Sfx {
     this.creatureOut = null;
   }
 
+  private spooky: { out: GainNode; timer: number; wind: AudioBufferSourceNode } | null = null;
+
+  /** Tiptoeing night music with a little wind and a far-off owl, until `stopSpooky`. */
+  startSpooky() {
+    if (this.spooky) return;
+    const ctx = this.ready();
+    if (!ctx) return;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, ctx.currentTime);
+    out.gain.linearRampToValueAtTime(1, ctx.currentTime + 1.5);
+    out.connect(ctx.destination);
+
+    const wind = this.noiseSource(ctx);
+    wind.loop = true;
+    const howl = ctx.createBiquadFilter();
+    howl.type = 'bandpass';
+    howl.frequency.value = 420;
+    howl.Q.value = 5;
+    const sweep = ctx.createOscillator();
+    sweep.frequency.value = 0.11;
+    const depth = ctx.createGain();
+    depth.gain.value = 190;
+    sweep.connect(depth).connect(howl.frequency);
+    const hush = ctx.createGain();
+    hush.gain.value = 0.09;
+    wind.connect(howl).connect(hush).connect(out);
+    wind.start();
+    sweep.start();
+    wind.onended = () => sweep.stop();
+
+    // Semitones from D4, in eighth notes; `null` rests. Then two quiet bars.
+    const _ = null;
+    const low = [-12, _, -5, _, -9, _, -5, _, -16, _, -9, _, -12, _, -9, _, -14, _, -7, _, -11, _, -7, _, -17, _, -5, _, -13, _, _, _];
+    const high = [_, _, _, _, 12, _, 8, 7, _, _, 3, _, 7, _, _, _, _, _, 10, _, 8, _, 5, _, 7, 8, 7, _, 1, _, _, _];
+    const eighth = 0.3;
+    let step = 0;
+    let next = ctx.currentTime + 0.8;
+    const play = (semis: number, at: number, gain: number, type: OscillatorType, dur: number) => {
+      const osc = ctx.createOscillator();
+      const amp = ctx.createGain();
+      osc.type = type;
+      osc.frequency.value = 293.66 * 2 ** (semis / 12);
+      this.envelope(amp.gain, at, [
+        [0.012, gain],
+        [dur, 0.0001],
+      ]);
+      osc.connect(amp).connect(out);
+      osc.start(at);
+      osc.stop(at + dur + 0.05);
+    };
+    const tick = () => {
+      // Turning sounds off, or leaving the tab, hushes everything.
+      const on = this.enabled && !document.hidden;
+      out.gain.setTargetAtTime(on ? 1 : 0, ctx.currentTime, 0.1);
+      if (next < ctx.currentTime) next = ctx.currentTime + 0.1;
+      while (next < ctx.currentTime + 0.6) {
+        const i = step % 48;
+        if (on && i < 32) {
+          const [l, h] = [low[i], high[i]];
+          if (l !== null) play(l, next, 0.11, 'triangle', 0.34);
+          if (h !== null) play(h, next, 0.06, 'sine', 0.5);
+        }
+        if (on && i === 36) {
+          void this.recording('owl').then((buffer) => {
+            if (!buffer || this.spooky?.out !== out) return;
+            const src = ctx.createBufferSource();
+            const far = ctx.createGain();
+            far.gain.value = 0.35;
+            src.buffer = buffer;
+            src.connect(far).connect(out);
+            src.start();
+          });
+        }
+        step++;
+        next += eighth;
+      }
+    };
+    this.spooky = { out, wind, timer: window.setInterval(tick, 200) };
+  }
+
+  stopSpooky() {
+    if (!this.spooky || !this.ctx) return;
+    const { out, timer, wind } = this.spooky;
+    this.spooky = null;
+    window.clearInterval(timer);
+    out.gain.cancelScheduledValues(this.ctx.currentTime);
+    out.gain.setTargetAtTime(0, this.ctx.currentTime, 0.12);
+    wind.stop(this.ctx.currentTime + 0.8);
+    window.setTimeout(() => out.disconnect(), 1000);
+  }
+
   private noise: AudioBuffer | null = null;
 
   private noiseBuffer(ctx: AudioContext): AudioBuffer {

@@ -1,6 +1,7 @@
 import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
 import { LETTER_WORDS, type LetterWord } from './alphabet';
 import { NUMBER_SCENES, type NumberScene } from './numbers';
+import { SPELLS, WIZARDS, wizardsOf, type Spell, type WizardInfo } from './wizards';
 import { CREATURES, type CreatureInfo } from './creatures';
 
 /**
@@ -85,6 +86,12 @@ function countLine({ char, noun }: NumberScene): Line {
   return { id: `count-${char}`, text: `${spoken[0].toUpperCase()}${spoken.slice(1)} ${noun}!` };
 }
 
+/** "Grumble is a frog!" */
+function spellResultLine({ id, names, result }: Spell, friend: string, foe: string): Line {
+  const named = names && (names === 'friendly' ? friend : foe).toLowerCase();
+  return { id: `spell-${id}-done${named ? `-${named}` : ''}`, text: result(friend, foe) };
+}
+
 const praiseLine = (k: number): Line => ({ id: `praise-${k + 1}`, text: PRAISE[k] });
 const tryAgainLine = (k: number): Line => ({ id: `tryagain-${k + 1}`, text: TRY_AGAIN[k] });
 
@@ -105,6 +112,10 @@ export const phrases = {
   creatureSays: (c: CreatureInfo): Line[] => [
     { id: `creature-${c.id}`, text: c.line ?? `The ${c.label.toLowerCase()} says ${c.says.toLowerCase()}!` },
   ],
+  wizardIntro: (): Line[] => [{ id: 'wizard-intro', text: 'Pick a magic spell!' }],
+  wizardName: ({ id, name }: WizardInfo): Line[] => [{ id: `wizard-${id}`, text: `This is ${name}!` }],
+  spellWords: ({ id, words }: Spell): Line[] => [{ id: `spell-${id}`, text: words }],
+  spellResult: (spell: Spell, friend: string, foe: string): Line[] => [spellResultLine(spell, friend, foe)],
   voiceTest: (name: string): Line[] => [
     { id: 'voice-test', text: `Hello ${name}! Let's find the letter ay.`, clip: "Hello! Let's find the letter [[A]]." },
   ],
@@ -121,6 +132,12 @@ export function allLines(): Line[] {
     ...CREATURES.flatMap((c) => phrases.creatureSays(c)),
     ...LETTER_WORDS.map(wordLine),
     ...NUMBER_SCENES.map(countLine),
+    ...phrases.wizardIntro(),
+    ...WIZARDS.flatMap((w) => phrases.wizardName(w)),
+    ...SPELLS.flatMap((s) => [
+      ...phrases.spellWords(s),
+      ...(s.names ? wizardsOf(s.names) : WIZARDS.slice(0, 1)).map(({ name }) => spellResultLine(s, name, name)),
+    ]),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),
     ...TRY_AGAIN.map((_, k) => tryAgainLine(k)),

@@ -529,12 +529,17 @@ function Crow() {
 
 /* ---------- Frog (an honorary guest: it sits and hops rather than walks) ---------- */
 
-export function Frog() {
+/** Sits on a lily pad unless `pad` is off. */
+export function Frog({ pad = true }: { pad?: boolean }) {
   return (
     <>
+      {pad && (
+        <>
       <ellipse cx={200} cy={278} rx={150} ry={17} fill="#2f7a3f" />
       <ellipse cx={200} cy={274} rx={148} ry={15} fill="#4f9f4c" />
       <path d="M200 274L120 263M200 274L90 278M200 274L150 287M200 274L300 265M200 274L292 283M200 274L210 260" stroke="#2f7a3f" strokeWidth={2} strokeOpacity={0.6} />
+        </>
+      )}
       <g className="leap">
         <g transform="translate(262 226)">
           <path d="M0 0L14 24L12 44" stroke="#4d7a2a" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" fill="none" />

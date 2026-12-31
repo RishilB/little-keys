@@ -1,0 +1,1366 @@
+/* Wizard Magic: the castle, the wizards and their spells.
+   Drawings move around their own (0, 0), so joints need no transform-origin. */
+
+.wizard-stage {
+  padding: 0;
+  container-type: size;
+  background: linear-gradient(180deg, #120c33 0%, #33226a 48%, #6b4596 82%, #8d5aa8 100%);
+}
+
+/* ---------- Castle ---------- */
+
+.stage > .castle-backdrop.castle-backdrop {
+  --look: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* --u: scenery size, for wide and tall screens alike. --g: height of the ground. */
+.castle-backdrop > *,
+.stage > .duel.duel {
+  --u: min(1cqh, 1.3cqw);
+  --g: calc(19cqh + 58px);
+}
+
+.castle-backdrop > * {
+  position: absolute;
+  pointer-events: none;
+}
+
+.castle-backdrop [data-spot] * {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.castle-stars {
+  inset: 0 0 35%;
+  background-image: radial-gradient(#fff 1px, transparent 1.6px);
+  background-size: 97px 89px;
+  background-position: 10px 24px;
+  opacity: 0.55;
+}
+
+.castle-stars.twinkle {
+  background-image: radial-gradient(#ffe9b0 1.6px, transparent 2.3px);
+  background-size: 151px 127px;
+  background-position: 64px 50px;
+  animation: twinkle 3.4s ease-in-out infinite alternate;
+}
+
+@keyframes twinkle {
+  from {
+    opacity: 0.2;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.shooting-star {
+  top: 9cqh;
+  left: 12cqw;
+  width: 90px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, transparent, #fff);
+  opacity: 0;
+  animation: shooting-star 9s linear 2s infinite;
+}
+
+@keyframes shooting-star {
+  0% {
+    opacity: 0;
+    transform: rotate(16deg);
+  }
+  1% {
+    opacity: 1;
+  }
+  9% {
+    opacity: 0;
+    transform: rotate(16deg) translateX(55cqw);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.castle-moon {
+  top: 8cqh;
+  left: 64%;
+  width: max(var(--u) * 25, 84px);
+  overflow: visible;
+  translate: calc(var(--look) * 12px) 0;
+  filter: drop-shadow(0 0 calc(var(--u) * 3) rgba(255, 232, 160, 0.6));
+}
+
+.castle-moon.poked {
+  animation: moon-wobble 2.4s ease-in-out;
+}
+
+@keyframes moon-wobble {
+  15%,
+  55% {
+    transform: rotate(-11deg) scale(1.1);
+  }
+  35%,
+  75% {
+    transform: rotate(11deg) scale(1.1);
+  }
+}
+
+.moon-awake {
+  opacity: 0;
+}
+
+.poked .moon-awake {
+  animation: show-a-while 2.4s;
+}
+
+.poked .moon-asleep {
+  animation: hide-a-while 2.4s;
+}
+
+@keyframes show-a-while {
+  0%,
+  92% {
+    opacity: 1;
+  }
+}
+
+@keyframes hide-a-while {
+  0%,
+  92% {
+    opacity: 0;
+  }
+}
+
+.night-cloud {
+  top: 13cqh;
+  left: 0;
+  width: calc(var(--u) * 40);
+  height: calc(var(--u) * 9);
+  border-radius: 50%;
+  background: radial-gradient(ellipse closest-side, rgba(150, 125, 205, 0.6), transparent);
+  animation: cloud-drift 46s linear -14s infinite;
+}
+
+.night-cloud.two {
+  top: 23cqh;
+  width: calc(var(--u) * 54);
+  animation-duration: 64s;
+  animation-delay: -44s;
+}
+
+@keyframes cloud-drift {
+  from {
+    transform: translateX(-60cqw);
+  }
+  to {
+    transform: translateX(110cqw);
+  }
+}
+
+.castle {
+  left: 50%;
+  bottom: calc(var(--g) - var(--u) * 3);
+  height: calc(var(--u) * 54);
+  width: calc(var(--u) * 81);
+  margin-left: calc(var(--u) * -40.5);
+  translate: calc(var(--look) * 22px) 0;
+}
+
+.castle-window {
+  animation: window-flicker 5s calc(var(--i) * -0.83s) infinite;
+}
+
+@keyframes window-flicker {
+  0%,
+  44%,
+  52%,
+  100% {
+    opacity: 1;
+  }
+  48% {
+    opacity: 0.45;
+  }
+}
+
+.ghost-path {
+  left: 50%;
+  bottom: calc(var(--g) + var(--u) * 14);
+  width: calc(var(--u) * 13);
+  margin-left: calc(var(--u) * -6.5);
+  opacity: 0;
+  animation: ghost-right 7s ease-in-out;
+}
+
+.ghost-path.other-way {
+  animation-name: ghost-left;
+}
+
+.ghost {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  opacity: 0.92;
+  animation: ghost-bob 1.3s ease-in-out infinite alternate;
+}
+
+.ghost-wave {
+  transform-origin: 32px -10px;
+  animation: ghost-wave 0.34s ease-in-out infinite alternate;
+}
+
+@keyframes ghost-wave {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(20deg);
+  }
+}
+
+@keyframes ghost-bob {
+  from {
+    transform: translateY(5%) rotate(-4deg);
+  }
+  to {
+    transform: translateY(-7%) rotate(4deg);
+  }
+}
+
+@keyframes ghost-right {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(12%, -160%);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-60%, -260%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-190%, -400%) scale(1.2);
+  }
+}
+
+@keyframes ghost-left {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  18% {
+    opacity: 1;
+    transform: translate(-12%, -140%);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(70%, -170%) scale(1.15);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(260%, -200%) scale(1.2);
+  }
+}
+
+.castle-ground {
+  inset: auto 0 0;
+  height: var(--g);
+  background: radial-gradient(ellipse 60% 120% at 50% 100%, #6a4c86 0%, transparent 75%), linear-gradient(180deg, #3a2958, #1d1433);
+  border-radius: 50% 50% 0 0 / 12% 12% 0 0;
+}
+
+.spooky-tree {
+  bottom: calc(var(--g) - var(--u) * 12);
+  height: calc(var(--u) * 72);
+  width: calc(var(--u) * 42.5);
+  left: max(var(--u) * -13, calc(50% - var(--u) * 98));
+  translate: calc(var(--look) * 44px) 0;
+}
+
+.spooky-tree.right {
+  left: auto;
+  right: max(var(--u) * -13, calc(50% - var(--u) * 98));
+  transform: scaleX(-1);
+}
+
+.lantern {
+  animation: lantern-swing 3.6s ease-in-out calc(var(--i) * -1.3s) infinite alternate;
+}
+
+@keyframes lantern-swing {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+
+.tree-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: tree-eyes 6s infinite;
+}
+
+.right .tree-eyes {
+  animation-delay: -2.6s;
+}
+
+@keyframes tree-eyes {
+  0%,
+  40%,
+  46%,
+  78%,
+  100% {
+    transform: none;
+  }
+  43%,
+  82%,
+  92% {
+    transform: scaleY(0.05);
+  }
+}
+
+@keyframes eyes-away {
+  0%,
+  94% {
+    opacity: 0;
+  }
+}
+
+.owl-out {
+  transform: translateY(74px);
+  animation: owl-out 3s ease-in-out;
+}
+
+@keyframes owl-out {
+  0%,
+  100% {
+    transform: translateY(74px);
+  }
+  14%,
+  30% {
+    transform: translateY(-12px) rotate(-5deg);
+  }
+  45%,
+  60% {
+    transform: translateY(-14px) rotate(5deg);
+  }
+  84% {
+    transform: translateY(-12px);
+  }
+}
+
+.pumpkin {
+  bottom: calc(var(--g) - var(--u) * 9);
+  width: max(var(--u) * 11, 44px);
+  left: max(var(--u) * 5, calc(50% - var(--u) * 72));
+  overflow: visible;
+  transform-origin: 50% 100%;
+  translate: calc(var(--look) * 52px) 0;
+}
+
+.pumpkin.two {
+  left: auto;
+  right: max(var(--u) * 4, calc(50% - var(--u) * 70));
+  bottom: calc(var(--g) - var(--u) * 7);
+  width: max(var(--u) * 8.5, 36px);
+}
+
+/* Tall screens: owl hollows stay in view, and pumpkins sit in the front corners, clear of the wizards. */
+@container (max-aspect-ratio: 1 / 1) {
+  .spooky-tree {
+    left: calc(var(--u) * -4);
+  }
+
+  .spooky-tree.right {
+    left: auto;
+    right: calc(var(--u) * -4);
+  }
+
+  .pumpkin.one {
+    bottom: 14px;
+    left: 2cqw;
+    width: max(var(--u) * 8, 42px);
+  }
+
+  .pumpkin.two {
+    bottom: 14px;
+    right: 2cqw;
+    width: max(var(--u) * 7, 36px);
+  }
+}
+
+.pumpkin.poked {
+  animation: pumpkin-hop 1.3s;
+}
+
+@keyframes pumpkin-hop {
+  0%,
+  44%,
+  88%,
+  100% {
+    transform: scale(1.14, 0.84);
+    animation-timing-function: ease-out;
+  }
+  22% {
+    transform: translateY(-85%) rotate(-14deg);
+    animation-timing-function: ease-in;
+  }
+  66% {
+    transform: translateY(-55%) rotate(14deg);
+    animation-timing-function: ease-in;
+  }
+}
+
+.pumpkin-face {
+  animation: window-flicker 2.7s infinite;
+}
+
+.bat {
+  top: calc(9cqh + var(--n) * 9cqh);
+  left: 0;
+  width: max(var(--u) * 6 - var(--n) * 4px, 26px);
+  animation: bat-fly calc(14s + var(--n) * 4s) linear calc(var(--n) * -6.3s) infinite;
+}
+
+.bat:nth-child(odd) {
+  animation-direction: reverse;
+}
+
+.bat svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+@keyframes bat-fly {
+  0% {
+    transform: translate(-12cqw, 6cqh);
+  }
+  25% {
+    transform: translate(20cqw, -3cqh);
+  }
+  50% {
+    transform: translate(50cqw, 7cqh);
+  }
+  75% {
+    transform: translate(78cqw, -2cqh);
+  }
+  100% {
+    transform: translate(108cqw, 5cqh);
+  }
+}
+
+.bat-wing {
+  animation: bat-flap 0.24s ease-in-out infinite alternate;
+}
+
+@keyframes bat-flap {
+  from {
+    transform: scaleY(1) translateY(-3px);
+  }
+  to {
+    transform: scaleY(-0.45) translateY(-6px);
+  }
+}
+
+.mist {
+  left: -50%;
+  bottom: calc(var(--g) - 12cqh);
+  width: 200%;
+  height: 20cqh;
+  opacity: 0.4;
+  background:
+    radial-gradient(ellipse 22% 48% at 18% 50%, rgba(205, 190, 240, 0.5), transparent),
+    radial-gradient(ellipse 26% 42% at 47% 58%, rgba(205, 190, 240, 0.42), transparent),
+    radial-gradient(ellipse 22% 46% at 78% 48%, rgba(205, 190, 240, 0.5), transparent);
+  animation: mist 14s ease-in-out infinite alternate;
+}
+
+@keyframes mist {
+  from {
+    transform: translateX(-12%);
+  }
+  to {
+    transform: translateX(12%);
+  }
+}
+
+/* Little drifting lights. */
+.wisp {
+  left: calc(8% + var(--i) * 16%);
+  bottom: calc(var(--g) - 6cqh + var(--i) * 1.4cqh);
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c9ff8a;
+  box-shadow: 0 0 9px 3px rgba(170, 255, 110, 0.5);
+  animation: wisp 6s ease-in-out calc(var(--i) * -1.7s) infinite;
+}
+
+@keyframes wisp {
+  0%,
+  100% {
+    transform: none;
+    opacity: 0;
+  }
+  30%,
+  70% {
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(24px, -11cqh);
+  }
+}
+
+/* Sparkles under the finger; in the sky they fall like stardust. */
+.spark i {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin: -7px;
+  background: hsl(calc(var(--i) * 45), 95%, 76%);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  opacity: 0;
+  animation: spark 0.9s ease-out;
+}
+
+@keyframes spark {
+  0% {
+    opacity: 1;
+    transform: rotate(calc(var(--i) * 45deg)) translateX(4px) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(calc(var(--i) * 45deg)) translateX(62px) scale(1.5);
+  }
+}
+
+.spark.sky i {
+  animation: stardust 1.5s ease-in calc(var(--i) * 0.05s);
+}
+
+@keyframes stardust {
+  0% {
+    opacity: 1;
+    transform: scale(1.4);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc((var(--i) - 3.5) * 20px), 24cqh) scale(0.5) rotate(200deg);
+  }
+}
+
+/* ---------- The wizards ---------- */
+
+.stage > .duel.duel {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  width: min(108cqw, 118cqh);
+  transform: translateX(-50%);
+  overflow: visible;
+  pointer-events: none;
+}
+
+.caster,
+.foe,
+.cauldron {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+}
+
+.caster:focus-visible > rect,
+.foe:focus-visible > rect {
+  stroke: #ffe27a;
+  stroke-width: 4;
+}
+
+.wz-body {
+  animation: wz-breathe 2.8s ease-in-out infinite;
+}
+
+.foe .wz-body {
+  animation-delay: -1.2s;
+}
+
+@keyframes wz-breathe {
+  50% {
+    transform: scale(1.012, 0.985);
+  }
+}
+
+.wz-head {
+  animation: wz-head 5.2s ease-in-out infinite;
+}
+
+@keyframes wz-head {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.wz-arm {
+  transform: rotate(34deg);
+}
+
+.wz-arm-far {
+  transform: rotate(116deg);
+}
+
+.wand-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: wand-glow 1.6s ease-in-out infinite;
+}
+
+@keyframes wand-glow {
+  50% {
+    transform: scale(1.5);
+    opacity: 0.15;
+  }
+}
+
+.wz-spider {
+  animation: spider 3.4s ease-in-out infinite;
+}
+
+@keyframes spider {
+  50% {
+    transform: translateY(9px);
+  }
+}
+
+/* Held upright until it points at something. */
+.wz-wand {
+  transform: rotate(-74deg);
+}
+
+.phase-cast .caster .wz-wand,
+.phase-hit .caster .wz-wand {
+  animation: wz-wand 2.1s ease-in-out;
+}
+
+@keyframes wz-wand {
+  0%,
+  100% {
+    transform: rotate(-74deg);
+  }
+  16%,
+  36% {
+    transform: rotate(-12deg);
+  }
+  44%,
+  72% {
+    transform: none;
+  }
+}
+
+/* Wand up, a twirl, and point. */
+.phase-cast .caster .wz-arm,
+.phase-hit .caster .wz-arm {
+  animation: wz-cast 2.1s ease-in-out;
+}
+
+@keyframes wz-cast {
+  0%,
+  100% {
+    transform: rotate(34deg);
+  }
+  16% {
+    transform: rotate(-74deg);
+  }
+  26% {
+    transform: rotate(-52deg);
+  }
+  36% {
+    transform: rotate(-82deg);
+  }
+  44%,
+  72% {
+    transform: rotate(0deg);
+  }
+}
+
+.phase-after .caster .wizard,
+.phase-hit .caster .wizard {
+  animation: wz-hop 0.62s ease-in-out 0.9s 3;
+}
+
+@keyframes wz-hop {
+  40% {
+    transform: translateY(-15px);
+  }
+}
+
+/* ---------- The spell flies ---------- */
+
+.bolt-bit {
+  opacity: 0;
+  transform: translate(221px, 294px);
+  animation: bolt-foe 0.44s ease-in calc(0.84s + var(--i) * 0.045s);
+}
+
+.at-prop .bolt-bit {
+  animation-name: bolt-prop;
+}
+
+.spell-come .bolt-bit {
+  animation-name: bolt-hat;
+}
+
+@keyframes bolt-foe {
+  0% {
+    opacity: 1;
+    transform: translate(221px, 294px) scale(0.4);
+  }
+  50% {
+    transform: translate(350px, 252px) scale(1.1) rotate(120deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(478px, 280px) rotate(240deg);
+  }
+}
+
+@keyframes bolt-hat {
+  0% {
+    opacity: 1;
+    transform: translate(221px, 294px) scale(0.4);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(480px, 232px) rotate(240deg);
+  }
+}
+
+@keyframes bolt-prop {
+  0% {
+    opacity: 1;
+    transform: translate(221px, 294px) scale(0.4);
+  }
+  45% {
+    transform: translate(268px, 232px) scale(1.1) rotate(120deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(300px, 320px) rotate(240deg);
+  }
+}
+
+.burst-star {
+  opacity: 0;
+  animation: burst-star 0.8s ease-out calc(var(--i) * 0.06s);
+}
+
+@keyframes burst-star {
+  0% {
+    opacity: 1;
+    transform: translateY(-14px) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-128px) scale(1.7) rotate(120deg);
+  }
+}
+
+/* ---------- What happens ---------- */
+
+.phase-hit.spell-giggle .foe-move {
+  animation: giggle 0.34s ease-in-out infinite;
+}
+
+@keyframes giggle {
+  0%,
+  100% {
+    transform: rotate(-3.5deg);
+  }
+  25% {
+    transform: translateY(-7px) scale(1.02, 0.98);
+  }
+  50% {
+    transform: rotate(3.5deg);
+  }
+  75% {
+    transform: translateY(-7px) scale(0.98, 1.02);
+  }
+}
+
+.phase-hit.spell-giggle .foe .wz-arm {
+  animation: flap-arm 0.3s ease-in-out infinite alternate;
+}
+
+@keyframes flap-arm {
+  from {
+    transform: rotate(20deg);
+  }
+  to {
+    transform: rotate(-38deg);
+  }
+}
+
+.tickle {
+  animation: tickle 0.28s ease-in-out infinite alternate;
+}
+
+.tickle.two {
+  animation-delay: -0.14s;
+}
+
+@keyframes tickle {
+  from {
+    transform: translateY(16px) rotate(-14deg);
+  }
+  to {
+    transform: translateY(-8px) rotate(14deg);
+  }
+}
+
+.phase-hit.spell-bubble .foe-move {
+  animation: float-up 3.6s ease-in-out forwards;
+}
+
+@keyframes float-up {
+  0% {
+    transform: none;
+  }
+  35% {
+    transform: translate(-34px, -58px) rotate(-7deg);
+  }
+  68% {
+    transform: translate(-14px, -74px) rotate(7deg);
+  }
+  100% {
+    transform: translate(-24px, -78px);
+  }
+}
+
+.phase-hit.spell-bubble .foe-size {
+  animation: into-bubble 0.5s ease-out forwards;
+}
+
+@keyframes into-bubble {
+  to {
+    transform: translateY(-24px) scale(0.62);
+  }
+}
+
+.bubble-in {
+  animation: bubble-in 0.55s cubic-bezier(0.34, 1.5, 0.64, 1), bubble-wobble 0.9s ease-in-out 0.55s infinite;
+}
+
+@keyframes bubble-in {
+  from {
+    transform: scale(0);
+  }
+}
+
+@keyframes bubble-wobble {
+  25% {
+    transform: scale(1.03, 0.97);
+  }
+  75% {
+    transform: scale(0.97, 1.03);
+  }
+}
+
+.phase-after.spell-bubble .foe-move {
+  animation: land 0.75s;
+}
+
+@keyframes land {
+  0% {
+    transform: translate(-24px, -104px) scale(0.68);
+    animation-timing-function: ease-in;
+  }
+  45% {
+    transform: scale(1.1, 0.84);
+    animation-timing-function: ease-out;
+  }
+  70% {
+    transform: translateY(-16px);
+    animation-timing-function: ease-in;
+  }
+}
+
+.droplet {
+  opacity: 0;
+  animation: droplet 0.5s ease-out;
+}
+
+@keyframes droplet {
+  0% {
+    opacity: 1;
+    transform: translateY(-90px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-160px) scale(0.4);
+  }
+}
+
+.poof-middle {
+  opacity: 0;
+  animation: poof-middle 0.75s ease-out;
+}
+
+@keyframes poof-middle {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+
+.poof-puff {
+  opacity: 0;
+  animation: poof 0.75s ease-out;
+}
+
+@keyframes poof {
+  0% {
+    opacity: 1;
+    transform: scale(0.6);
+  }
+  40% {
+    opacity: 0.95;
+    transform: translateY(-62px) scale(1.35);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-104px) scale(0.7);
+  }
+}
+
+.frog-in .leap.leap {
+  animation: frog-leap 2.6s ease-in-out 0.9s infinite;
+}
+
+.flying-hat {
+  transform: translate(110px, 195px) scale(0.63);
+  animation: hat-fly 1.45s cubic-bezier(0.45, 0.05, 0.5, 1);
+}
+
+@keyframes hat-fly {
+  0% {
+    transform: translate(492px, 240px) scale(0.7);
+  }
+  15% {
+    transform: translate(498px, 214px) scale(0.7);
+  }
+  50% {
+    transform: translate(300px, 120px) scale(0.75);
+  }
+  82% {
+    transform: translate(113px, 166px) scale(0.63);
+  }
+  93% {
+    transform: translate(110px, 199px) scale(0.67, 0.57);
+  }
+  100% {
+    transform: translate(110px, 195px) scale(0.63);
+  }
+}
+
+.flying-hat-spin {
+  animation: hat-spin 1.2s ease-in-out;
+}
+
+@keyframes hat-spin {
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+.phase-hit.spell-come .foe-move {
+  animation: startle 0.5s ease-out;
+}
+
+@keyframes startle {
+  40% {
+    transform: translateY(-16px) scale(0.97, 1.05);
+  }
+}
+
+.splash {
+  opacity: 0;
+  animation: splash 0.95s ease-out calc(var(--i) * 0.07s);
+}
+
+@keyframes splash {
+  0% {
+    opacity: 1;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-120px) scale(1.4);
+  }
+}
+
+/* The cauldron waits in the middle. */
+.fire {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fire 0.42s ease-in-out infinite alternate;
+}
+
+@keyframes fire {
+  to {
+    transform: scale(0.92, 1.3);
+  }
+}
+
+.brew-glow {
+  animation: window-flicker 3.1s infinite;
+}
+
+.brew-bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brew-bubble 2s ease-in calc(var(--i) * -0.55s) infinite;
+}
+
+@keyframes brew-bubble {
+  0% {
+    transform: scale(0.2);
+    opacity: 1;
+  }
+  70% {
+    transform: translateY(-26px);
+    opacity: 1;
+  }
+  80%,
+  100% {
+    transform: translateY(-32px) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.prop-in {
+  animation: prop-in 0.45s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+@keyframes prop-in {
+  from {
+    transform: scale(0);
+  }
+}
+
+.piece {
+  transition: transform 0.6s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+.teapot:not(.fixed) .handle {
+  transform: translate(-30px, 22px) rotate(-50deg);
+}
+
+.teapot:not(.fixed) .spout {
+  transform: translate(22px, 40px) rotate(24deg);
+}
+
+.teapot:not(.fixed) .left {
+  transform: translate(-13px, 0) rotate(-19deg);
+}
+
+.teapot:not(.fixed) .right {
+  transform: translate(14px, 1px) rotate(20deg);
+}
+
+.teapot:not(.fixed) .lid {
+  transform: translate(8px, -22px) rotate(28deg);
+}
+
+.fixed .steam {
+  animation: steam 1.8s ease-out 0.7s infinite;
+}
+
+@keyframes steam {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  35% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-26px);
+  }
+}
+
+.chest-lid {
+  transition: transform 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.chest.open .chest-lid {
+  transform: translateY(-50px) scaleY(0.62);
+}
+
+.chest-gold,
+.chest-back,
+.chest-rays {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.chest.open .chest-back,
+.chest.open .chest-gold {
+  opacity: 1;
+}
+
+.chest.open .chest-rays {
+  opacity: 0.8;
+}
+
+.chest:not(.open) .chest-box {
+  animation: rattle 0.16s linear 0.6s infinite alternate;
+}
+
+@keyframes rattle {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg) translateY(-2px);
+  }
+}
+
+.butterfly {
+  transform: translate(var(--x), var(--y));
+  animation: butterfly-out 1.7s cubic-bezier(0.2, 0.6, 0.4, 1) calc(var(--i) * 0.08s) backwards;
+}
+
+@keyframes butterfly-out {
+  from {
+    transform: scale(0.1);
+  }
+  40% {
+    transform: translate(calc(var(--x) * 0.3 + 26px), calc(var(--y) * 0.6));
+  }
+}
+
+.flutter {
+  animation: flutter 3.4s ease-in-out calc(var(--i) * -0.7s) infinite;
+}
+
+@keyframes flutter {
+  0%,
+  100% {
+    transform: translate(-9px, 5px) rotate(-10deg);
+  }
+  33% {
+    transform: translate(11px, -9px) rotate(9deg);
+  }
+  66% {
+    transform: translate(4px, 11px) rotate(-3deg);
+  }
+}
+
+.wing {
+  animation: wing 0.2s ease-in-out calc(var(--i) * -0.05s) infinite alternate;
+}
+
+@keyframes wing {
+  to {
+    transform: scaleX(0.3);
+  }
+}
+
+/* ---------- Words and the spell list ---------- */
+
+.stage > .spell-shout.spell-shout {
+  position: absolute;
+  top: 3cqh;
+  left: 0;
+  right: 0;
+  margin: 0;
+  text-align: center;
+  font-size: clamp(1.5rem, 7cqmin, 3rem);
+  font-weight: 700;
+  line-height: 1.2;
+  color: color-mix(in srgb, var(--spell) 60%, #fff);
+  text-shadow: 0 2px 0 #1d1433, 0 0 18px var(--spell);
+  pointer-events: none;
+  animation: shout 0.35s cubic-bezier(0.34, 1.5, 0.64, 1);
+}
+
+@keyframes shout {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+.stage > .spell-picker.spell-picker {
+  position: absolute;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 50%;
+  display: flex;
+  gap: 10px;
+  transform: translateX(-50%);
+}
+
+.spell-select,
+.spell-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  color: #2a1248;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.spell-select {
+  min-height: 52px;
+  padding: 5px 18px 5px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 14px rgba(10, 5, 30, 0.45);
+}
+
+.spell-select > span:not(.spell-dot):nth-child(1) {
+  padding-left: 12px;
+}
+
+.spell-chevron {
+  width: 18px;
+  transition: transform 0.2s;
+}
+
+.spell-chevron.open {
+  transform: rotate(180deg);
+}
+
+.spell-again {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 10px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--spell);
+  box-shadow: 0 4px 14px rgba(10, 5, 30, 0.45);
+  touch-action: manipulation;
+}
+
+.spell-again:active,
+.spell-select:active {
+  scale: 0.94;
+}
+
+.spell-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  display: grid;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 26px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 10px 30px rgba(10, 5, 30, 0.55);
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  animation: menu-in 0.18s ease-out;
+}
+
+@keyframes menu-in {
+  from {
+    transform: translateX(-50%) scale(0.85);
+    opacity: 0;
+  }
+}
+
+.spell-option {
+  min-height: 54px;
+  padding: 4px 22px 4px 6px;
+  border-radius: 20px;
+  background: none;
+  text-align: left;
+}
+
+.spell-option:hover,
+.spell-option:focus-visible,
+.spell-option[aria-selected='true'] {
+  background: color-mix(in srgb, var(--spell) 32%, #fff);
+}
+
+.spell-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--spell) 78%, #fff);
+}
+
+.spell-select .spell-dot {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+.spell-icon {
+  display: block;
+  width: 36px;
+  height: 36px;
+  pointer-events: none;
+}
+
+.spell-dot .steam,
+.spell-dot .chest-rays,
+.spell-dot .blink,
+.spell-dot .leap {
+  animation: none;
+}
+
+/* A phone held sideways: the list in two columns. */
+@media (max-height: 500px) {
+  .spell-menu {
+    grid-template-columns: repeat(2, auto);
+  }
+}
+
+/* ---------- Home card ---------- */
+
+.activity-card.wizards {
+  background: linear-gradient(170deg, #3b2878, #7a4fa3);
+  color: #fff;
+}
+
+.activity-card.wizards .activity-desc {
+  color: #e6dbfb;
+}
+
+.wizard-card-art {
+  height: 130px;
+  overflow: visible;
+}
+
+@media (max-width: 640px) {
+  .wizard-card-art {
+    height: 92px;
+  }
+}

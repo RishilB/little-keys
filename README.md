@@ -19,6 +19,10 @@ npm run build    # typecheck + production build in dist/
   many objects in ("One, two, three. Three ducks!"). They stay until the next key; tap to hear them again.
 - **Animals & Birds** – tap a sticker and that animal or bird comes to life, moving around its
   habitat and making its sound. Tap it again to hear it again.
+- **Wizard Magic** – in a moonlit castle yard, a friendly wizard casts silly spells and a grumpy one
+  reacts. Pick a spell from the list (or press any key); tap a wizard to swap them. The moon, castle,
+  trees, pumpkins and cauldron answer a tap too. All names, characters and spell
+  words are our own.
 
 ## Natural voice (Azure "Neerja")
 
@@ -28,7 +32,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 283 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 304 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; Vercel deploys it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -47,13 +51,14 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/alphabet.ts` | The word and object for each letter |
 | `src/components/alphabet/*` | The objects' SVG artwork, motion (`things.css`) and stage |
 | `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot, fish, goat, horse, zebra, whale and most alphabet effects are generated |
+| `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/narrator.ts` | Single-voice speech: each new line cancels the last, no queue; female English voice preferred |
 | `src/lib/sfx.ts` | Soft Web Audio chimes (no failure sounds) |
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |
 | `src/state/AppContext.tsx` | Profile + settings, saved in `localStorage` |
-| `src/screens/*` | Profile form, Welcome, Home, Find setup, Find the Key, Playground, Animals & Birds |
+| `src/screens/*` | Profile form, Welcome, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic |
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.

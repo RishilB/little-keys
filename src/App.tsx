@@ -12,6 +12,7 @@ import { Home } from './screens/Home';
 import { Playground } from './screens/Playground';
 import { ProfileForm } from './screens/ProfileForm';
 import { Welcome } from './screens/Welcome';
+import { WizardMagic } from './screens/WizardMagic';
 
 type Screen =
   | { name: 'welcome' }
@@ -20,7 +21,8 @@ type Screen =
   | { name: 'find-setup' }
   | { name: 'find'; content: ContentId; sequence: SequenceMode; round: number }
   | { name: 'playground' }
-  | { name: 'animals' };
+  | { name: 'animals' }
+  | { name: 'wizards' };
 
 export default function App() {
   const { profile } = useApp();
@@ -80,6 +82,7 @@ export default function App() {
           onFindTheKey={() => setScreen({ name: 'find-setup' })}
           onPlayground={() => setScreen({ name: 'playground' })}
           onAnimals={() => setScreen({ name: 'animals' })}
+          onWizards={() => setScreen({ name: 'wizards' })}
           onOpenSettings={openSettings}
         />
       );
@@ -111,6 +114,9 @@ export default function App() {
       break;
     case 'animals':
       content = <AnimalFriends onHome={goHome} onOpenSettings={openSettings} />;
+      break;
+    case 'wizards':
+      content = <WizardMagic inputEnabled={!settingsOpen} onHome={goHome} onOpenSettings={openSettings} />;
       break;
   }
 

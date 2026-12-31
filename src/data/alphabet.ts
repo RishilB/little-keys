@@ -1,3 +1,4 @@
+import type { SpellSoundId } from './wizards';
 import { creatureInfo, type CreatureId, type Habitat, type Movement } from './creatures';
 
 /** Things drawn just for the alphabet. The other letters borrow a creature from Animals & Birds. */
@@ -19,7 +20,7 @@ export type ThingId =
   | 'box'
   | 'yoyo';
 
-export type SoundId = CreatureId | ThingId;
+export type SoundId = CreatureId | ThingId | SpellSoundId;
 
 /** How a letter's object behaves: like a creature, or `still` / `ride` for things. */
 type LetterMovement = Movement | 'still' | 'ride';

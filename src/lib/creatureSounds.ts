@@ -145,6 +145,52 @@ export const GENERATED: Partial<Record<SoundId, Sound>> = {
     calls: [air(0, 1.5, [[0, 1200], [0.2, 3000], [1, 900]], { attack: 0.08 }), tone(0.7, 1.4, [[0, 190], [0.4, 330], [1, 150]], { gain: 0.35, attack: 0.3, vibrato: [4, 0.03] })],
   },
   box: { level: 1, calls: [air(0, 0.08, flat(700), { gain: 1.4 }), tone(0.05, 0.5, [[0, 190], [0.45, 760], [1, 560]], { vibrato: [14, 0.08], wave: 'triangle' })] },
+  // Wizard Magic. A shimmer that climbs, then a whoosh as the spell flies off.
+  spellcast: {
+    level: 0.5,
+    calls: [
+      ...[587, 698, 880, 1047, 1175, 1397].map((hz, i) => tone(0.1 + i * 0.1, 0.32, flat(hz), { wave: 'triangle', gain: 0.8 })),
+      air(0.75, 0.55, [[0, 600], [0.6, 3200], [1, 1200]], { gain: 5, attack: 0.2 }),
+    ],
+  },
+  // "Ha ha ha, hee hee hee!"
+  spellgiggle: {
+    level: 1.7,
+    calls: [0, 0.17, 0.33, 0.48, 0.62, 0.95, 1.1, 1.24, 1.37, 1.49, 1.85, 2.02, 2.18].map((at, i) => {
+      const hee = i >= 5 && i < 10;
+      const hz = (hee ? 330 : 205) - (i % 5) * 9;
+      return {
+        at,
+        dur: 0.13,
+        pitch: [[0, hz * 1.2], [0.4, hz * 1.08], [1, hz * 0.88]],
+        mouth: hee ? [[flat(360), 1], [flat(2400), 0.8]] : [[flat(780), 1], [flat(1250), 0.7]],
+        breath: 0.22,
+        attack: 0.03,
+      };
+    }),
+  },
+  spellbubble: {
+    level: 0.85,
+    calls: [
+      ...[0, 0.12, 0.22, 0.36, 0.5, 0.62].map((at, i) => tone(at, 0.14, [[0, 220 + i * 40], [1, 520 + i * 90]], { attack: 0.01 })),
+      tone(0.7, 2.6, [[0, 300], [0.5, 520], [1, 640]], { vibrato: [5, 0.08], gain: 0.3, attack: 0.4 }),
+    ],
+  },
+  spellpop: { level: 1.1, calls: [tone(0, 0.1, [[0, 1100], [1, 260]], { attack: 0.003 }), air(0, 0.07, flat(2200), { gain: 2, attack: 0.003 }), tone(0.32, 0.3, [[0, 130], [1, 80]], { attack: 0.01 })] },
+  spellpoof: { level: 3.2, calls: [air(0, 0.5, [[0, 300], [0.2, 1300], [1, 350]], { attack: 0.02 }), ...chime([1568, 2093], 0.12, 0.4, 'sine').map((c) => ({ ...c, at: c.at + 0.15, gain: 0.08 }))] },
+  // Clink, clink, clink, ta-da!
+  spellfix: { level: 0.55, calls: [...[0, 0.13, 0.24, 0.36].map((at, i) => tone(at, 0.16, flat(2100 + i * 260), { attack: 0.002 })), ...[523, 659, 784, 1047].map((hz) => tone(0.62, 0.9, flat(hz), { wave: 'triangle', gain: 0.6 }))] },
+  spellzoom: { level: 2.6, calls: [air(0, 1.1, [[0, 500], [0.6, 2600], [1, 700]], { attack: 0.3 }), tone(0.1, 0.9, [[0, 260], [1, 900]], { gain: 0.14, attack: 0.2 }), tone(1.1, 0.25, [[0, 200], [1, 330]], { gain: 0.4, wave: 'triangle' })] },
+  // A shy "ooo-OOO-ooo".
+  spellghost: { level: 0.75, calls: [tone(0, 1.7, [[0, 330], [0.35, 560], [0.6, 520], [1, 300]], { vibrato: [5.5, 0.07], attack: 0.25 }), tone(0.05, 1.6, [[0, 332], [0.35, 565], [0.6, 523], [1, 302]], { vibrato: [4.7, 0.06], attack: 0.3, gain: 0.5 })] },
+  // A creaky lid, then a sparkle.
+  spellopen: {
+    level: 0.8,
+    calls: [
+      { at: 0, dur: 0.5, pitch: [[0, 90], [1, 190]], mouth: [[[[0, 700], [1, 1500]], 1]], flutter: [23, 0.8], attack: 0.05, gain: 0.8 },
+      ...[784, 988, 1175, 1568, 1976, 2349].map((hz, i) => tone(0.5 + i * 0.09, 0.5, flat(hz), { gain: 0.45 })),
+    ],
+  },
   yoyo: { level: 1.1, calls: [0, 1.2].map((at) => tone(at, 1.15, [[0, 620], [0.5, 230], [1, 620]], { wave: 'triangle', attack: 0.08, gain: 0.7 })) },
 };
 

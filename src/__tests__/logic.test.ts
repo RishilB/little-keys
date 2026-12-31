@@ -90,6 +90,26 @@ describe('narration lines', () => {
   });
 });
 
+describe('wizard magic', () => {
+  it('has a known line and a real sound for everything a spell does', async () => {
+    const { SPELLS, WIZARDS, wizardsOf } = await import('../data/wizards');
+    const { allLines, phrases } = await import('../data/phrases');
+    const { soundLength } = await import('../lib/creatureSounds');
+    const known = new Map(allLines().map((l) => [l.id, l.text]));
+    for (const w of WIZARDS) expect(known.has(phrases.wizardName(w)[0].id)).toBe(true);
+    for (const spell of SPELLS) {
+      expect(known.has(phrases.spellWords(spell)[0].id)).toBe(true);
+      for (const friend of wizardsOf('friendly')) {
+        for (const foe of wizardsOf('grumpy')) {
+          const [line] = phrases.spellResult(spell, friend.name, foe.name);
+          expect(known.get(line.id), line.id).toBe(line.text);
+        }
+      }
+      for (const [, sound] of spell.sounds) expect(soundLength(sound), sound).toBeGreaterThan(0);
+    }
+  });
+});
+
 describe('counting scenes', () => {
   it('has one for every number, with room for everything that is counted', async () => {
     const { NUMBER_SCENES } = await import('../data/numbers');

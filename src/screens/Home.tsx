@@ -1,6 +1,7 @@
 import { Avatar } from '../components/Avatar';
 import { Sticker } from '../components/Creature';
 import { FloatingFriends } from '../components/FloatingFriends';
+import { Wizard } from '../components/wizard/Wizards';
 import { ParentBar } from '../components/ParentBar';
 import { colorForChar } from '../data/characters';
 import { useApp } from '../state/AppContext';
@@ -9,6 +10,7 @@ interface Props {
   onFindTheKey: () => void;
   onPlayground: () => void;
   onAnimals: () => void;
+  onWizards: () => void;
   onOpenSettings: () => void;
 }
 
@@ -20,7 +22,7 @@ function KeyCap({ char, tilt = 0 }: { char: string; tilt?: number }) {
   );
 }
 
-export function Home({ onFindTheKey, onPlayground, onAnimals, onOpenSettings }: Props) {
+export function Home({ onFindTheKey, onPlayground, onAnimals, onWizards, onOpenSettings }: Props) {
   const { profile } = useApp();
 
   return (
@@ -61,6 +63,18 @@ export function Home({ onFindTheKey, onPlayground, onAnimals, onOpenSettings }: 
             </span>
             <span className="activity-name">Animals &amp; Birds</span>
             <span className="activity-desc">Tap one and hear it</span>
+          </button>
+          <button type="button" className="activity-card wizards" onClick={onWizards}>
+            <span className="activity-art" aria-hidden="true">
+              <svg className="wizard-card-art" viewBox="-90 -300 400 310">
+                <Wizard id="pip" mood="smile" />
+                <g transform="translate(236 0) scale(-1 1)">
+                  <Wizard id="grumble" mood="grumpy" />
+                </g>
+              </svg>
+            </span>
+            <span className="activity-name">Wizard Magic</span>
+            <span className="activity-desc">Pick a silly spell</span>
           </button>
         </div>
       </main>

@@ -554,8 +554,11 @@ input[aria-invalid='true'] {
 
 .activity-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 24px;
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
 }
 
 .activity-card {
@@ -635,6 +638,119 @@ input[aria-invalid='true'] {
 .activity-desc {
   color: var(--muted);
   font-size: 1.1rem;
+}
+
+/* Phones: all four activities fit side by side in pairs. */
+@media (max-width: 640px) {
+  .home {
+    gap: 18px;
+    padding-top: 16px;
+    padding-bottom: 20px;
+  }
+
+  .activity-grid {
+    gap: 14px;
+  }
+
+  .activity-card {
+    padding: 16px 8px;
+    border-radius: 28px;
+  }
+
+  .activity-art {
+    gap: 6px;
+    min-height: 100px;
+  }
+
+  .activity-art .keycap,
+  .scatter .keycap {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    font-size: 2rem;
+  }
+
+  .scatter .keycap:nth-child(2),
+  .activity-grid .activity-card.animals .sticker-art:nth-child(2) {
+    margin-top: -24px;
+  }
+
+  .activity-grid .activity-card.animals .sticker-art {
+    width: 50px;
+  }
+
+  .activity-name {
+    font-size: 1.25rem;
+    line-height: 1.2;
+  }
+
+  .activity-desc {
+    font-size: 0.95rem;
+  }
+
+  .find-arrow {
+    font-size: 1.4rem;
+  }
+}
+
+/* A phone held sideways: all four in one row. */
+@media (max-height: 500px) and (min-width: 641px) {
+  .home {
+    gap: 12px;
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  .home-greeting .avatar,
+  .home-greeting svg {
+    width: 48px;
+    height: 48px;
+  }
+
+  .activity-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .activity-card {
+    padding: 12px 6px;
+    border-radius: 26px;
+  }
+
+  .activity-art {
+    gap: 6px;
+    min-height: 92px;
+  }
+
+  .activity-art .keycap,
+  .scatter .keycap {
+    width: 46px;
+    height: 46px;
+    border-radius: 13px;
+    font-size: 1.9rem;
+  }
+
+  .activity-grid .scatter .keycap:nth-child(2),
+  .activity-grid .activity-card.animals .sticker-art:nth-child(2) {
+    margin-top: -20px;
+  }
+
+  .activity-grid .activity-card.animals .sticker-art {
+    width: 50px;
+  }
+
+  .activity-grid .wizard-card-art {
+    height: 88px;
+  }
+
+  .activity-name {
+    font-size: 1.15rem;
+    line-height: 1.2;
+  }
+
+  .activity-desc {
+    font-size: 0.9rem;
+  }
 }
 
 /* ---------- Find setup ---------- */
