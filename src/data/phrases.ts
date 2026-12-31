@@ -2,6 +2,7 @@ import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
 import { LETTER_WORDS, type LetterWord } from './alphabet';
 import { NUMBER_SCENES, type NumberScene } from './numbers';
 import { SPELLS, WIZARDS, wizardsOf, type Spell, type WizardInfo } from './wizards';
+import { SLEEPERS, type SleeperId } from './buddies';
 import { CREATURES, type CreatureInfo } from './creatures';
 
 /**
@@ -116,6 +117,11 @@ export const phrases = {
   wizardName: ({ id, name }: WizardInfo): Line[] => [{ id: `wizard-${id}`, text: `This is ${name}!` }],
   spellWords: ({ id, words }: Spell): Line[] => [{ id: `spell-${id}`, text: words }],
   spellResult: (spell: Spell, friend: string, foe: string): Line[] => [spellResultLine(spell, friend, foe)],
+  bandIntro: (): Line[] => [{ id: 'band-intro', text: 'Tap an animal to start the band!' }],
+  bandTogether: (): Line[] => [{ id: 'band-together', text: "Everybody's playing!" }],
+  bedtimeIntro: (): Line[] => [{ id: 'bedtime-intro', text: "It's bedtime. Tap a friend to tuck them in." }],
+  tuckIn: (id: SleeperId, name: string): Line[] => [{ id: `night-${id}`, text: `Good night, ${name}.` }],
+  allAsleep: (name: string): Line[] => [{ id: 'all-asleep', text: `Good night, ${name}. Sleep tight.`, clip: 'Good night. Sleep tight.' }],
   voiceTest: (name: string): Line[] => [
     { id: 'voice-test', text: `Hello ${name}! Let's find the letter ay.`, clip: "Hello! Let's find the letter [[A]]." },
   ],
@@ -138,6 +144,11 @@ export function allLines(): Line[] {
       ...phrases.spellWords(s),
       ...(s.names ? wizardsOf(s.names) : WIZARDS.slice(0, 1)).map(({ name }) => spellResultLine(s, name, name)),
     ]),
+    ...phrases.bandIntro(),
+    ...phrases.bandTogether(),
+    ...phrases.bedtimeIntro(),
+    ...SLEEPERS.flatMap(({ id, name }) => phrases.tuckIn(id, name)),
+    ...phrases.allAsleep(''),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),
     ...TRY_AGAIN.map((_, k) => tryAgainLine(k)),

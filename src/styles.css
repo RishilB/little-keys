@@ -1878,8 +1878,12 @@ html[data-motion='reduced'] .sticker:hover {
   justify-content: center;
 }
 
-.activity-grid.count-3 .activity-card:last-child {
+.activity-grid .activity-card:last-child:nth-child(odd) {
   grid-column: 1 / -1;
+}
+
+.activity-grid.count-1 .activity-card:last-child {
+  grid-column: auto;
 }
 
 /* A phone held sideways: one centred row, however many there are. */
@@ -1902,8 +1906,37 @@ html[data-motion='reduced'] .sticker:hover {
     grid-template-columns: repeat(3, minmax(0, 260px));
   }
 
-  .activity-grid.count-3 .activity-card:last-child {
+  .activity-grid .activity-card:last-child:nth-child(odd) {
     grid-column: auto;
+  }
+
+  /* Five or six: two rows of low, wide cards. */
+  .activity-grid.count-5,
+  .activity-grid.count-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .count-5 .activity-card,
+  .count-6 .activity-card {
+    padding: 6px;
+    border-radius: 22px;
+  }
+
+  .count-5 .activity-art,
+  .count-6 .activity-art {
+    min-height: 0;
+    height: 68px;
+  }
+
+  .activity-grid.count-5 .activity-art svg:not(.sticker-art),
+  .activity-grid.count-6 .activity-art svg:not(.sticker-art) {
+    height: 66px;
+  }
+
+  .count-5 .activity-card:not(.locked) .activity-desc,
+  .count-6 .activity-card:not(.locked) .activity-desc {
+    display: none;
   }
 
   .switch-badge {
@@ -2121,4 +2154,139 @@ html[data-motion='reduced'] .sticker:hover {
 .pin-row .setting-hint {
   flex-basis: 100%;
   margin: 0;
+}
+
+/* ---------- Animal Band and Bedtime cards ---------- */
+
+.activity-card.band {
+  background: linear-gradient(160deg, #6d2d6e, #b34f6a);
+  color: #fff;
+}
+
+.activity-card.bedtime {
+  background: linear-gradient(160deg, #202a5e, #4a55a0);
+  color: #fff;
+}
+
+.activity-card.band .activity-desc,
+.activity-card.bedtime .activity-desc {
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.buddy-card-art {
+  height: 104px;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.buddy-card-art .bd-sing {
+  opacity: 0;
+}
+
+/* Six cards on a laptop or tablet held sideways: three across. */
+@media (min-width: 900px) and (min-height: 501px) {
+  .activity-grid.count-5,
+  .activity-grid.count-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    max-width: 1080px;
+  }
+
+  .count-5 .activity-card,
+  .count-6 .activity-card {
+    grid-column: span 2;
+  }
+
+  .activity-grid.count-5 .activity-card:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .count-5 .activity-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (max-width: 640px) {
+  .buddy-card-art {
+    height: 78px;
+  }
+}
+
+/* Six cards have to fit without scrolling: small children don't know there is more below. */
+@media (min-width: 900px) and (min-height: 501px) and (max-height: 900px) {
+  .home:has(.count-5, .count-6) {
+    gap: 16px;
+    padding-top: 12px;
+    padding-bottom: 16px;
+  }
+
+  .count-5 .activity-card,
+  .count-6 .activity-card {
+    padding: 14px 12px;
+  }
+
+  .count-5 .activity-art,
+  .count-6 .activity-art {
+    min-height: 0;
+    height: clamp(84px, 17vh, 130px);
+  }
+
+  .activity-grid.count-5 .activity-art svg:not(.sticker-art),
+  .activity-grid.count-6 .activity-art svg:not(.sticker-art) {
+    height: 90%;
+  }
+
+  .count-5 .activity-name,
+  .count-6 .activity-name {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 640px) and (max-height: 800px) {
+  .home:has(.count-5, .count-6) {
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 12px;
+  }
+
+  .home:has(.count-5, .count-6) .home-greeting > svg,
+  .home:has(.count-5, .count-6) .switch-child > svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .activity-grid.count-5,
+  .activity-grid.count-6 {
+    gap: 12px;
+  }
+
+  .count-5 .activity-card,
+  .count-6 .activity-card {
+    padding: 8px 6px 10px;
+  }
+
+  .count-5 .activity-art,
+  .count-6 .activity-art {
+    min-height: 0;
+    height: clamp(62px, 12vh, 92px);
+  }
+
+  .activity-grid.count-5 .activity-art svg:not(.sticker-art),
+  .activity-grid.count-6 .activity-art svg:not(.sticker-art) {
+    height: 92%;
+  }
+
+  .activity-grid.count-5 .activity-card.animals .sticker-art,
+  .activity-grid.count-6 .activity-card.animals .sticker-art {
+    width: 44px;
+  }
+
+  .count-5 .activity-name,
+  .count-6 .activity-name {
+    font-size: 1.1rem;
+  }
+
+  .count-5 .activity-card:not(.locked) .activity-desc,
+  .count-6 .activity-card:not(.locked) .activity-desc {
+    display: none;
+  }
 }

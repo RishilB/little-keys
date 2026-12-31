@@ -14,6 +14,8 @@ import { Home } from './screens/Home';
 import { Playground } from './screens/Playground';
 import { ProfileForm } from './screens/ProfileForm';
 import { Welcome } from './screens/Welcome';
+import { AnimalBand } from './screens/AnimalBand';
+import { Bedtime } from './screens/Bedtime';
 import { WhoIsPlaying } from './screens/WhoIsPlaying';
 import { WizardMagic } from './screens/WizardMagic';
 
@@ -26,7 +28,9 @@ type Screen =
   | { name: 'find'; content: ContentId; sequence: SequenceMode; round: number }
   | { name: 'playground' }
   | { name: 'animals' }
-  | { name: 'wizards' };
+  | { name: 'wizards' }
+  | { name: 'band' }
+  | { name: 'bedtime' };
 
 /** The first screen of a visit: a grown-up's Start button, or everyone's pictures when there is a choice. */
 const startScreen = (children: number): Screen =>
@@ -37,6 +41,8 @@ const OPENS: Record<ActivityId, Screen> = {
   playground: { name: 'playground' },
   animals: { name: 'animals' },
   wizards: { name: 'wizards' },
+  band: { name: 'band' },
+  bedtime: { name: 'bedtime' },
 };
 
 const activityOf = (screen: Screen): ActivityId | undefined =>
@@ -159,6 +165,19 @@ export default function App() {
       break;
     case 'wizards':
       content = <WizardMagic inputEnabled={inputEnabled} onHome={goHome} onOpenSettings={openSettings} />;
+      break;
+    case 'band':
+      content = <AnimalBand inputEnabled={inputEnabled} onHome={goHome} onOpenSettings={openSettings} />;
+      break;
+    case 'bedtime':
+      content = (
+        <Bedtime
+          inputEnabled={inputEnabled}
+          onHome={goHome}
+          onOpenSettings={openSettings}
+          onWake={() => setGate({ reason: 'Little Keys is asleep.', then: goHome })}
+        />
+      );
       break;
   }
 

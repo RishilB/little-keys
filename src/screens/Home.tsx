@@ -1,3 +1,4 @@
+import { BuddyDefs, BuddyHead } from '../components/buddies/Buddies';
 import { Avatar } from '../components/Avatar';
 import { Sticker } from '../components/Creature';
 import { FloatingFriends } from '../components/FloatingFriends';
@@ -50,6 +51,40 @@ const ART: Record<ActivityId, JSX.Element> = {
         <Wizard id="pip" mood="smile" />
         <g transform="translate(236 0) scale(-1 1)">
           <Wizard id="grumble" mood="grumpy" />
+        </g>
+      </svg>
+    </span>
+  ),
+  band: (
+    <span className="activity-art" aria-hidden="true">
+      <svg className="buddy-card-art" viewBox="-135 -62 270 124">
+        <BuddyDefs />
+        <g transform="translate(-88 12) scale(0.86) rotate(-6)">
+          <BuddyHead id="cow" />
+        </g>
+        <g transform="translate(88 12) scale(0.86) rotate(6)">
+          <BuddyHead id="duck" />
+        </g>
+        <BuddyHead id="dog" />
+        <text x={-54} y={-34} fontSize={38} fill="#ffe795">♪</text>
+        <text x={42} y={-34} fontSize={38} fill="#a8f0dc">♫</text>
+      </svg>
+    </span>
+  ),
+  bedtime: (
+    <span className="activity-art" aria-hidden="true">
+      <svg className="buddy-card-art" viewBox="-135 -62 270 124">
+        <BuddyDefs />
+        <path d="M84 -50A34 34 0 1 0 112 -2A28 28 0 0 1 84 -50Z" fill="#fff0b8" />
+        <g fill="#fff">
+          <circle cx={-104} cy={-30} r={3} />
+          <circle cx={-78} cy={-48} r={2} />
+          <circle cx={-112} cy={14} r={2} />
+          <circle cx={42} cy={-50} r={2.4} />
+        </g>
+        <ellipse cx={-22} cy={38} rx={78} ry={22} fill="#dfe3fb" />
+        <g transform="translate(-22 6) rotate(-8)">
+          <BuddyHead id="cat" asleep />
         </g>
       </svg>
     </span>

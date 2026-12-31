@@ -23,6 +23,10 @@ npm run build    # typecheck + production build in dist/
   reacts. Pick a spell from the list (or press any key); tap a wizard to swap them. The moon, castle,
   trees, pumpkins, cauldron and the witches flying past answer a tap too. All names, characters and spell
   words are our own.
+- **Animal Band** – tap an animal and it joins in on the beat: drums, trumpet, bass, piano, flute and
+  shakers. Tap it again to stop. Three traditional songs, and lights that ring in tune.
+- **Bedtime** – tuck in five animals and a wizard, one by one. The room gets darker and the lullaby slower
+  and softer, until the whole app goes to sleep. Only the grown-ups check wakes it.
 
 ## Families and grown-up controls
 
@@ -39,7 +43,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 319 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 329 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; Vercel deploys it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -62,13 +66,15 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/activities.ts` | The home-screen activities, age bands and suggested access |
 | `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
 | `src/components/Gate.tsx` | The grown-ups check |
+| `src/data/band.ts`, `src/data/buddies.ts`, `src/components/buddies/*` | Songs, the cartoon cast, their instruments and beds |
+| `src/lib/music.ts` | Plays the band and the lullaby in time |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/narrator.ts` | Single-voice speech: each new line cancels the last, no queue; female English voice preferred |
 | `src/lib/sfx.ts` | Soft Web Audio chimes (no failure sounds) |
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |
 | `src/state/AppContext.tsx` | Family + settings, saved in `localStorage` |
-| `src/screens/*` | Profile form, Welcome, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic |
+| `src/screens/*` | Profile form, Welcome, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic, Animal Band, Bedtime |
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.

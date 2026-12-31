@@ -217,7 +217,7 @@ class Sfx {
     for (const id of ids) if (id in RECORDED) void this.recording(id);
   }
 
-  private recording(id: SoundId): Promise<AudioBuffer | null> {
+  recording(id: SoundId): Promise<AudioBuffer | null> {
     let loading = this.recordings.get(id);
     if (!loading) {
       loading = fetch(recordingUrl(id))
@@ -366,7 +366,7 @@ class Sfx {
 
   private noise: AudioBuffer | null = null;
 
-  private noiseBuffer(ctx: AudioContext): AudioBuffer {
+  noiseBuffer(ctx: AudioContext): AudioBuffer {
     if (!this.noise) {
       this.noise = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
       const data = this.noise.getChannelData(0);
@@ -387,7 +387,8 @@ class Sfx {
     for (const [offset, value] of points) param.exponentialRampToValueAtTime(Math.max(value, 0.0001), start + offset);
   }
 
-  private ready(): AudioContext | null {
+  /** For anything that makes its own sounds; null while sounds are off. */
+  ready(): AudioContext | null {
     if (!this.enabled) return null;
     this.unlock();
     return this.ctx && this.ctx.state === 'running' ? this.ctx : null;

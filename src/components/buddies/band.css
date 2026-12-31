@@ -1,0 +1,556 @@
+/* Animal Band. --beat is one beat of the song; --at lines a dance up with it. */
+
+.stage.band-stage {
+  padding: 0;
+  background: #2b1740;
+}
+
+.stage > .band-show.band-show {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  container-type: size;
+  overflow: hidden;
+  background:
+    radial-gradient(90% 60% at 50% 40%, #a2487f 0, transparent 70%),
+    linear-gradient(180deg, #3a1c58 0, #6d2d6e 58%, #b3553f 58.2%, #7d3425 100%);
+}
+
+.band-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(18px, 7cqw, 110px);
+  background: repeating-linear-gradient(90deg, #8f1735 0 10px, #c42a4c 16px 22px, #a81f40 28px 34px);
+  box-shadow: 0 0 24px rgba(20, 5, 30, 0.55);
+}
+
+.band-curtain.left {
+  left: 0;
+  border-radius: 0 0 60% 0 / 0 0 26% 0;
+}
+
+.band-curtain.right {
+  right: 0;
+  border-radius: 0 0 0 60% / 0 0 0 26%;
+}
+
+/* ---------- Lights to ring ---------- */
+
+.band-lights {
+  position: absolute;
+  top: 0;
+  left: 9cqw;
+  right: 9cqw;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+}
+
+.band-lights::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 4px;
+  border-radius: 2px;
+  background: #1d0f2c;
+}
+
+.band-light {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: clamp(46px, 10cqmin, 72px);
+  aspect-ratio: 1;
+  padding: 6px 0 0;
+  border: 0;
+  background: none;
+}
+
+.bulb {
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff, var(--light) 48%);
+  box-shadow: 0 0 10px var(--light);
+  opacity: 0.8;
+}
+
+.band-show.on .bulb {
+  animation: bulb-beat calc(var(--beat) * 2) steps(1) infinite;
+  animation-delay: calc(var(--beat) * (var(--i) - 6) / 3);
+}
+
+.band-light .bulb.lit {
+  animation: bulb-ring 0.7s ease-out;
+}
+
+@keyframes bulb-beat {
+  0% {
+    opacity: 1;
+  }
+  40% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes bulb-ring {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  25% {
+    transform: scale(1.45);
+    box-shadow: 0 0 34px 10px var(--light);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Where everyone stands ---------- */
+
+.buddy-grid {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.band-grid {
+  inset: clamp(46px, 9cqmin, 72px) 5cqw 1cqh;
+  max-height: 82cqw;
+  margin: auto 0 0;
+}
+
+/* Upright screens: two across and three down, so everyone is bigger. */
+@container (max-aspect-ratio: 4/5) {
+  .band-show .band-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+  }
+
+  .band-show .band-grid {
+    max-height: 178cqw;
+    margin: auto 0;
+    row-gap: 1cqh;
+  }
+}
+
+.band-spot {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The box each one stands on. */
+.band-spot::before {
+  content: '';
+  position: absolute;
+  left: 3%;
+  right: 3%;
+  bottom: 0;
+  height: 9%;
+  border-radius: 10px 10px 4px 4px;
+  background: linear-gradient(180deg, #f3b45f 0 26%, #c9792f 26%);
+  box-shadow: 0 5px 12px rgba(30, 8, 20, 0.4);
+}
+
+.musician {
+  position: absolute;
+  inset: 0 0 5%;
+  width: 100%;
+  height: 95%;
+  overflow: visible;
+  filter: brightness(0.66) saturate(0.8);
+}
+
+.band-spot.playing .musician {
+  filter: none;
+}
+
+.band-beam {
+  position: absolute;
+  inset: -14% -6% 3%;
+  background: linear-gradient(180deg, rgba(255, 240, 180, 0.5), rgba(255, 240, 180, 0.12));
+  clip-path: polygon(40% 0, 60% 0, 96% 100%, 4% 100%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.band-spot.playing .band-beam {
+  opacity: 1;
+}
+
+/* A gentle hello from anyone still waiting. */
+.band-spot:not(.playing) .mu-head {
+  animation: mu-wait 3.6s ease-in-out calc(var(--i) * -0.6s) infinite;
+}
+
+@keyframes mu-wait {
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+/* ---------- Playing, in time ---------- */
+
+.bd-sing {
+  opacity: 0;
+}
+
+.bd-eye {
+  animation: bd-blink 4.4s linear infinite;
+}
+
+@keyframes bd-blink {
+  0%,
+  95%,
+  100% {
+    transform: none;
+  }
+  97.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+.playing .mu-body {
+  transform-origin: 0 0;
+  animation: mu-bounce var(--beat) ease-in-out var(--at) infinite;
+}
+
+.playing .mu-head {
+  animation: mu-nod calc(var(--beat) * 2) ease-in-out var(--at) infinite;
+}
+
+.playing .bd-smile {
+  animation: mu-smile calc(var(--beat) * 2) steps(1) var(--at) infinite;
+}
+
+.playing .bd-sing {
+  animation: mu-sing calc(var(--beat) * 2) steps(1) var(--at) infinite;
+}
+
+.playing .bd-bill-low {
+  animation: mu-quack calc(var(--beat) * 2) steps(1) var(--at) infinite;
+}
+
+.playing .bd-ear {
+  transform-origin: 26px 0;
+  animation: mu-ear var(--beat) ease-in-out var(--at) infinite;
+}
+
+.playing .mu-arm-a {
+  animation: mu-tap calc(var(--beat) * 2) ease-in-out var(--at) infinite;
+}
+
+.playing .mu-arm-b {
+  animation: mu-tap calc(var(--beat) * 2) ease-in-out calc(var(--at) - var(--beat)) infinite;
+}
+
+.mu-dog {
+  --swing: -26deg;
+}
+
+.playing .mu-cymbal {
+  animation: mu-tilt var(--beat) ease-out var(--at) infinite;
+}
+
+.playing .mu-drum {
+  transform-origin: 8px 0;
+  animation: mu-thump calc(var(--beat) * 2) ease-out var(--at) infinite;
+}
+
+.playing .mu-duck .mu-arm-a,
+.playing .mu-duck .mu-arm-b {
+  animation-name: mu-shake;
+  animation-duration: calc(var(--beat) / 2);
+  animation-delay: var(--at);
+}
+
+.playing .mu-cat .mu-arm-a,
+.playing .mu-cat .mu-arm-b {
+  animation-name: mu-press;
+}
+
+.playing .mu-cow .mu-arm-a {
+  animation-name: mu-pluck;
+}
+
+.playing .mu-cow .mu-arm-b {
+  animation-name: mu-slide;
+}
+
+.playing .mu-bass {
+  animation: mu-tilt-slow calc(var(--beat) * 2) ease-in-out var(--at) infinite;
+}
+
+.playing .mu-flute {
+  animation: mu-tilt-slow calc(var(--beat) * 4) ease-in-out var(--at) infinite;
+}
+
+@keyframes mu-bounce {
+  0%,
+  100% {
+    transform: scale(1.03, 0.95);
+  }
+  50% {
+    transform: scale(0.99, 1.02) translateY(-5px);
+  }
+}
+
+@keyframes mu-nod {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes mu-smile {
+  0% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes mu-sing {
+  0% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+@keyframes mu-quack {
+  0% {
+    transform: translateY(5px);
+  }
+  50% {
+    transform: none;
+  }
+}
+
+@keyframes mu-ear {
+  50% {
+    transform: rotate(-9deg);
+  }
+}
+
+@keyframes mu-tap {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: rotate(var(--swing, -14deg)) translateY(-8px);
+  }
+}
+
+@keyframes mu-shake {
+  0%,
+  100% {
+    transform: rotate(-9deg);
+  }
+  50% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes mu-press {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translate(8px, -9px);
+  }
+}
+
+@keyframes mu-pluck {
+  0%,
+  100% {
+    transform: none;
+  }
+  40% {
+    transform: rotate(-7deg);
+  }
+}
+
+@keyframes mu-slide {
+  0%,
+  100% {
+    transform: none;
+  }
+  50% {
+    transform: translate(-3px, 13px);
+  }
+}
+
+@keyframes mu-thump {
+  0% {
+    transform: scale(1.07);
+  }
+  35%,
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes mu-tilt {
+  0% {
+    transform: rotate(9deg);
+  }
+  50% {
+    transform: rotate(-5deg);
+  }
+  100% {
+    transform: rotate(9deg);
+  }
+}
+
+@keyframes mu-tilt-slow {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+.band-notes i {
+  position: absolute;
+  top: 12%;
+  left: 10%;
+  color: #ffe795;
+  font-style: normal;
+  font-size: clamp(20px, 7cqmin, 48px);
+  font-weight: 700;
+  text-shadow: 0 2px 6px rgba(30, 5, 40, 0.5);
+  opacity: 0;
+  animation: note-rise calc(var(--beat) * 4) ease-out var(--at) infinite;
+}
+
+.band-notes i + i {
+  left: 74%;
+  color: #a8f0dc;
+  animation-delay: calc(var(--at) - var(--beat) * 2);
+}
+
+@keyframes note-rise {
+  0% {
+    transform: translateY(30%) scale(0.5);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    transform: translate(12px, -130%) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* ---------- Songs ---------- */
+
+.stage > .band-songs.band-songs {
+  z-index: 3;
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 20px);
+  width: 100%;
+  padding: 10px 12px;
+  background: #23112f;
+}
+
+.band-song {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 260px;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 4px solid transparent;
+  border-radius: 22px;
+  background: #45265c;
+  color: #fff;
+  font: inherit;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.band-song svg {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+
+.band-song.active {
+  border-color: #ffd84d;
+  background: #6c3a86;
+}
+
+@media (max-width: 640px) {
+  .band-song {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 4px;
+    font-size: 0.9rem;
+  }
+}
+
+/* A phone held sideways: everyone in one row, songs down the side. */
+@media (max-height: 500px) and (min-width: 641px) {
+  .stage.band-stage {
+    flex-direction: row;
+  }
+
+  .stage > .band-show.band-show {
+    height: 100%;
+    width: auto;
+  }
+
+  .band-stage .buddy-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  .stage > .band-songs.band-songs {
+    flex-direction: column;
+    width: 84px;
+    height: 100%;
+    padding: 8px 6px;
+  }
+
+  .band-song {
+    max-width: none;
+    padding: 4px;
+  }
+
+  .band-song span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
