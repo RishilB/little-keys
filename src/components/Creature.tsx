@@ -1,6 +1,7 @@
 import { memo, useId } from 'react';
 import { creatureInfo, type CreatureId } from '../data/creatures';
 import { Bird, Frog } from './creature/Birds';
+import { Fish } from './creature/Fish';
 import { Mammal } from './creature/Mammals';
 import './creature/creature.css';
 
@@ -9,6 +10,8 @@ export function CreatureArt({ id }: { id: CreatureId }) {
   switch (id) {
     case 'frog':
       return <Frog />;
+    case 'fish':
+      return <Fish />;
     case 'duck':
     case 'rooster':
     case 'chick':
@@ -41,6 +44,7 @@ const PORTRAIT: Record<CreatureId, [number, number, number]> = {
   pig: [234, 78, 134],
   elephant: [204, 30, 186],
   frog: [96, 96, 240],
+  fish: [186, 72, 154],
   duck: [214, 74, 146],
   rooster: [196, 20, 140],
   chick: [180, 98, 132],

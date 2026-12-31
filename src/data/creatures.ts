@@ -7,6 +7,7 @@ export type CreatureId =
   | 'pig'
   | 'elephant'
   | 'frog'
+  | 'fish'
   | 'duck'
   | 'rooster'
   | 'chick'
@@ -41,6 +42,7 @@ export const CREATURES: CreatureInfo[] = [
   { id: 'pig', label: 'Pig', kind: 'animal', says: 'Oink oink', movement: 'walk', habitat: 'farm', bg: '#FFE3EA' },
   { id: 'elephant', label: 'Elephant', kind: 'animal', says: 'Toot', movement: 'walk', habitat: 'savanna', bg: '#E0EAF3' },
   { id: 'frog', label: 'Frog', kind: 'animal', says: 'Croak croak', movement: 'sit', habitat: 'pond', bg: '#DFF3D0' },
+  { id: 'fish', label: 'Fish', kind: 'animal', says: 'Blub blub', movement: 'swim', habitat: 'underwater', bg: '#CDEBF7' },
   { id: 'duck', label: 'Duck', kind: 'bird', says: 'Quack quack', movement: 'swim', habitat: 'pond', bg: '#D9F0F5' },
   { id: 'rooster', label: 'Rooster', kind: 'bird', says: 'Cock-a-doodle-doo', movement: 'walk', habitat: 'farm', bg: '#FFE0D1' },
   { id: 'chick', label: 'Chick', kind: 'bird', says: 'Cheep cheep', movement: 'walk', habitat: 'farm', bg: '#FFF0B8' },

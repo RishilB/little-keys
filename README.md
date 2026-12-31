@@ -28,7 +28,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 278 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 279 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; Vercel deploys it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -46,7 +46,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/numbers.ts`, `src/components/numbers/*` | What each number counts, and the counting scenes |
 | `src/data/alphabet.ts` | The word and object for each letter |
 | `src/components/alphabet/*` | The objects' SVG artwork, motion (`things.css`) and stage |
-| `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot and most alphabet effects are generated |
+| `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot, fish and most alphabet effects are generated |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/narrator.ts` | Single-voice speech: each new line cancels the last, no queue; female English voice preferred |

@@ -98,6 +98,11 @@ export const GENERATED: Partial<Record<SoundId, Sound>> = {
     ],
   },
   parrot: { level: 1.7, calls: [squawk(0, 0.3), squawk(0.42, 0.45)] },
+  // "Blub blub": bubbles rising from its mouth.
+  fish: {
+    level: 1,
+    calls: [0, 0.14, 0.27, 0.75, 0.88, 1.03].map((at, i) => tone(at, 0.13, [[0, 230 + (i % 3) * 70], [1, 560 + (i % 3) * 150]], { attack: 0.01 })),
+  },
   apple: {
     level: 4.5,
     calls: [0, 0.05, 0.09, 0.15, 0.19].map((d, i) => air(0.12 + d, 0.05, flat(i % 2 ? 3200 : 1900), { gain: 1 - i * 0.12, attack: 0.003 })),

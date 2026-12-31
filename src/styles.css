@@ -995,8 +995,8 @@ input[aria-invalid='true'] {
 }
 
 .sticker-group {
-  flex: 8 1 0;
-  max-width: 760px;
+  flex: 9 1 0;
+  max-width: 855px;
 }
 
 .sticker-group.bird {
@@ -1012,7 +1012,7 @@ input[aria-invalid='true'] {
 
 .sticker-row {
   display: grid;
-  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-columns: repeat(9, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -1055,7 +1055,7 @@ input[aria-invalid='true'] {
   }
 
   .animal .sticker-row {
-    grid-template-columns: repeat(8, minmax(0, 1fr));
+    grid-template-columns: repeat(9, minmax(0, 1fr));
   }
 }
 

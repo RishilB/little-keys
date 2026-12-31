@@ -246,29 +246,6 @@
   }
 }
 
-.fish-tail {
-  animation: fish-tail 0.7s ease-in-out calc(var(--i) * -0.17s) infinite alternate;
-}
-
-@keyframes fish-tail {
-  from {
-    transform: scaleX(0.72) skewY(-7deg);
-  }
-  to {
-    transform: skewY(7deg);
-  }
-}
-
-.fish-fin {
-  animation: fish-fin 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes fish-fin {
-  to {
-    transform: rotate(-24deg);
-  }
-}
-
 .star-glow {
   animation: star-glow 1.8s ease-in-out calc(var(--i) * -0.5s) infinite;
 }
@@ -280,44 +257,6 @@
   }
 }
 
-/* Under the sea. */
-.scene-underwater {
-  --sky-a: #5cc3e6;
-  --sky-b: #1f7fb4;
-  --ground-a: #ecd9a4;
-  --ground-b: #cfae6c;
-}
-
 .count-scene.crowd.scene-underwater:not(.scene-night) .scene-ground {
   height: 11cqh;
-}
-
-.sea-plants {
-  position: absolute;
-  inset: auto 0 5cqh;
-  width: 100%;
-  height: 34cqh;
-}
-
-.sea-plants path {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: sway-slow 4s ease-in-out infinite;
-}
-
-.sea-bubble {
-  position: absolute;
-  bottom: 0;
-  left: calc(8% + var(--b) * 17%);
-  width: calc(10px + var(--b) * 3px);
-  aspect-ratio: 1;
-  border: 2px solid rgba(255, 255, 255, 0.7);
-  border-radius: 50%;
-  animation: sea-bubble 6s linear calc(var(--b) * -1.3s) infinite;
-}
-
-@keyframes sea-bubble {
-  to {
-    transform: translate(12px, -105cqh);
-  }
 }
