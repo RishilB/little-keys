@@ -183,6 +183,21 @@ export const GENERATED: Partial<Record<SoundId, Sound>> = {
   spellzoom: { level: 2.6, calls: [air(0, 1.1, [[0, 500], [0.6, 2600], [1, 700]], { attack: 0.3 }), tone(0.1, 0.9, [[0, 260], [1, 900]], { gain: 0.14, attack: 0.2 }), tone(1.1, 0.25, [[0, 200], [1, 330]], { gain: 0.4, wave: 'triangle' })] },
   // A shy "ooo-OOO-ooo".
   spellghost: { level: 0.75, calls: [tone(0, 1.7, [[0, 330], [0.35, 560], [0.6, 520], [1, 300]], { vibrato: [5.5, 0.07], attack: 0.25 }), tone(0.05, 1.6, [[0, 332], [0.35, 565], [0.6, 523], [1, 302]], { vibrato: [4.7, 0.06], attack: 0.3, gain: 0.5 })] },
+  // A merry witch: "ah-hee-hee-hee-hee!"
+  spellcackle: {
+    level: 1.8,
+    calls: [0, 0.2, 0.34, 0.48, 0.62, 0.78].map((at, i) => {
+      const hz = i ? 640 - i * 34 : 430;
+      return {
+        at,
+        dur: i === 5 ? 0.32 : i ? 0.12 : 0.18,
+        pitch: [[0, hz], [0.35, hz * 1.18], [1, hz * 0.82]],
+        mouth: i ? [[[[0, 620], [1, 540]], 1], [[[0, 2500], [1, 2350]], 0.7]] : [[[[0, 850], [1, 700]], 1]],
+        attack: 0.02,
+        gain: 0.9,
+      };
+    }),
+  },
   // A creaky lid, then a sparkle.
   spellopen: {
     level: 0.8,

@@ -70,7 +70,7 @@ export const SPELLS: Spell[] = [
 ];
 
 /** Sounds the wizards need that aren't an animal or a letter. */
-export type SpellSoundId = 'spellcast' | 'spellgiggle' | 'spellbubble' | 'spellpop' | 'spellpoof' | 'spellfix' | 'spellzoom' | 'spellopen' | 'spellghost';
+export type SpellSoundId = 'spellcast' | 'spellgiggle' | 'spellbubble' | 'spellpop' | 'spellpoof' | 'spellfix' | 'spellzoom' | 'spellopen' | 'spellghost' | 'spellcackle';
 
 /** From raising the wand to the spell landing. */
 export const CAST_MS = 1250;

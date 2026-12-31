@@ -21,7 +21,7 @@
 .castle-backdrop > *,
 .stage > .duel.duel {
   --u: min(1cqh, 1.3cqw);
-  --g: calc(19cqh + 58px);
+  --g: calc(16cqh + 52px);
 }
 
 .castle-backdrop > * {
@@ -34,18 +34,211 @@
   cursor: pointer;
 }
 
+.star-field {
+  inset: 0;
+  width: 100%;
+  height: 62%;
+}
+
 .castle-stars {
   inset: 0 0 35%;
-  background-image: radial-gradient(#fff 1px, transparent 1.6px);
-  background-size: 97px 89px;
-  background-position: 10px 24px;
-  opacity: 0.55;
+}
+
+/* Soft ribbons of magic light. */
+.aurora {
+  inset: 0 -20% 40%;
+  background:
+    radial-gradient(ellipse 34% 26% at 30% 42%, rgba(70, 220, 190, 0.26), transparent),
+    radial-gradient(ellipse 30% 22% at 55% 58%, rgba(214, 96, 220, 0.26), transparent),
+    radial-gradient(ellipse 28% 24% at 78% 36%, rgba(90, 150, 255, 0.24), transparent);
+  animation: aurora 13s ease-in-out infinite alternate;
+}
+
+@keyframes aurora {
+  from {
+    transform: translateX(-7%) skewX(-8deg);
+    opacity: 0.6;
+  }
+  to {
+    transform: translateX(7%) skewX(8deg);
+  }
+}
+
+.mountains {
+  left: -4%;
+  bottom: calc(var(--g) + var(--u) * 9);
+  width: 108%;
+  height: calc(var(--u) * 32);
+  overflow: visible;
+  translate: calc(var(--look) * 12px) 0;
+}
+
+/* Very wide, short screens: keep the peaks below the moon. */
+@container (min-aspect-ratio: 2 / 1) {
+  .mountains {
+    transform: scaleY(0.55);
+    transform-origin: 50% 100%;
+  }
+}
+
+.lake {
+  left: 0;
+  right: 0;
+  bottom: calc(var(--g) - var(--u) * 4);
+  height: calc(var(--u) * 14);
+  background: linear-gradient(180deg, #6d5cb8, #3b2f7c 45%, #2a2160);
+}
+
+.lake i {
+  position: absolute;
+  top: var(--y);
+  left: calc(50% + var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: max(var(--u) * 0.35, 2px);
+  border-radius: 50%;
+  background: #ffcf7a;
+  animation: glint 2.8s ease-in-out calc(var(--i) * -0.67s) infinite alternate;
+}
+
+.lake i:nth-child(3n) {
+  background: #c8beff;
+}
+
+@keyframes glint {
+  from {
+    transform: scaleX(0.35);
+    opacity: 0.15;
+  }
+  to {
+    opacity: 0.8;
+  }
+}
+
+/* ---------- Witches ---------- */
+
+.witch-path {
+  top: 14cqh;
+  left: 0;
+  width: max(var(--u) * 17, 92px);
+  transform: translate(8cqw, 0);
+  animation: witch-right 19s linear -3s infinite;
+}
+
+.witch-path.w1 {
+  top: 30cqh;
+  width: max(var(--u) * 14, 78px);
+  transform: translate(62cqw, 0) scaleX(-1);
+  animation: witch-left 25s linear -9s infinite;
+}
+
+.witch-loop,
+.witch {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.witch {
+  animation: witch-bob 1.7s ease-in-out infinite alternate;
+}
+
+.witch-loop.poked {
+  animation: witch-loop 1.5s ease-in-out;
+}
+
+@keyframes witch-right {
+  0% {
+    transform: translate(-40cqw, 5cqh);
+  }
+  30% {
+    transform: translate(14cqw, -4cqh);
+  }
+  60% {
+    transform: translate(58cqw, 3cqh);
+  }
+  88%,
+  100% {
+    transform: translate(108cqw, -5cqh);
+  }
+}
+
+@keyframes witch-left {
+  0% {
+    transform: translate(108cqw, -6cqh) scaleX(-1);
+  }
+  35% {
+    transform: translate(60cqw, 3cqh) scaleX(-1);
+  }
+  65% {
+    transform: translate(20cqw, -5cqh) scaleX(-1);
+  }
+  90%,
+  100% {
+    transform: translate(-40cqw, 2cqh) scaleX(-1);
+  }
+}
+
+@keyframes witch-bob {
+  from {
+    transform: translateY(5%) rotate(3deg);
+  }
+  to {
+    transform: translateY(-5%) rotate(-5deg);
+  }
+}
+
+@keyframes witch-loop {
+  50% {
+    transform: translateY(-45%) rotate(-180deg) scale(1.15);
+  }
+  100% {
+    transform: rotate(-360deg);
+  }
+}
+
+.witch-cape,
+.witch-hair {
+  transform-origin: 0 -14px;
+  animation: witch-flutter 0.5s ease-in-out infinite alternate;
+}
+
+.witch-hair {
+  transform-origin: 4px -44px;
+  animation-delay: -0.2s;
+}
+
+@keyframes witch-flutter {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(7deg) scaleX(1.05);
+  }
+}
+
+.broom-dust {
+  translate: 0 0;
+  opacity: 0;
+  animation: broom-dust 1.6s linear calc(var(--i) * -0.4s) infinite;
+}
+
+@keyframes broom-dust {
+  0% {
+    opacity: 1;
+    translate: 6px 0;
+  }
+  100% {
+    opacity: 0;
+    translate: -70px 16px;
+  }
 }
 
 .castle-stars.twinkle {
-  background-image: radial-gradient(#ffe9b0 1.6px, transparent 2.3px);
-  background-size: 151px 127px;
-  background-position: 64px 50px;
+  background-image:
+    radial-gradient(circle at 12% 22%, #ffe9b0 1.6px, transparent 2.3px), radial-gradient(circle at 37% 71%, #fff 1.4px, transparent 2px),
+    radial-gradient(circle at 58% 13%, #fff 1.8px, transparent 2.5px), radial-gradient(circle at 81% 54%, #ffe9b0 1.5px, transparent 2.2px),
+    radial-gradient(circle at 94% 88%, #cfe4ff 1.6px, transparent 2.3px);
+  background-size: 613px 420px;
   animation: twinkle 3.4s ease-in-out infinite alternate;
 }
 
@@ -164,10 +357,11 @@
 
 .castle {
   left: 50%;
-  bottom: calc(var(--g) - var(--u) * 3);
-  height: calc(var(--u) * 54);
-  width: calc(var(--u) * 81);
-  margin-left: calc(var(--u) * -40.5);
+  bottom: calc(var(--g) + var(--u) * 4);
+  height: calc(var(--u) * 57);
+  width: calc(var(--u) * 80.2);
+  margin-left: calc(var(--u) * -40.6);
+  overflow: visible;
   translate: calc(var(--look) * 22px) 0;
 }
 
@@ -378,6 +572,8 @@
 @container (max-aspect-ratio: 1 / 1) {
   .spooky-tree {
     left: calc(var(--u) * -4);
+    height: calc(var(--u) * 50);
+    width: calc(var(--u) * 29.5);
   }
 
   .spooky-tree.right {
@@ -565,7 +761,7 @@
   position: absolute;
   bottom: 62px;
   left: 50%;
-  width: min(108cqw, 118cqh);
+  width: min(108cqw, 102cqh);
   transform: translateX(-50%);
   overflow: visible;
   pointer-events: none;

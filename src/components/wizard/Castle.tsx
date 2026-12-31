@@ -1,38 +1,11 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { SoundId } from '../../data/alphabet';
 import { Part, smooth } from '../creature/parts';
+import { CastleArt, Lake, Mountains, StarField, Witch } from './Skyline';
 
 /** A spooky-but-friendly night. Everything in it answers a tap; anywhere else, magic sparkles follow the finger. */
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
-
-function Tower({ x, w, h, lean = 0, windows }: { x: number; w: number; h: number; lean?: number; windows: [number, number][] }) {
-  return (
-    <g transform={`translate(${x} 400) skewX(${lean})`}>
-      <path d={`M${-w / 2} 0V${-h}H${w / 2}V0Z`} fill="#2b2050" />
-      <path d={`M${w / 6} 0V${-h}H${w / 2}V0Z`} fill="#201740" />
-      <path d={`M${-w / 2 - 10} ${-h + 4}Q${-w / 6} ${-h - w * 0.7} ${lean * 1.5} ${-h - w * 1.7}Q${w / 5} ${-h - w * 0.6} ${w / 2 + 10} ${-h + 4}Z`} fill="#45307a" />
-      <path d={`M${lean * 1.5} ${-h - w * 1.7}Q${w / 5} ${-h - w * 0.6} ${w / 2 + 10} ${-h + 4}H${w / 8}Z`} fill="#34235f" />
-      {windows.map(([wx, wy], i) => (
-        <path key={i} className="castle-window" style={v({ '--i': i + x / 50 })} d={`M${wx - 8} ${-wy}V${-wy - 16}Q${wx} ${-wy - 30} ${wx + 8} ${-wy - 16}V${-wy}Z`} fill="#ffc34d" />
-      ))}
-    </g>
-  );
-}
-
-const CastleArt = () => (
-  <svg className="castle" data-spot="castle" viewBox="0 0 600 400" preserveAspectRatio="xMidYMax meet">
-    <Tower x={186} w={62} h={190} lean={3} windows={[[-6, 130], [6, 70]]} />
-    <Tower x={420} w={58} h={214} lean={-4} windows={[[4, 150], [-4, 88]]} />
-    <Tower x={312} w={82} h={236} lean={2} windows={[[-14, 176], [16, 150], [-6, 104]]} />
-    <path d="M120 400V304H134V290H150V304H170V290H186V304H206V290H222V304H400V290H416V304H436V290H452V304H472V290H488V400Z" fill="#251a47" />
-    <path d="M272 400V352Q304 306 336 352V400Z" fill="#120b28" />
-    <path d="M282 400V354Q304 322 326 354V400Z" fill="#ff9d3c" opacity={0.55} />
-    <path d="M293 400V336M304 400V330M315 400V336M282 366H326" stroke="#120b28" strokeWidth={3.5} />
-    <path className="castle-window" style={v({ '--i': 2 })} d="M200 360V342Q210 328 220 342V360ZM388 360V342Q398 328 408 342V360Z" fill="#ffc34d" />
-    <path d="M186 80V52l22 7l-22 8M420 78V50l-20 7l20 8" stroke="#8be04e" strokeWidth={2.500} fill="#8be04e" fillOpacity={0.8} />
-  </svg>
-);
 
 function Lantern({ x, y, len, i }: { x: number; y: number; len: number; i: number }) {
   return (
@@ -160,7 +133,7 @@ const Moon = ({ poked }: { poked: number }) => (
   </svg>
 );
 
-type Spot = 'moon' | 'castle' | 'tree-left' | 'tree-right' | 'pumpkin-one' | 'pumpkin-two';
+type Spot = 'moon' | 'castle' | 'tree-left' | 'tree-right' | 'pumpkin-one' | 'pumpkin-two' | 'witch-0' | 'witch-1';
 
 const SOUNDS: Record<Spot, SoundId> = {
   moon: 'moon',
@@ -169,6 +142,8 @@ const SOUNDS: Record<Spot, SoundId> = {
   'tree-right': 'owl',
   'pumpkin-one': 'box',
   'pumpkin-two': 'box',
+  'witch-0': 'spellcackle',
+  'witch-1': 'spellcackle',
 };
 
 interface Spark {
@@ -216,20 +191,30 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
 
   return (
     <div className="castle-backdrop" aria-hidden="true" ref={root} onPointerDown={tap}>
-      <span className="castle-stars" />
+      <StarField />
+      <span className="aurora" />
       <span className="castle-stars twinkle" />
       <span className="shooting-star" />
       <Moon poked={pokes.moon ?? 0} />
       <span className="night-cloud" />
       <span className="night-cloud two" />
+      <Mountains />
+      <Lake />
       <CastleArt />
       {ghosts > 0 && (
         <span key={ghosts} className={`ghost-path${ghosts % 2 ? '' : ' other-way'}`}>
           <Ghost />
         </span>
       )}
-      {[0, 1, 2].map((n) => (
+      {[0, 1].map((n) => (
         <Bat key={n} n={n} />
+      ))}
+      {([0, 1] as const).map((n) => (
+        <span key={n} className={`witch-path w${n}`} data-spot={`witch-${n}`}>
+          <span key={pokes[`witch-${n}`] ?? 0} className={`witch-loop${pokes[`witch-${n}`] ? ' poked' : ''}`}>
+            <Witch n={n} />
+          </span>
+        </span>
       ))}
       <span className="castle-ground" />
       <Tree side="left" poked={pokes['tree-left'] ?? 0} />

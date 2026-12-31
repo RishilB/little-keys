@@ -21,7 +21,7 @@ npm run build    # typecheck + production build in dist/
   habitat and making its sound. Tap it again to hear it again.
 - **Wizard Magic** – in a moonlit castle yard, a friendly wizard casts silly spells and a grumpy one
   reacts. Pick a spell from the list (or press any key); tap a wizard to swap them. The moon, castle,
-  trees, pumpkins and cauldron answer a tap too. All names, characters and spell
+  trees, pumpkins, cauldron and the witches flying past answer a tap too. All names, characters and spell
   words are our own.
 
 ## Natural voice (Azure "Neerja")
