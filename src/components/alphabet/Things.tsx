@@ -286,14 +286,18 @@ function BabyBird({ x, n }: { x: number; n: number }) {
   );
 }
 
-const Nest = () => (
+const NestScene = ({ babies }: { babies: boolean }) => (
   <>
     <path d="M-2400 300Q100 262 200 268T2800 300" stroke="#6f4d30" strokeWidth={26} fill="none" />
     <path d="M-2400 294Q100 256 200 262T2800 294" stroke="#98704a" strokeWidth={7} fill="none" />
     <path d={smooth([[92, 214], [130, 196], [200, 190], [270, 196], [308, 214], [270, 232], [200, 236], [130, 232]])} fill="#4a321c" />
-    <BabyBird x={138} n={0} />
-    <BabyBird x={262} n={1} />
-    <BabyBird x={200} n={2} />
+    {babies && (
+      <>
+        <BabyBird x={138} n={0} />
+        <BabyBird x={262} n={1} />
+        <BabyBird x={200} n={2} />
+      </>
+    )}
     <Part d={smooth([[88, 212], [120, 222], [200, 230], [280, 222], [312, 212], [300, 250], [262, 280], [200, 288], [138, 280], [100, 250]])} fill="#8a6239">
       <path d={twigs(31, 60, 222, 282)} stroke="#4f351c" strokeWidth={3.4} strokeLinecap="round" fill="none" />
       <path d={twigs(32, 60, 220, 280)} stroke="#b98a55" strokeWidth={2.8} strokeLinecap="round" fill="none" />
@@ -301,6 +305,10 @@ const Nest = () => (
     <path d={twigs(33, 26, 216, 232)} stroke="#a57746" strokeWidth={3.4} strokeLinecap="round" fill="none" />
   </>
 );
+
+const Nest = () => <NestScene babies />;
+/** For counting to zero. */
+export const EmptyNest = () => <NestScene babies={false} />;
 
 /* ---------- Q: queen ---------- */
 

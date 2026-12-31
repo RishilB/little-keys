@@ -90,6 +90,24 @@ describe('narration lines', () => {
   });
 });
 
+describe('counting scenes', () => {
+  it('has one for every number, with room for everything that is counted', async () => {
+    const { NUMBER_SCENES } = await import('../data/numbers');
+    const { CONTENT_SETS } = await import('../data/characters');
+    const { allLines, phrases } = await import('../data/phrases');
+    expect(NUMBER_SCENES.map((s) => s.char)).toEqual(CONTENT_SETS.numbers.items.map((it) => it.char));
+    const known = new Set(allLines().map((l) => l.id));
+    for (const s of NUMBER_SCENES) {
+      expect(s.count).toBe(Number(s.char));
+      for (const [cols, rows] of [s.grid, s.wideGrid]) expect(cols * rows, s.noun).toBeGreaterThanOrEqual(s.count);
+      expect(Boolean(s.creature) !== Boolean(s.thing), s.noun).toBe(true);
+      expect(known.has(phrases.playgroundCounted(s)[0].id)).toBe(true);
+    }
+    expect(phrases.playgroundCounted(NUMBER_SCENES[0])[0].text).toBe('Zero birds!');
+    expect(phrases.playgroundCounted(NUMBER_SCENES[3])[0].text).toBe('Three ducks!');
+  });
+});
+
 describe('alphabet words', () => {
   it('gives every letter a word that shows the letter, spoken from a known line', async () => {
     const { LETTER_WORDS } = await import('../data/alphabet');

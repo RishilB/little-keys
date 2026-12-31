@@ -1,0 +1,323 @@
+/* Counting scenes. The grid leaves room for the number above and picks its
+   columns from the shape of the screen. */
+
+.count-scene > * {
+  --cols: var(--c);
+  --rows: var(--r);
+}
+
+@container (min-aspect-ratio: 3 / 2) {
+  .count-scene > * {
+    --cols: var(--wc);
+    --rows: var(--wr);
+  }
+}
+
+.count-grid {
+  --cell: min(94cqw / var(--cols), 74cqh / var(--rows) * var(--ar));
+  position: absolute;
+  inset: 20cqh 0 5cqh;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  margin: 0 auto;
+  width: calc(var(--cell) * var(--cols) + 2px);
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+/* A phone held sideways: everything in one row, with the number beside it. */
+@container (min-aspect-ratio: 4 / 1) {
+  .count-scene > * {
+    --cols: var(--n);
+    --rows: 1;
+  }
+
+  .count-scene > .count-grid {
+    --cell: min(70cqw / var(--cols), 88cqh * var(--ar));
+    inset: 6cqh 0 6cqh;
+  }
+}
+
+.count-item {
+  width: var(--cell);
+  aspect-ratio: var(--ar);
+  padding: calc(var(--cell) * 0.04);
+}
+
+.count-item > span,
+.count-item > span > span {
+  position: relative;
+  display: block;
+}
+
+/* A soft hop as each one is counted. */
+.count-now {
+  animation: count-now 0.45s ease-out 0.25s;
+}
+
+@keyframes count-now {
+  40% {
+    transform: translateY(-7%) scale(1.09);
+  }
+}
+
+/* Many small things need room to stand, so the ground reaches further up. */
+.count-scene.crowd:not(.scene-night) .scene-ground {
+  height: 78cqh;
+}
+
+.count-scene.crowd:not(.scene-night) .strip.far {
+  bottom: 77.8cqh;
+}
+
+.count-scene.crowd .strip.near {
+  display: none;
+}
+
+.count-scene.is-star .scene-sun {
+  display: none;
+}
+
+/* Arrivals. */
+.arrives-walk {
+  animation: arrive-walk 1.1s cubic-bezier(0.3, 0.5, 0.5, 1);
+}
+
+@keyframes arrive-walk {
+  from {
+    transform: translateX(-100cqw);
+  }
+}
+
+.arrives-swim {
+  animation: arrive-walk 0.9s cubic-bezier(0.2, 0.7, 0.4, 1);
+}
+
+.arrives-fly {
+  animation: arrive-fly 1s ease-out;
+}
+
+@keyframes arrive-fly {
+  from {
+    transform: translate(-90cqw, -60cqh) rotate(14deg);
+  }
+}
+
+.arrives-hop {
+  animation: arrive-hop 0.7s;
+}
+
+@keyframes arrive-hop {
+  0% {
+    transform: translateX(-60cqw);
+    opacity: 0;
+    animation-timing-function: ease-out;
+  }
+  25% {
+    transform: translate(-42cqw, -16cqh);
+    opacity: 1;
+    animation-timing-function: ease-in;
+  }
+  50% {
+    transform: translateX(-24cqw);
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translate(-10cqw, -12cqh);
+    animation-timing-function: ease-in;
+  }
+}
+
+.arrives-drop {
+  animation: arrive-drop 0.6s;
+}
+
+@keyframes arrive-drop {
+  0% {
+    transform: translateY(-90cqh);
+    animation-timing-function: ease-in;
+  }
+  55% {
+    transform: scale(1.1, 0.86);
+    animation-timing-function: ease-out;
+  }
+  75% {
+    transform: translateY(-5cqh);
+    animation-timing-function: ease-in;
+  }
+}
+
+.arrives-shine {
+  animation: arrive-shine 0.5s cubic-bezier(0.34, 1.6, 0.64, 1);
+}
+
+@keyframes arrive-shine {
+  from {
+    transform: scale(0) rotate(-60deg);
+    opacity: 0;
+  }
+}
+
+.is-emptynest .arrives-shine {
+  animation: none;
+}
+
+/* Standing about afterwards. */
+.count-item .apple,
+.count-item .roll {
+  animation: none;
+}
+
+.count-item .bounce {
+  animation: count-bounce 1.3s calc(0.8s + var(--i) * 0.13s) infinite;
+}
+
+@keyframes count-bounce {
+  0%,
+  100% {
+    transform: scale(1.08, 0.9);
+    animation-timing-function: ease-out;
+  }
+  50% {
+    transform: translateY(-26px);
+    animation-timing-function: ease-in;
+  }
+}
+
+/* Chicks run in, then stand and nod. */
+.count-scene.is-chick .leg,
+.count-scene.is-chick .bob {
+  animation-iteration-count: 2;
+}
+
+/* Seven moving at once: rock each finished picture instead of redrawing its parts. */
+.count-scene.is-chick .head,
+.count-scene.is-chick .tail,
+.count-scene.is-chick .blink {
+  animation: none;
+}
+
+.count-scene.is-chick .creature {
+  transform-origin: 45% 96%;
+  animation: chick-peck 1.7s ease-in-out calc(1.2s + var(--i) * 0.23s) infinite;
+}
+
+@keyframes chick-peck {
+  0%,
+  45%,
+  100% {
+    transform: none;
+  }
+  60% {
+    transform: rotate(9deg);
+  }
+  72% {
+    transform: rotate(3deg);
+  }
+  84% {
+    transform: rotate(9deg);
+  }
+}
+
+.count-item .leap {
+  animation-delay: calc(1.6s + var(--i) * 0.7s);
+}
+
+.count-scene.is-owl .count-item:nth-child(2) .creature {
+  animation-delay: -0.4s;
+}
+
+.count-scene.is-fish .creature,
+.count-scene.is-star .creature {
+  animation: count-drift 3s ease-in-out calc(var(--i) * -0.7s) infinite;
+}
+
+@keyframes count-drift {
+  0%,
+  100% {
+    transform: translateY(-3%) rotate(-2.5deg);
+  }
+  50% {
+    transform: translateY(3%) rotate(2.5deg);
+  }
+}
+
+.fish-tail {
+  animation: fish-tail 0.7s ease-in-out calc(var(--i) * -0.17s) infinite alternate;
+}
+
+@keyframes fish-tail {
+  from {
+    transform: scaleX(0.72) skewY(-7deg);
+  }
+  to {
+    transform: skewY(7deg);
+  }
+}
+
+.fish-fin {
+  animation: fish-fin 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes fish-fin {
+  to {
+    transform: rotate(-24deg);
+  }
+}
+
+.star-glow {
+  animation: star-glow 1.8s ease-in-out calc(var(--i) * -0.5s) infinite;
+}
+
+@keyframes star-glow {
+  50% {
+    transform: scale(1.18);
+    opacity: 0.32;
+  }
+}
+
+/* Under the sea. */
+.scene-underwater {
+  --sky-a: #5cc3e6;
+  --sky-b: #1f7fb4;
+  --ground-a: #ecd9a4;
+  --ground-b: #cfae6c;
+}
+
+.count-scene.crowd.scene-underwater:not(.scene-night) .scene-ground {
+  height: 11cqh;
+}
+
+.sea-plants {
+  position: absolute;
+  inset: auto 0 5cqh;
+  width: 100%;
+  height: 34cqh;
+}
+
+.sea-plants path {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sway-slow 4s ease-in-out infinite;
+}
+
+.sea-bubble {
+  position: absolute;
+  bottom: 0;
+  left: calc(8% + var(--b) * 17%);
+  width: calc(10px + var(--b) * 3px);
+  aspect-ratio: 1;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  border-radius: 50%;
+  animation: sea-bubble 6s linear calc(var(--b) * -1.3s) infinite;
+}
+
+@keyframes sea-bubble {
+  to {
+    transform: translate(12px, -105cqh);
+  }
+}

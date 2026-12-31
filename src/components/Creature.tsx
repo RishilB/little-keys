@@ -4,7 +4,8 @@ import { Bird, Frog } from './creature/Birds';
 import { Mammal } from './creature/Mammals';
 import './creature/creature.css';
 
-function Drawing({ id }: { id: CreatureId }) {
+/** The drawing alone, for placing in another picture. */
+export function CreatureArt({ id }: { id: CreatureId }) {
   switch (id) {
     case 'frog':
       return <Frog />;
@@ -25,7 +26,7 @@ function Drawing({ id }: { id: CreatureId }) {
 export const Creature = memo(function Creature({ id }: { id: CreatureId }) {
   return (
     <svg viewBox="0 0 400 300" className={`creature creature-${id}`} aria-hidden="true">
-      <Drawing id={id} />
+      <CreatureArt id={id} />
     </svg>
   );
 });
@@ -62,7 +63,7 @@ export const Sticker = memo(function Sticker({ id }: { id: CreatureId }) {
       <circle cx={50} cy={50} r={44} fill={creatureInfo(id).bg} />
       <g clipPath={`url(#${clip})`}>
         <svg x={6} y={6} width={88} height={88} viewBox={`${x} ${y} ${size} ${size}`}>
-          <Drawing id={id} />
+          <CreatureArt id={id} />
         </svg>
       </g>
     </svg>

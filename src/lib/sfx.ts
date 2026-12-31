@@ -29,8 +29,10 @@ class Sfx {
     }
   }
 
-  pop() {
-    this.note(560, 0, 0.14, { glideTo: 820, gain: 0.07 });
+  /** A little higher for each `step`, so counting climbs a scale. */
+  pop(step = 0) {
+    const up = 2 ** (step / 12);
+    this.note(560 * up, 0, 0.14, { glideTo: 820 * up, gain: 0.07 });
   }
 
   success() {

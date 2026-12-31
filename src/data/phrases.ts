@@ -1,5 +1,6 @@
 import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
 import { LETTER_WORDS, type LetterWord } from './alphabet';
+import { NUMBER_SCENES, type NumberScene } from './numbers';
 import { CREATURES, type CreatureInfo } from './creatures';
 
 /**
@@ -78,6 +79,12 @@ function wordLine({ letter, word }: LetterWord): Line {
   return { id: `word-${letter}`, text: make(item.spoken), clip: make(clipName(set, item)) };
 }
 
+/** "Three ducks!", once they have all been counted. */
+function countLine({ char, noun }: NumberScene): Line {
+  const { spoken } = CONTENT_SETS.numbers.items.find((it) => it.char === char)!;
+  return { id: `count-${char}`, text: `${spoken[0].toUpperCase()}${spoken.slice(1)} ${noun}!` };
+}
+
 const praiseLine = (k: number): Line => ({ id: `praise-${k + 1}`, text: PRAISE[k] });
 const tryAgainLine = (k: number): Line => ({ id: `tryagain-${k + 1}`, text: TRY_AGAIN[k] });
 
@@ -93,6 +100,7 @@ export const phrases = {
   playgroundIntro: (): Line[] => [{ id: 'playground-intro', text: 'Press any letter or number!' }],
   playgroundKey: (item: LearningItem): Line[] => [keyLine(item)],
   playgroundWord: (w: LetterWord): Line[] => [wordLine(w)],
+  playgroundCounted: (s: NumberScene): Line[] => [countLine(s)],
   animalsIntro: (): Line[] => [{ id: 'animals-intro', text: 'Tap an animal or a bird!' }],
   creatureSays: (c: CreatureInfo): Line[] => [
     { id: `creature-${c.id}`, text: `The ${c.label.toLowerCase()} says ${c.says.toLowerCase()}!` },
@@ -112,6 +120,7 @@ export function allLines(): Line[] {
     ...phrases.animalsIntro(),
     ...CREATURES.flatMap((c) => phrases.creatureSays(c)),
     ...LETTER_WORDS.map(wordLine),
+    ...NUMBER_SCENES.map(countLine),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),
     ...TRY_AGAIN.map((_, k) => tryAgainLine(k)),

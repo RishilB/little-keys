@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { LetterStage } from '../components/alphabet/LetterStage';
+import { CountStage } from '../components/numbers/CountStage';
 import { OnScreenKeyboard } from '../components/OnScreenKeyboard';
 import { ParentBar } from '../components/ParentBar';
 import { LETTER_WORDS, wordForChar, type LetterWord } from '../data/alphabet';
 import { KEYBOARD_ROWS, colorForChar, itemForChar } from '../data/characters';
+import { NUMBER_SCENES, sceneForChar, type NumberScene } from '../data/numbers';
 import { phrases } from '../data/phrases';
 import { useCharInput } from '../hooks/useCharInput';
 import { soundLength } from '../lib/creatureSounds';
@@ -17,17 +19,24 @@ const LETTER_MS = 750;
 const ARRIVE_MS = 700;
 /** Pause before the object quietly does its thing again. */
 const REPEAT_MS = 5000;
+/** The shortest and longest time given to each number, so a slow voice doesn't drag out the count. */
+const COUNT_MS = 700;
+const COUNT_MAX_MS = 950;
 const ROWS = [KEYBOARD_ROWS.numbers[0], ...KEYBOARD_ROWS.letters];
 
-/** What fills the screen: the pressed character, then (for letters) its object until the next press. */
+/** What fills the screen: the pressed character, then its object (or that many of them) until the next press. */
 interface Shown {
   char: string;
   /** New for every press, so pressing the same key again starts over. */
   press: number;
   word?: LetterWord;
+  number?: NumberScene;
   onStage: boolean;
-  /** How often the object has had its big moment. */
+  /** How often the letter's object has had its big moment. */
   act: number;
+  /** How many of the number's objects have arrived, and whether they are all named. */
+  counted: number;
+  done: boolean;
 }
 
 interface Props {
@@ -54,7 +63,7 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   useEffect(() => {
     (document.activeElement as HTMLElement | null)?.blur?.();
     narrator.speak(phrases.playgroundIntro());
-    sfx.loadSounds(LETTER_WORDS.map((w) => w.sound));
+    sfx.loadSounds([...LETTER_WORDS, ...NUMBER_SCENES].flatMap((w) => w.sound ?? []));
     return stopEverything;
   }, []);
 
@@ -72,6 +81,32 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
     }, soundLength(word.sound) * 1000 + 150);
   };
 
+  /** "One, two, three. Three ducks!": the next one arrives as its number is said. */
+  const count = (scene: NumberScene, n: number) => {
+    const said = performance.now();
+    if (n > scene.count) {
+      setShown((s) => s && { ...s, done: true });
+      narrator.speak(phrases.playgroundCounted(scene), {
+        tag: 'playground',
+        onEnd: () => {
+          if (!scene.sound) return;
+          setCalling(true);
+          sfx.creature(scene.sound);
+          actTimer.current = window.setTimeout(() => setCalling(false), soundLength(scene.sound) * 1000 + 150);
+        },
+      });
+      return;
+    }
+    setShown((s) => s && { ...s, counted: n });
+    sfx.pop(n);
+    const nextIn = (ms: number) => {
+      window.clearTimeout(actTimer.current);
+      actTimer.current = window.setTimeout(() => count(scene, n + 1), Math.max(0, ms - (performance.now() - said)));
+    };
+    narrator.speak(phrases.playgroundKey(itemForChar(String(n))!), { tag: 'playground', onEnd: () => nextIn(COUNT_MS) });
+    nextIn(COUNT_MAX_MS);
+  };
+
   const handleChar = (char: string) => {
     const item = itemForChar(char);
     if (!item) return;
@@ -80,14 +115,22 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
     setCalling(false);
     sfx.pop();
     const word = wordForChar(item.char);
-    setShown({ char: item.char, press: ++presses.current, word, onStage: false, act: 0 });
-    if (!word) {
-      narrator.speak(phrases.playgroundKey(item), { tag: 'playground' });
+    const number = sceneForChar(item.char);
+    setShown({ char: item.char, press: ++presses.current, word, number, onStage: false, act: 0, counted: 0, done: false });
+    stageTimer.current = window.setTimeout(() => setShown((s) => s && { ...s, onStage: true }), LETTER_MS);
+    const pressed = performance.now();
+    if (number) {
+      narrator.speak(phrases.playgroundKey(item), {
+        tag: 'playground',
+        onEnd: () => {
+          const wait = Math.max(0, LETTER_MS + ARRIVE_MS / 2 - (performance.now() - pressed));
+          actTimer.current = window.setTimeout(() => count(number, 1), wait);
+        },
+      });
       return;
     }
-    stageTimer.current = window.setTimeout(() => setShown((s) => s && { ...s, onStage: true }), LETTER_MS);
+    if (!word) return;
     // "A is for apple!", and once that's said the apple does its thing.
-    const pressed = performance.now();
     narrator.speak(phrases.playgroundWord(word), {
       tag: 'playground',
       onEnd: () => {
@@ -126,6 +169,24 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
               const { word } = shown;
               narrator.cancel();
               if (word) perform(word, true);
+            }}
+          />
+        )}
+        {shown?.number && shown.onStage && (
+          <CountStage
+            key={shown.press}
+            scene={shown.number}
+            color={colorForChar(shown.char)}
+            counted={shown.counted}
+            done={shown.done}
+            calling={calling}
+            onTap={() => {
+              const { number } = shown;
+              if (!number) return;
+              stopEverything();
+              setCalling(false);
+              setShown((s) => s && { ...s, counted: 0, done: false });
+              actTimer.current = window.setTimeout(() => count(number, 1), 300);
             }}
           />
         )}

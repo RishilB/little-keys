@@ -1,4 +1,4 @@
-import { memo, type ReactNode } from 'react';
+import { memo, type CSSProperties, type ReactNode } from 'react';
 import type { Habitat } from '../../data/creatures';
 import { rng } from './parts';
 
@@ -139,6 +139,7 @@ function near(h: Habitat) {
 function ground(h: Habitat, seed: number) {
   switch (h) {
     case 'play':
+    case 'underwater':
       return null;
     case 'sea':
     case 'pond':
@@ -185,6 +186,22 @@ export const Backdrop = memo(function Backdrop({ habitat }: { habitat: Habitat }
     return (
       <div className="backdrop" aria-hidden="true">
         <span className="scene-ground" />
+      </div>
+    );
+  }
+  if (habitat === 'underwater') {
+    return (
+      <div className="backdrop" aria-hidden="true">
+        <svg className="sea-plants" viewBox="0 0 400 100" preserveAspectRatio="none">
+          <path d="M30 100C10 70 44 50 26 8C56 40 30 66 46 100Z" fill="#2f9c74" />
+          <path d="M52 100C44 76 66 60 56 36C78 60 58 78 66 100Z" fill="#3fb586" />
+          <path d="M336 100C324 74 350 58 338 26C362 52 342 74 352 100Z" fill="#3fb586" />
+          <path d="M360 100C342 66 378 48 362 4C394 40 366 68 380 100Z" fill="#2f9c74" />
+        </svg>
+        <span className="scene-ground" />
+        {[0, 1, 2, 3, 4, 5].map((b) => (
+          <span key={b} className="sea-bubble" style={{ '--b': b } as CSSProperties} />
+        ))}
       </div>
     );
   }
