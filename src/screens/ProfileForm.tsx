@@ -1,20 +1,15 @@
 import { useState, type FormEvent } from 'react';
 import { Avatar } from '../components/Avatar';
+import { AGE_BANDS, ALL_OPEN } from '../data/activities';
 import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
-import { suggestedTheme, useApp, type ChildProfile, type Gender, type ThemeId } from '../state/AppContext';
+import type { ChildProfile, ThemeId } from '../lib/family';
+import { useApp } from '../state/AppContext';
 
 interface Props {
-  mode: 'create' | 'edit';
+  child?: ChildProfile;
   onDone: () => void;
   onCancel?: () => void;
 }
-
-const GENDERS: { value: Gender; label: string }[] = [
-  { value: 'girl', label: 'Girl' },
-  { value: 'boy', label: 'Boy' },
-  { value: 'other', label: 'Other' },
-  { value: 'unspecified', label: 'Prefer not to say' },
-];
 
 const THEMES: { value: ThemeId; label: string; swatch: string[] }[] = [
   { value: 'blossom', label: 'Blossom', swatch: ['#D6457A', '#FCE1EB', '#EDE3FB'] },
@@ -22,21 +17,22 @@ const THEMES: { value: ThemeId; label: string; swatch: string[] }[] = [
   { value: 'sunshine', label: 'Sunshine', swatch: ['#4F6EF0', '#FFE4D1', '#D8F3EA'] },
 ];
 
-export function ProfileForm({ mode, onDone, onCancel }: Props) {
-  const { profile, saveProfile } = useApp();
-  const initial: ChildProfile = (mode === 'edit' && profile) || {
-    name: '',
-    ageYears: 2,
-    ageMonths: 0,
-    gender: 'unspecified',
-    avatar: 'bear',
-    theme: 'sunshine',
-    friends: [],
-  };
-  const [draft, setDraft] = useState<ChildProfile>(initial);
+const newChild = (): ChildProfile => ({
+  id: `child-${Date.now().toString(36)}`,
+  name: '',
+  age: '2',
+  avatar: 'bear',
+  theme: 'sunshine',
+  friends: [],
+  access: ALL_OPEN,
+});
+
+/** Adds a child, or edits the one given. */
+export function ProfileForm({ child, onDone, onCancel }: Props) {
+  const { family, saveChild } = useApp();
+  const first = family.children.length === 0;
+  const [draft, setDraft] = useState<ChildProfile>(() => child ?? newChild());
   const [error, setError] = useState('');
-  // The theme follows the gender choice until the parent picks one themselves.
-  const [themeTouched, setThemeTouched] = useState(mode === 'edit');
 
   const set = <K extends keyof ChildProfile>(key: K, value: ChildProfile[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
@@ -46,7 +42,7 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
       setError('Please enter a first name or nickname.');
       return;
     }
-    saveProfile(draft);
+    saveChild(draft);
     onDone();
   };
 
@@ -57,11 +53,9 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
           <Avatar id={draft.avatar} size={88} className="hero-avatar" />
           <div>
             <p className="eyebrow">For grown-ups</p>
-            <h1>{mode === 'create' ? 'Welcome to Little Keys' : 'Edit profile'}</h1>
+            <h1>{child ? `Edit ${child.name}` : first ? 'Welcome to Little Keys' : 'Add a child'}</h1>
             <p className="muted">
-              {mode === 'create'
-                ? 'Tell us a little about your child. This stays on this device.'
-                : 'Changes are saved on this device only.'}
+              {child ? 'Changes are saved on this device only.' : 'Tell us a little about your child. This stays on this device.'}
             </p>
           </div>
         </div>
@@ -81,7 +75,7 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
             }}
             aria-invalid={!!error}
             aria-describedby={error ? 'name-error' : undefined}
-            autoFocus={mode === 'create'}
+            autoFocus={!child}
           />
           {error && (
             <p id="name-error" className="field-error">
@@ -92,51 +86,15 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
 
         <fieldset className="field">
           <legend>Age</legend>
-          <div className="age-row">
-            <label>
-              <select value={draft.ageYears} onChange={(e) => set('ageYears', Number(e.target.value))}>
-                {Array.from({ length: 7 }, (_, i) => (
-                  <option key={i} value={i}>
-                    {i}
-                  </option>
-                ))}
-              </select>
-              <span>years</span>
-            </label>
-            <label>
-              <select value={draft.ageMonths} onChange={(e) => set('ageMonths', Number(e.target.value))}>
-                {Array.from({ length: 12 }, (_, i) => (
-                  <option key={i} value={i}>
-                    {i}
-                  </option>
-                ))}
-              </select>
-              <span>months</span>
-            </label>
-          </div>
-          <p className="setting-hint">Little Keys is designed for children about 2 to 4 years old.</p>
-        </fieldset>
-
-        <fieldset className="field">
-          <legend>
-            Gender <span className="optional">(optional)</span>
-          </legend>
           <div className="chip-row">
-            {GENDERS.map((g) => (
-              <label key={g.value} className={draft.gender === g.value ? 'chip active' : 'chip'}>
-                <input
-                  type="radio"
-                  name="gender"
-                  value={g.value}
-                  checked={draft.gender === g.value}
-                  onChange={() =>
-                    setDraft((d) => ({ ...d, gender: g.value, theme: themeTouched ? d.theme : suggestedTheme(g.value) }))
-                  }
-                />
-                {g.label}
+            {AGE_BANDS.map((a) => (
+              <label key={a.value} className={draft.age === a.value ? 'chip active' : 'chip'}>
+                <input type="radio" name="age" value={a.value} checked={draft.age === a.value} onChange={() => set('age', a.value)} />
+                {a.label}
               </label>
             ))}
           </div>
+          <p className="setting-hint">Little Keys is designed for children about 2 to 4 years old.</p>
         </fieldset>
 
         <fieldset className="field">
@@ -149,10 +107,7 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
                   name="theme"
                   value={t.value}
                   checked={draft.theme === t.value}
-                  onChange={() => {
-                    setThemeTouched(true);
-                    set('theme', t.value);
-                  }}
+                  onChange={() => set('theme', t.value)}
                 />
                 <span className="swatch" aria-hidden="true">
                   {t.swatch.map((c) => (
@@ -223,7 +178,7 @@ export function ProfileForm({ mode, onDone, onCancel }: Props) {
             </button>
           )}
           <button type="submit" className="btn btn-primary">
-            {mode === 'create' ? 'Save and continue' : 'Save changes'}
+            {child ? 'Save changes' : first ? 'Save and continue' : 'Add child'}
           </button>
         </div>
       </form>

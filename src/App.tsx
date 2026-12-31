@@ -1,5 +1,7 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Gate } from './components/Gate';
 import { SettingsPanel } from './components/SettingsPanel';
+import type { ActivityId } from './data/activities';
 import type { ContentId } from './data/characters';
 import { narrator } from './lib/narrator';
 import type { SequenceMode } from './lib/sequence';
@@ -12,11 +14,13 @@ import { Home } from './screens/Home';
 import { Playground } from './screens/Playground';
 import { ProfileForm } from './screens/ProfileForm';
 import { Welcome } from './screens/Welcome';
+import { WhoIsPlaying } from './screens/WhoIsPlaying';
 import { WizardMagic } from './screens/WizardMagic';
 
 type Screen =
   | { name: 'welcome' }
-  | { name: 'profile'; mode: 'create' | 'edit'; returnTo: Screen | null }
+  | { name: 'who' }
+  | { name: 'profile'; childId?: string; returnTo: Screen | null }
   | { name: 'home' }
   | { name: 'find-setup' }
   | { name: 'find'; content: ContentId; sequence: SequenceMode; round: number }
@@ -24,20 +28,39 @@ type Screen =
   | { name: 'animals' }
   | { name: 'wizards' };
 
-export default function App() {
-  const { profile } = useApp();
-  const [screen, setScreen] = useState<Screen>(() =>
-    profile ? { name: 'welcome' } : { name: 'profile', mode: 'create', returnTo: null },
-  );
-  const [settingsOpen, setSettingsOpen] = useState(false);
+/** The first screen of a visit: a grown-up's Start button, or everyone's pictures when there is a choice. */
+const startScreen = (children: number): Screen =>
+  children === 0 ? { name: 'profile', returnTo: null } : { name: children > 1 ? 'who' : 'welcome' };
 
-  // Deleting the profile sends the parent back to the setup form.
+const OPENS: Record<ActivityId, Screen> = {
+  find: { name: 'find-setup' },
+  playground: { name: 'playground' },
+  animals: { name: 'animals' },
+  wizards: { name: 'wizards' },
+};
+
+const activityOf = (screen: Screen): ActivityId | undefined =>
+  screen.name === 'find'
+    ? 'find'
+    : (Object.keys(OPENS) as ActivityId[]).find((id) => OPENS[id].name === screen.name);
+
+export default function App() {
+  const { family, profile } = useApp();
+  const [screen, setScreen] = useState<Screen>(() => startScreen(family.children.length));
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  /** What to do once a grown-up has answered. */
+  const [gate, setGate] = useState<{ reason: string; then: () => void } | null>(null);
+
+  // Whoever was playing has been deleted: start again with whoever is left.
+  const playing = useRef(family.activeId);
   useEffect(() => {
-    if (!profile && !(screen.name === 'profile' && screen.mode === 'create')) {
-      narrator.cancel();
-      setScreen({ name: 'profile', mode: 'create', returnTo: null });
-    }
-  }, [profile, screen]);
+    const gone = playing.current && !family.children.some((c) => c.id === playing.current);
+    playing.current = family.activeId;
+    if (!gone) return;
+    narrator.cancel();
+    if (!family.children.length) setSettingsOpen(false);
+    setScreen(startScreen(family.children.length));
+  }, [family]);
 
   // Any tap or key counts as a user gesture that can unlock audio.
   useEffect(() => {
@@ -51,40 +74,59 @@ export default function App() {
   }, []);
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), []);
-  const openSettings = useCallback(() => setSettingsOpen(true), []);
-  const closeSettings = useCallback(() => setSettingsOpen(false), []);
-
-  const editProfile = () => {
+  const closeGate = useCallback(() => setGate(null), []);
+  const openSettings = useCallback(
+    () => setGate({ reason: 'Settings are for grown-ups.', then: () => setSettingsOpen(true) }),
+    [],
+  );
+  const closeSettings = () => {
     setSettingsOpen(false);
-    setScreen((current) => ({ name: 'profile', mode: 'edit', returnTo: current }));
+    // Don't stay inside a game that has just been hidden.
+    const activity = activityOf(screen);
+    if (activity && profile?.access[activity] === 'hide') goHome();
   };
+
+  const openActivity = (id: ActivityId) => {
+    const open = () => setScreen(OPENS[id]);
+    if (profile?.access[id] === 'lock') setGate({ reason: 'This game is locked.', then: open });
+    else open();
+  };
+
+  const openForm = (childId?: string) => {
+    setSettingsOpen(false);
+    narrator.cancel();
+    setScreen((current) => ({ name: 'profile', childId, returnTo: current }));
+  };
+  const inputEnabled = !settingsOpen && !gate;
 
   let content;
   switch (screen.name) {
     case 'profile': {
-      const back = () => setScreen(screen.returnTo ?? { name: 'welcome' });
+      const { childId, returnTo } = screen;
+      // Adding or editing starts in Settings, so it ends there too.
+      const back = () => {
+        setScreen(returnTo ?? { name: 'welcome' });
+        setSettingsOpen(true);
+      };
       content = (
         <ProfileForm
-          key={screen.mode}
-          mode={screen.mode}
-          onDone={screen.mode === 'create' ? () => setScreen({ name: 'welcome' }) : back}
-          onCancel={screen.mode === 'edit' ? back : undefined}
+          key={childId ?? 'new'}
+          child={family.children.find((c) => c.id === childId)}
+          onDone={returnTo ? back : () => setScreen({ name: 'welcome' })}
+          onCancel={returnTo ? back : undefined}
         />
       );
       break;
     }
+    case 'who':
+      content = <WhoIsPlaying onPick={goHome} onOpenSettings={openSettings} />;
+      break;
     case 'welcome':
       content = <Welcome onStart={goHome} />;
       break;
     case 'home':
       content = (
-        <Home
-          onFindTheKey={() => setScreen({ name: 'find-setup' })}
-          onPlayground={() => setScreen({ name: 'playground' })}
-          onAnimals={() => setScreen({ name: 'animals' })}
-          onWizards={() => setScreen({ name: 'wizards' })}
-          onOpenSettings={openSettings}
-        />
+        <Home onOpen={openActivity} onSwitchChild={() => setScreen({ name: 'who' })} onOpenSettings={openSettings} />
       );
       break;
     case 'find-setup':
@@ -102,7 +144,7 @@ export default function App() {
           key={screen.round}
           content={screen.content}
           sequence={screen.sequence}
-          inputEnabled={!settingsOpen}
+          inputEnabled={inputEnabled}
           onHome={goHome}
           onPlayAgain={() => setScreen({ ...screen, round: screen.round + 1 })}
           onOpenSettings={openSettings}
@@ -110,20 +152,30 @@ export default function App() {
       );
       break;
     case 'playground':
-      content = <Playground inputEnabled={!settingsOpen} onHome={goHome} onOpenSettings={openSettings} />;
+      content = <Playground inputEnabled={inputEnabled} onHome={goHome} onOpenSettings={openSettings} />;
       break;
     case 'animals':
       content = <AnimalFriends onHome={goHome} onOpenSettings={openSettings} />;
       break;
     case 'wizards':
-      content = <WizardMagic inputEnabled={!settingsOpen} onHome={goHome} onOpenSettings={openSettings} />;
+      content = <WizardMagic inputEnabled={inputEnabled} onHome={goHome} onOpenSettings={openSettings} />;
       break;
   }
 
   return (
     <>
       {content}
-      {settingsOpen && <SettingsPanel onClose={closeSettings} onEditProfile={editProfile} />}
+      {settingsOpen && <SettingsPanel onClose={closeSettings} onAddChild={() => openForm()} onEditChild={openForm} />}
+      {gate && (
+        <Gate
+          reason={gate.reason}
+          onClose={closeGate}
+          onPass={() => {
+            setGate(null);
+            gate.then();
+          }}
+        />
+      )}
     </>
   );
 }

@@ -1,0 +1,131 @@
+import { ACTIVITIES, AGE_BANDS, ALL_OPEN, type AccessMap, type AgeBand } from '../data/activities';
+import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
+import { loadJSON, removeKey, saveJSON } from './storage';
+
+/** The children who play on this device. Nothing here ever leaves it. */
+
+export type ThemeId = 'sunshine' | 'blossom' | 'ocean';
+
+export interface ChildProfile {
+  id: string;
+  name: string;
+  age: AgeBand;
+  avatar: AvatarId;
+  theme: ThemeId;
+  /** Up to MAX_FRIENDS animals/birds that float around the screens. */
+  friends: AvatarId[];
+  /** Which activities this child sees. */
+  access: AccessMap;
+}
+
+export interface Family {
+  children: ChildProfile[];
+  /** Who is playing now; null only when there are no children. */
+  activeId: string | null;
+  /**
+   * Four digits, or null to use a sum. It keeps small children out of the settings and
+   * protects nothing secret, so it is stored as it is.
+   */
+  pin: string | null;
+}
+
+export const MAX_CHILDREN = 4;
+export const NO_FAMILY: Family = { children: [], activeId: null, pin: null };
+
+const FAMILY_KEY = 'little-keys.family.v1';
+/** One child, with a gender and an exact age. Turned into a family, then removed. */
+const OLD_PROFILE_KEY = 'little-keys.profile.v1';
+
+const THEMES: ThemeId[] = ['sunshine', 'blossom', 'ocean'];
+const isAvatar = (v: unknown): v is AvatarId => AVATARS.some((a) => a.id === v);
+
+export function bandForYears(years: unknown): AgeBand {
+  if (typeof years !== 'number') return '2';
+  if (years < 2) return 'under2';
+  if (years >= 4) return '4plus';
+  return years >= 3 ? '3' : '2';
+}
+
+/** Makes a safe child out of anything that was stored, or null when there is no name to go by. */
+function readChild(value: unknown, fallbackId: string): ChildProfile | null {
+  if (!value || typeof value !== 'object') return null;
+  const v = value as Record<string, unknown>;
+  if (typeof v.name !== 'string' || !v.name.trim()) return null;
+  const access = (v.access ?? {}) as Partial<AccessMap>;
+  return {
+    id: typeof v.id === 'string' && v.id ? v.id : fallbackId,
+    name: v.name.trim(),
+    age: AGE_BANDS.some((b) => b.value === v.age) ? (v.age as AgeBand) : bandForYears(v.ageYears),
+    avatar: isAvatar(v.avatar) ? v.avatar : 'bear',
+    theme: THEMES.includes(v.theme as ThemeId) ? (v.theme as ThemeId) : 'sunshine',
+    friends: Array.isArray(v.friends) ? v.friends.filter(isAvatar).slice(0, MAX_FRIENDS) : [],
+    access: Object.fromEntries(
+      ACTIVITIES.map(({ id }) => [id, access[id] === 'lock' || access[id] === 'hide' ? access[id] : ALL_OPEN[id]]),
+    ) as AccessMap,
+  };
+}
+
+/** The stored family, or one made from the single profile that earlier versions kept. */
+export function readFamily(stored: unknown, oldProfile: unknown): Family {
+  const s = stored as Partial<Family> | null;
+  if (s && Array.isArray(s.children)) {
+    const children: ChildProfile[] = [];
+    s.children.forEach((c, i) => {
+      const child = readChild(c, `child-${i + 1}`);
+      if (child && !children.some((other) => other.id === child.id)) children.push(child);
+    });
+    return {
+      children: children.slice(0, MAX_CHILDREN),
+      activeId: children.some((c) => c.id === s.activeId) ? s.activeId! : (children[0]?.id ?? null),
+      pin: typeof s.pin === 'string' && isPin(s.pin) ? s.pin : null,
+    };
+  }
+  const child = readChild(oldProfile, 'child-1');
+  return child ? { ...NO_FAMILY, children: [child], activeId: child.id } : NO_FAMILY;
+}
+
+export function loadFamily(): Family {
+  const stored = loadJSON<Family>(FAMILY_KEY);
+  const family = readFamily(stored, loadJSON(OLD_PROFILE_KEY));
+  if (!stored && family.children.length) {
+    saveFamily(family);
+    // Only forget the old profile once the new one is safely there.
+    if (loadJSON(FAMILY_KEY)) removeKey(OLD_PROFILE_KEY);
+  }
+  return family;
+}
+
+export function saveFamily(family: Family): void {
+  if (family.children.length || family.pin) saveJSON(FAMILY_KEY, family);
+  else removeKey(FAMILY_KEY);
+}
+
+/** Adds a child, or replaces the one with the same id. A new child becomes the one playing. */
+export function withChild(family: Family, child: ChildProfile): Family {
+  if (family.children.some((c) => c.id === child.id)) {
+    return { ...family, children: family.children.map((c) => (c.id === child.id ? child : c)) };
+  }
+  if (family.children.length >= MAX_CHILDREN) return family;
+  return { ...family, children: [...family.children, child], activeId: child.id };
+}
+
+export function withoutChild(family: Family, id: string): Family {
+  const children = family.children.filter((c) => c.id !== id);
+  if (!children.length) return NO_FAMILY;
+  return { ...family, children, activeId: family.activeId === id ? children[0].id : family.activeId };
+}
+
+/* ---------- The grown-ups check ---------- */
+
+export const isPin = (text: string) => /^\d{4}$/.test(text);
+
+export interface Sum {
+  a: number;
+  b: number;
+}
+
+/** Easy for a grown-up, too hard for a four-year-old. `hard` stands in for a forgotten PIN. */
+export function makeSum(hard = false, random: () => number = Math.random): Sum {
+  const pick = (from: number, to: number) => from + Math.floor(random() * (to - from + 1));
+  return hard ? { a: pick(12, 19), b: pick(6, 9) } : { a: pick(4, 9), b: pick(3, 9) };
+}

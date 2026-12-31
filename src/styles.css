@@ -1714,3 +1714,411 @@ html[data-motion='reduced'] .choice:hover,
 html[data-motion='reduced'] .sticker:hover {
   transform: none;
 }
+
+/* ---------- Who's playing ---------- */
+
+.who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.who h1 {
+  font-size: clamp(1.8rem, 6vmin, 2.8rem);
+  text-align: center;
+}
+
+.who-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+  max-width: 900px;
+}
+
+.who-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 200px;
+  padding: 20px 12px 16px;
+  border: 0;
+  border-radius: 32px;
+  background: var(--card-c);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  transition: transform 0.15s ease;
+}
+
+.who-card[data-theme='blossom'] {
+  background: #fbdce8;
+}
+
+.who-card[data-theme='ocean'] {
+  background: #d3eafa;
+}
+
+.who-card:active {
+  transform: translateY(4px) scale(0.98);
+}
+
+.who-card > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 520px) {
+  .who-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    width: 100%;
+  }
+
+  .who-card {
+    width: auto;
+    padding: 14px 8px 12px;
+    font-size: 1.2rem;
+  }
+
+  .who-card .avatar,
+  .who-card svg {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (max-height: 500px) {
+  .who {
+    gap: 12px;
+  }
+
+  .who-card {
+    width: 160px;
+    padding: 12px 8px 10px;
+    font-size: 1.2rem;
+  }
+
+  .who-card .avatar,
+  .who-card svg {
+    width: 104px;
+    height: 104px;
+  }
+}
+
+/* ---------- Home: switching, locked and hidden ---------- */
+
+.switch-child {
+  position: relative;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  line-height: 0;
+}
+
+.switch-badge {
+  position: absolute;
+  right: -6px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 3px solid var(--bg);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+/* The avatar sizes for small screens must not stretch the badge's icon. */
+.home-greeting .switch-badge svg {
+  width: 16px;
+  height: 16px;
+}
+
+.activity-card {
+  position: relative;
+}
+
+.activity-card.locked .activity-art {
+  opacity: 0.45;
+}
+
+.lock-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 3px 8px rgba(47, 53, 80, 0.2);
+}
+
+.home-empty {
+  max-width: 420px;
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+.activity-grid.count-1 {
+  grid-template-columns: minmax(0, 420px);
+  justify-content: center;
+}
+
+.activity-grid.count-3 .activity-card:last-child {
+  grid-column: 1 / -1;
+}
+
+/* A phone held sideways: one centred row, however many there are. */
+@media (max-height: 500px) and (min-width: 641px) {
+  .activity-grid.count-1,
+  .activity-grid.count-2,
+  .activity-grid.count-3 {
+    justify-content: center;
+  }
+
+  .activity-grid.count-1 {
+    grid-template-columns: 260px;
+  }
+
+  .activity-grid.count-2 {
+    grid-template-columns: repeat(2, 260px);
+  }
+
+  .activity-grid.count-3 {
+    grid-template-columns: repeat(3, minmax(0, 260px));
+  }
+
+  .activity-grid.count-3 .activity-card:last-child {
+    grid-column: auto;
+  }
+
+  .switch-badge {
+    width: 24px;
+    height: 24px;
+    border-width: 2px;
+  }
+
+  .home-greeting .switch-badge svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+/* ---------- Grown-ups check ---------- */
+
+.gate-backdrop {
+  z-index: 20;
+  align-items: safe center;
+}
+
+.gate {
+  max-width: 360px;
+  text-align: center;
+  outline: none;
+}
+
+.gate p {
+  margin: 0;
+}
+
+.gate-question {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.gate .gate-question {
+  margin-top: 12px;
+}
+
+.gate-answer {
+  min-width: 96px;
+  height: 52px;
+  padding: 0 12px;
+  border: 3px solid var(--primary);
+  border-radius: 14px;
+  line-height: 46px;
+  letter-spacing: 0.08em;
+}
+
+.gate-error {
+  min-height: 1.6em;
+}
+
+.gate-keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.gate-key {
+  min-height: 54px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.4rem;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+
+.gate-key:active {
+  transform: translateY(2px);
+}
+
+.gate-key.ok {
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+@media (max-height: 500px) {
+  .gate-backdrop {
+    padding: 8px;
+  }
+
+  .gate {
+    padding: 10px 18px;
+  }
+
+  .gate .gate-question {
+    margin-top: 2px;
+  }
+
+  .gate-keys {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .gate {
+    max-width: 520px;
+  }
+
+  .gate-key {
+    min-height: 48px;
+  }
+}
+
+/* ---------- Children in Settings ---------- */
+
+.child-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.child-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 92px;
+  padding: 8px 6px;
+  border: 3px solid transparent;
+  border-radius: 18px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.child-tab > span:last-child {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.child-tab.active {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.child-tab.add {
+  background: none;
+  border: 3px dashed var(--line);
+  color: var(--muted);
+}
+
+.child-add {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+}
+
+.activities-for {
+  margin: 0;
+}
+
+.access-row .setting-row.stacked {
+  flex-direction: row;
+  align-items: center;
+  padding: 5px 0;
+}
+
+.access-row .setting-label {
+  flex: 1;
+  font-weight: 400;
+}
+
+.access-row .segmented {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.access-row .seg {
+  min-width: 62px;
+}
+
+@media (max-width: 460px) {
+  .access-row .setting-row.stacked {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+  }
+}
+
+.suggest-btn {
+  margin: 4px 0 12px;
+}
+
+.pin-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 8px;
+}
+
+.pin-row input {
+  width: 110px;
+  font-size: 1.3rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.pin-row .setting-hint {
+  flex-basis: 100%;
+  margin: 0;
+}

@@ -12,7 +12,10 @@ export type IconName =
   | 'close'
   | 'trash'
   | 'edit'
-  | 'play';
+  | 'play'
+  | 'plus'
+  | 'lock'
+  | 'swap';
 
 const PATHS: Record<IconName, string> = {
   home: 'M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z',
@@ -29,6 +32,9 @@ const PATHS: Record<IconName, string> = {
   close: 'M6 6l12 12 M18 6 6 18',
   trash: 'M4 7h16 M9 7V4.5h6V7 M6.5 7l1 13h9l1-13 M10 11v5 M14 11v5',
   edit: 'M4 20h4L19 9l-4-4L4 16z M13.5 6.5l4 4',
+  plus: 'M12 5v14 M5 12h14',
+  lock: 'M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  swap: 'M4 8h14 M14 4l4 4-4 4 M20 16H6 M10 12l-4 4 4 4',
   play: 'M7 5v14l12-7z',
 };
 

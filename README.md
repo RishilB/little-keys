@@ -1,6 +1,6 @@
 # Little Keys
 
-A gentle keyboard learning game for children aged about 1½–3. A grown-up sets it up; the child presses keys.
+A gentle keyboard learning game for children aged about 2–4. A grown-up sets it up; the child presses keys.
 
 ```bash
 npm install
@@ -23,6 +23,13 @@ npm run build    # typecheck + production build in dist/
   reacts. Pick a spell from the list (or press any key); tap a wizard to swap them. The moon, castle,
   trees, pumpkins, cauldron and the witches flying past answer a tap too. All names, characters and spell
   words are our own.
+
+## Families and grown-up controls
+
+Up to four children can share a device; with more than one, the app opens on "Who's playing?".
+In Settings a grown-up can show, lock or hide each activity for each child. Settings and locked
+activities open after a grown-ups check: a sum, or a 4-digit PIN. A forgotten PIN can be replaced
+by a harder sum, so nobody is locked out.
 
 ## Natural voice (Azure "Neerja")
 
@@ -52,18 +59,21 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/components/alphabet/*` | The objects' SVG artwork, motion (`things.css`) and stage |
 | `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot, fish, goat, horse, zebra, whale and most alphabet effects are generated |
 | `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
+| `src/data/activities.ts` | The home-screen activities, age bands and suggested access |
+| `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
+| `src/components/Gate.tsx` | The grown-ups check |
 | `src/lib/keys.ts` | Keyboard event → accepted character (number row, numpad, letters) |
 | `src/lib/sequence.ts` | In-order / random sequencing |
 | `src/lib/narrator.ts` | Single-voice speech: each new line cancels the last, no queue; female English voice preferred |
 | `src/lib/sfx.ts` | Soft Web Audio chimes (no failure sounds) |
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |
-| `src/state/AppContext.tsx` | Profile + settings, saved in `localStorage` |
-| `src/screens/*` | Profile form, Welcome, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic |
+| `src/state/AppContext.tsx` | Family + settings, saved in `localStorage` |
+| `src/screens/*` | Profile form, Welcome, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic |
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.
 
 ## Privacy
 
-No backend, analytics or external requests. The font is bundled locally. The profile and settings
+No backend, analytics or external requests. The font is bundled locally. The children's profiles and settings
 are stored only in the browser and can be deleted from Settings.

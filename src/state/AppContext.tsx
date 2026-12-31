@@ -1,31 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import type { AvatarId } from '../data/avatars';
 import type { ContentId } from '../data/characters';
+import { loadFamily, saveFamily, withChild, withoutChild, type ChildProfile, type Family } from '../lib/family';
 import type { SequenceMode } from '../lib/sequence';
-import { loadJSON, removeKey, saveJSON } from '../lib/storage';
+import { loadJSON, saveJSON } from '../lib/storage';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
-
-export type Gender = 'girl' | 'boy' | 'other' | 'unspecified';
-export type ThemeId = 'sunshine' | 'blossom' | 'ocean';
-
-export interface ChildProfile {
-  name: string;
-  ageYears: number;
-  ageMonths: number;
-  gender: Gender;
-  avatar: AvatarId;
-  /** Colour theme; suggested from gender but always the parent's choice. */
-  theme: ThemeId;
-  /** Up to MAX_FRIENDS animals/birds that float around the screens. */
-  friends: AvatarId[];
-}
-
-export function suggestedTheme(gender: Gender): ThemeId {
-  if (gender === 'girl') return 'blossom';
-  if (gender === 'boy') return 'ocean';
-  return 'sunshine';
-}
 
 export type MotionSetting = 'system' | 'reduced' | 'full';
 export type KeyboardSetting = 'auto' | 'show' | 'hide';
@@ -45,7 +24,6 @@ export interface Settings {
   lastSequence: SequenceMode;
 }
 
-const PROFILE_KEY = 'little-keys.profile.v1';
 const SETTINGS_KEY = 'little-keys.settings.v1';
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -60,15 +38,15 @@ export const DEFAULT_SETTINGS: Settings = {
   lastSequence: 'order',
 };
 
-function isProfile(value: unknown): value is ChildProfile {
-  const p = value as ChildProfile | null;
-  return !!p && typeof p.name === 'string' && p.name.trim().length > 0 && typeof p.avatar === 'string';
-}
-
 interface AppState {
+  family: Family;
+  /** Whoever is playing now. */
   profile: ChildProfile | null;
-  saveProfile: (profile: ChildProfile) => void;
-  deleteProfile: () => void;
+  /** Adds a new child, or updates one that is already there. */
+  saveChild: (child: ChildProfile) => void;
+  deleteChild: (id: string) => void;
+  playAs: (id: string) => void;
+  setPin: (pin: string | null) => void;
   settings: Settings;
   updateSettings: (patch: Partial<Settings>) => void;
   reducedMotion: boolean;
@@ -90,12 +68,8 @@ function useMediaQuery(query: string): boolean {
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [profile, setProfile] = useState<ChildProfile | null>(() => {
-    const stored = loadJSON<ChildProfile>(PROFILE_KEY);
-    if (!isProfile(stored)) return null;
-    // Profiles saved before themes/friends existed.
-    return { ...stored, theme: stored.theme ?? suggestedTheme(stored.gender), friends: stored.friends ?? [] };
-  });
+  const [family, setFamily] = useState<Family>(loadFamily);
+  const profile = family.children.find((c) => c.id === family.activeId) ?? null;
   const [settings, setSettings] = useState<Settings>(() => ({
     ...DEFAULT_SETTINGS,
     ...(loadJSON<Partial<Settings>>(SETTINGS_KEY) ?? {}),
@@ -105,16 +79,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const coarsePointer = useMediaQuery('(pointer: coarse)');
   const reducedMotion = settings.motion === 'reduced' || (settings.motion === 'system' && systemReduced);
 
-  const saveProfile = useCallback((p: ChildProfile) => {
-    const clean = { ...p, name: p.name.trim() };
-    setProfile(clean);
-    saveJSON(PROFILE_KEY, clean);
+  const changeFamily = useCallback((change: (prev: Family) => Family) => {
+    setFamily((prev) => {
+      const next = change(prev);
+      saveFamily(next);
+      return next;
+    });
   }, []);
 
-  const deleteProfile = useCallback(() => {
-    setProfile(null);
-    removeKey(PROFILE_KEY);
-  }, []);
+  const saveChild = useCallback(
+    (child: ChildProfile) => changeFamily((f) => withChild(f, { ...child, name: child.name.trim() })),
+    [changeFamily],
+  );
+  const deleteChild = useCallback((id: string) => changeFamily((f) => withoutChild(f, id)), [changeFamily]);
+  const playAs = useCallback((id: string) => changeFamily((f) => ({ ...f, activeId: id })), [changeFamily]);
+  const setPin = useCallback((pin: string | null) => changeFamily((f) => ({ ...f, pin })), [changeFamily]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
     setSettings((prev) => {
@@ -149,8 +128,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [reducedMotion]);
 
   const value = useMemo(
-    () => ({ profile, saveProfile, deleteProfile, settings, updateSettings, reducedMotion, coarsePointer }),
-    [profile, saveProfile, deleteProfile, settings, updateSettings, reducedMotion, coarsePointer],
+    () => ({ family, profile, saveChild, deleteChild, playAs, setPin, settings, updateSettings, reducedMotion, coarsePointer }),
+    [family, profile, saveChild, deleteChild, playAs, setPin, settings, updateSettings, reducedMotion, coarsePointer],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
