@@ -554,9 +554,19 @@ const GOAT: Build = {
       jawAt={[24, -4]}
       open={22}
       behind={
-        <Part d={smooth([[-30, 0], [-12, -24], [6, -48], [28, -46], [32, -16], [22, 22], [2, 50], [-24, 38]])} fill="#ece4d6">
-          <Texture d={hairs(72, [-30, -50, 64, 100], 110, -5, 12)} dark="#6b5237" opacity={0.3} />
-        </Part>
+        <>
+          <Part d={smooth([[-30, 0], [-12, -24], [6, -48], [28, -46], [32, -16], [22, 22], [2, 50], [-24, 38]])} fill="#ece4d6">
+            <Texture d={hairs(72, [-30, -50, 64, 100], 110, -5, 12)} dark="#6b5237" opacity={0.3} />
+            <path d="M-34 -4Q-6 24 34 10" stroke="#b8322f" strokeWidth={9} fill="none" />
+          </Part>
+          <g transform="translate(14 17)">
+            <g className="goat-bell">
+              <circle cy={25} r={4.5} fill="#7a5410" />
+              <path d="M-5 2Q0 -3 5 2C10 6 9 15 14 22Q0 27 -14 22C-9 15 -10 6 -5 2Z" fill="#f2b832" stroke="#a87412" strokeWidth={1.4} />
+              <path d="M-5 7Q-7 13 -8 18" stroke="#fff3c4" strokeWidth={2.6} strokeLinecap="round" fill="none" />
+            </g>
+          </g>
+        </>
       }
       jaw={
         <>

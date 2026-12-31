@@ -4,8 +4,6 @@ import { creatureInfo, type CreatureId, type Habitat, type Movement } from './cr
 export type ThingId =
   | 'apple'
   | 'ball'
-  | 'goat'
-  | 'horse'
   | 'icecream'
   | 'juice'
   | 'kite'
@@ -19,8 +17,7 @@ export type ThingId =
   | 'van'
   | 'whale'
   | 'box'
-  | 'yoyo'
-  | 'zebra';
+  | 'yoyo';
 
 export type SoundId = CreatureId | ThingId;
 
@@ -63,8 +60,8 @@ export const LETTER_WORDS: LetterWord[] = [
   creature('D', 'dog'),
   creature('E', 'elephant'),
   creature('F', 'frog'),
-  thing('G', 'goat', 'farm', 'walk'),
-  thing('H', 'horse', 'farm', 'walk'),
+  creature('G', 'goat'),
+  creature('H', 'horse'),
   thing('I', 'icecream', 'play', 'still', { word: 'ice cream' }),
   thing('J', 'juice', 'play'),
   thing('K', 'kite', 'farm', 'still', { travels: true }),
@@ -82,7 +79,7 @@ export const LETTER_WORDS: LetterWord[] = [
   thing('W', 'whale', 'sea', 'still', { travels: true }),
   thing('X', 'box', 'play'),
   thing('Y', 'yoyo', 'play', 'still', { word: 'yo-yo' }),
-  thing('Z', 'zebra', 'savanna', 'walk'),
+  creature('Z', 'zebra'),
 ];
 
 const BY_LETTER = new Map(LETTER_WORDS.map((w) => [w.letter, w]));

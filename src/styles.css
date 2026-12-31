@@ -995,13 +995,13 @@ input[aria-invalid='true'] {
 }
 
 .sticker-group {
-  flex: 9 1 0;
-  max-width: 855px;
+  flex: 7 1 0;
+  max-width: 560px;
 }
 
 .sticker-group.bird {
-  flex-grow: 7;
-  max-width: 665px;
+  flex-grow: 4;
+  max-width: 316px;
 }
 
 .sticker-title {
@@ -1012,12 +1012,12 @@ input[aria-invalid='true'] {
 
 .sticker-row {
   display: grid;
-  grid-template-columns: repeat(9, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
 }
 
 .bird .sticker-row {
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .sticker {
@@ -1041,7 +1041,7 @@ input[aria-invalid='true'] {
   box-shadow: 0 0 0 4px var(--primary);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 760px) and (min-height: 501px) {
   .sticker-tray {
     flex-direction: column;
     align-items: center;
@@ -1054,22 +1054,42 @@ input[aria-invalid='true'] {
     max-width: 440px;
   }
 
-  .animal .sticker-row {
-    grid-template-columns: repeat(9, minmax(0, 1fr));
+  .bird .sticker-row {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 480px) {
   .sticker-group .sticker-row,
   .bird .sticker-row {
-    grid-template-columns: repeat(auto-fit, 60px);
-    justify-content: center;
-    gap: 6px 14px;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 6px;
   }
 
   .sticker-title {
     text-align: center;
     margin-bottom: 2px;
+  }
+}
+
+/* A phone held sideways: smaller stickers leave more room for the animal. */
+@media (max-height: 500px) and (min-width: 481px) {
+  .sticker-group {
+    max-width: 350px;
+  }
+
+  .sticker-group.bird {
+    max-width: 197px;
+  }
+
+  .sticker-title {
+    display: none;
+  }
+
+  /* Name on one side, sound on the other, animal in between. */
+  .creature-caption {
+    justify-content: space-between;
+    padding: 0 18px;
   }
 }
 

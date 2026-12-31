@@ -5,9 +5,13 @@ export type CreatureId =
   | 'cow'
   | 'sheep'
   | 'pig'
+  | 'goat'
+  | 'horse'
   | 'elephant'
+  | 'zebra'
   | 'frog'
   | 'fish'
+  | 'whale'
   | 'duck'
   | 'rooster'
   | 'chick'
@@ -27,6 +31,8 @@ export interface CreatureInfo {
   kind: 'animal' | 'bird';
   /** The sound as a word, shown on screen and spoken. */
   says: string;
+  /** Spoken instead of "The cow says moo!" when the sound isn't its voice; its mouth stays shut. */
+  line?: string;
   movement: Movement;
   habitat: Habitat;
   /** Sticker background. */
@@ -40,9 +46,13 @@ export const CREATURES: CreatureInfo[] = [
   { id: 'cow', label: 'Cow', kind: 'animal', says: 'Moo', movement: 'walk', habitat: 'farm', bg: '#DDF0D6' },
   { id: 'sheep', label: 'Sheep', kind: 'animal', says: 'Baa', movement: 'walk', habitat: 'farm', bg: '#D8ECF8' },
   { id: 'pig', label: 'Pig', kind: 'animal', says: 'Oink oink', movement: 'walk', habitat: 'farm', bg: '#FFE3EA' },
+  { id: 'goat', label: 'Goat', kind: 'animal', says: 'Ting-a-ling', line: "The goat's bell goes ting-a-ling!", movement: 'walk', habitat: 'farm', bg: '#E4F0D0' },
+  { id: 'horse', label: 'Horse', kind: 'animal', says: 'Clip clop', line: 'The horse goes clip clop!', movement: 'walk', habitat: 'farm', bg: '#D6EBF5' },
   { id: 'elephant', label: 'Elephant', kind: 'animal', says: 'Toot', movement: 'walk', habitat: 'savanna', bg: '#E0EAF3' },
+  { id: 'zebra', label: 'Zebra', kind: 'animal', says: 'Clip clop', line: 'The zebra goes clip clop!', movement: 'walk', habitat: 'savanna', bg: '#FFE9BF' },
   { id: 'frog', label: 'Frog', kind: 'animal', says: 'Croak croak', movement: 'sit', habitat: 'pond', bg: '#DFF3D0' },
   { id: 'fish', label: 'Fish', kind: 'animal', says: 'Blub blub', movement: 'swim', habitat: 'underwater', bg: '#CDEBF7' },
+  { id: 'whale', label: 'Whale', kind: 'animal', says: 'Whoosh', line: 'The whale goes whoosh!', movement: 'swim', habitat: 'sea', bg: '#D3EDF9' },
   { id: 'duck', label: 'Duck', kind: 'bird', says: 'Quack quack', movement: 'swim', habitat: 'pond', bg: '#D9F0F5' },
   { id: 'rooster', label: 'Rooster', kind: 'bird', says: 'Cock-a-doodle-doo', movement: 'walk', habitat: 'farm', bg: '#FFE0D1' },
   { id: 'chick', label: 'Chick', kind: 'bird', says: 'Cheep cheep', movement: 'walk', habitat: 'farm', bg: '#FFF0B8' },

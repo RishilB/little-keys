@@ -650,10 +650,7 @@ const YoYo = () => (
 
 /* ---------- Everything ---------- */
 
-/** The goat, horse and zebra are drawn with the other animals. */
-export type DrawnThingId = Exclude<ThingId, 'goat' | 'horse' | 'zebra'>;
-
-const THINGS: Record<DrawnThingId, () => JSX.Element> = {
+const THINGS: Record<ThingId, () => JSX.Element> = {
   apple: Apple,
   ball: Ball,
   icecream: IceCream,
@@ -672,7 +669,7 @@ const THINGS: Record<DrawnThingId, () => JSX.Element> = {
   yoyo: YoYo,
 };
 
-export function Thing({ id }: { id: DrawnThingId }) {
+export function Thing({ id }: { id: ThingId }) {
   const Art = THINGS[id];
   return <Art />;
 }

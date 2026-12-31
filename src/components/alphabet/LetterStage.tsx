@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import type { LetterWord } from '../../data/alphabet';
 import { useMouth } from '../../hooks/useMouth';
 import { Creature } from '../Creature';
-import { Mammal } from '../creature/Mammals';
 import { Backdrop, Foreground } from '../creature/Scene';
 import { Thing } from './Things';
 
@@ -11,7 +10,7 @@ function Art({ word }: { word: LetterWord }) {
   const id = word.thing!;
   return (
     <svg viewBox="0 0 400 300" className={`creature thing-${id}`} aria-hidden="true">
-      {id === 'goat' || id === 'horse' || id === 'zebra' ? <Mammal id={id} /> : <Thing id={id} />}
+      <Thing id={id} />
     </svg>
   );
 }

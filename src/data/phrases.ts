@@ -103,7 +103,7 @@ export const phrases = {
   playgroundCounted: (s: NumberScene): Line[] => [countLine(s)],
   animalsIntro: (): Line[] => [{ id: 'animals-intro', text: 'Tap an animal or a bird!' }],
   creatureSays: (c: CreatureInfo): Line[] => [
-    { id: `creature-${c.id}`, text: `The ${c.label.toLowerCase()} says ${c.says.toLowerCase()}!` },
+    { id: `creature-${c.id}`, text: c.line ?? `The ${c.label.toLowerCase()} says ${c.says.toLowerCase()}!` },
   ],
   voiceTest: (name: string): Line[] => [
     { id: 'voice-test', text: `Hello ${name}! Let's find the letter ay.`, clip: "Hello! Let's find the letter [[A]]." },

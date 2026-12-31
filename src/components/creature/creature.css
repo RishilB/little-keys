@@ -852,3 +852,27 @@
     transform: translate(12px, -105cqh);
   }
 }
+
+/* ---------- Goat's bell ---------- */
+
+.goat-bell {
+  animation: goat-bell var(--step) ease-in-out infinite alternate;
+}
+
+.calling .goat-bell {
+  animation-duration: 0.21s;
+}
+
+@keyframes goat-bell {
+  from {
+    transform: rotate(16deg);
+  }
+  to {
+    transform: rotate(-16deg);
+  }
+}
+
+/* Room for the whale's spout under its name. */
+.animals-stage .is-whale > .creature-btn {
+  --size: min(84cqh, 74cqw);
+}

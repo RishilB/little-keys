@@ -22,6 +22,7 @@ const GROUPS = [
 export function AnimalFriends({ onHome, onOpenSettings }: Props) {
   const [current, setCurrent] = useState<CreatureId | null>(null);
   const [calling, setCalling] = useState(false);
+  const [taps, setTaps] = useState(0);
   const timer = useRef<number | undefined>(undefined);
   const stage = useRef<HTMLButtonElement>(null);
 
@@ -35,14 +36,17 @@ export function AnimalFriends({ onHome, onOpenSettings }: Props) {
     };
   }, []);
 
-  // Move the mouth with the loudness of the call.
-  useMouth(stage, calling, current);
+  const info = current && creatureInfo(current);
+
+  // Move the mouth with the loudness of the call, unless the sound is hooves, a bell or a spout.
+  useMouth(stage, calling && !(info && info.line), current);
 
   /** Sound first, straight away; then the voice names it. A new tap replaces both. */
   const play = (id: CreatureId) => {
     window.clearTimeout(timer.current);
     narrator.cancel();
     setCurrent(id);
+    setTaps((n) => n + 1);
     setCalling(true);
     sfx.creature(id);
     timer.current = window.setTimeout(() => {
@@ -51,7 +55,6 @@ export function AnimalFriends({ onHome, onOpenSettings }: Props) {
     }, soundLength(id) * 1000 + 150);
   };
 
-  const info = current && creatureInfo(current);
   const habitat = info ? info.habitat : 'farm';
   const travelling = info && info.movement !== 'sit';
   const sceneClass = `scene scene-${habitat}${info ? ` is-${info.id}` : ''}${travelling ? ' travelling' : ''}`;
@@ -68,11 +71,12 @@ export function AnimalFriends({ onHome, onOpenSettings }: Props) {
                 key={info.id}
                 ref={stage}
                 type="button"
-                className={`creature-btn move-${info.movement}${calling ? ' calling' : ''}`}
+                className={`creature-btn move-${info.movement}${calling ? ' calling act' : ''}`}
                 aria-label={`Hear the ${info.label.toLowerCase()} again`}
                 onClick={() => play(info.id)}
               >
-                <Creature id={info.id} />
+                {/* Every tap makes the whale blow again; the others just carry on. */}
+                <Creature key={info.id === 'whale' ? taps : 0} id={info.id} />
               </button>
               <Foreground habitat={habitat} />
               <p className="creature-caption" aria-live="polite">
