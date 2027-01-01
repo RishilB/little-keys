@@ -35,6 +35,24 @@ class Sfx {
     this.note(560 * up, 0, 0.14, { glideTo: 820 * up, gain: 0.07 });
   }
 
+  private lastTwinkle = 0;
+
+  /** One small bell of a trail; each `step` is the next note of a scale that fits the night music. */
+  twinkle(step: number) {
+    const now = performance.now();
+    if (now - this.lastTwinkle < 75) return;
+    this.lastTwinkle = now;
+    const scale = [0, 3, 5, 7, 10, 12, 15, 17, 19, 22];
+    const i = step % 18;
+    this.note(587.33 * 2 ** (scale[i < 10 ? i : 18 - i] / 12), 0, 0.38, { gain: 0.032 });
+  }
+
+  /** A wet little pop, and a bell for what was inside. */
+  bubblePop(step = 0) {
+    this.note(900, 0, 0.09, { glideTo: 260, gain: 0.12 });
+    this.note([784, 880, 1047, 1175, 1397][step % 5], 0.07, 0.35, { gain: 0.06 });
+  }
+
   success() {
     [523.25, 659.25, 783.99].forEach((f, i) => this.note(f, i * 0.1, 0.32, { gain: 0.07 }));
   }

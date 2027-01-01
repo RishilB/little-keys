@@ -1,7 +1,7 @@
 import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
 import { LETTER_WORDS, type LetterWord } from './alphabet';
 import { NUMBER_SCENES, type NumberScene } from './numbers';
-import { SPELLS, WIZARDS, wizardsOf, type Spell, type WizardInfo } from './wizards';
+import { INGREDIENTS, MISHAPS, SPELLS, SURPRISES, TURN_SAYS, WIZARDS, wizardsOf, type Spell, type WizardInfo } from './wizards';
 import { SLEEPERS, type SleeperId } from './buddies';
 import { CREATURES, type CreatureInfo } from './creatures';
 
@@ -117,6 +117,10 @@ export const phrases = {
   wizardName: ({ id, name }: WizardInfo): Line[] => [{ id: `wizard-${id}`, text: `This is ${name}!` }],
   spellWords: ({ id, words }: Spell): Line[] => [{ id: `spell-${id}`, text: words }],
   spellResult: (spell: Spell, friend: string, foe: string): Line[] => [spellResultLine(spell, friend, foe)],
+  ingredient: ({ id, says }: (typeof INGREDIENTS)[number]): Line[] => [{ id: `potion-${id}`, text: says }],
+  surprise: ({ id, says }: (typeof SURPRISES)[number]): Line[] => [{ id: `surprise-${id}`, text: says }],
+  grumpyTurn: (): Line[] => [{ id: 'grumpy-turn', text: TURN_SAYS }],
+  mishap: ({ id, says }: (typeof MISHAPS)[number]): Line[] => [{ id: `mishap-${id}`, text: says }],
   bandIntro: (): Line[] => [{ id: 'band-intro', text: 'Tap an animal to start the band!' }],
   bandTogether: (): Line[] => [{ id: 'band-together', text: "Everybody's playing!" }],
   bedtimeIntro: (): Line[] => [{ id: 'bedtime-intro', text: "It's bedtime. Tap a friend to tuck them in." }],
@@ -144,6 +148,10 @@ export function allLines(): Line[] {
       ...phrases.spellWords(s),
       ...(s.names ? wizardsOf(s.names) : WIZARDS.slice(0, 1)).map(({ name }) => spellResultLine(s, name, name)),
     ]),
+    ...INGREDIENTS.flatMap((i) => phrases.ingredient(i)),
+    ...SURPRISES.flatMap((s) => phrases.surprise(s)),
+    ...phrases.grumpyTurn(),
+    ...MISHAPS.flatMap((m) => phrases.mishap(m)),
     ...phrases.bandIntro(),
     ...phrases.bandTogether(),
     ...phrases.bedtimeIntro(),

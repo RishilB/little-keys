@@ -1,7 +1,10 @@
 import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import type { SoundId } from '../../data/alphabet';
+import { sfx } from '../../lib/sfx';
 import { Part, smooth } from '../creature/parts';
-import { CastleArt, Lake, Mountains, StarField, Witch } from './Skyline';
+import { LakeMonster } from './Potion';
+import { CastleArt, Lake, Mountains, StarField } from './Skyline';
+import { WITCHES } from './Witches';
 
 /** A spooky-but-friendly night. Everything in it answers a tap; anywhere else, magic sparkles follow the finger. */
 
@@ -133,7 +136,11 @@ const Moon = ({ poked }: { poked: number }) => (
   </svg>
 );
 
-type Spot = 'moon' | 'castle' | 'tree-left' | 'tree-right' | 'pumpkin-one' | 'pumpkin-two' | 'witch-0' | 'witch-1';
+/** In the order of WITCHES. */
+type WitchNo = 0 | 1 | 2 | 3 | 4 | 5;
+const WITCH_NOS: WitchNo[] = [0, 1, 2, 3, 4, 5];
+
+type Spot = 'moon' | 'castle' | 'tree-left' | 'tree-right' | 'pumpkin-one' | 'pumpkin-two' | `witch-${WitchNo}` | 'lake';
 
 const SOUNDS: Record<Spot, SoundId> = {
   moon: 'moon',
@@ -143,8 +150,26 @@ const SOUNDS: Record<Spot, SoundId> = {
   'pumpkin-one': 'box',
   'pumpkin-two': 'box',
   'witch-0': 'spellcackle',
-  'witch-1': 'spellcackle',
+  'witch-1': 'cacklelow',
+  'witch-2': 'cacklelittle',
+  'witch-3': 'cacklegranny',
+  'witch-4': 'cacklesing',
+  'witch-5': 'cacklewhoop',
+  lake: 'spellmonster',
 };
+
+/** How far the finger goes between stars, in px, and how long each one lasts. */
+const TRAIL_GAP = 20;
+const TRAIL_MS = 1100;
+const STAR = new Path2D('M0 -1L0.24 -0.24L1 0L0.24 0.24L0 1L-0.24 0.24L-1 0L-0.24 -0.24Z');
+
+interface TrailStar {
+  x: number;
+  y: number;
+  hue: number;
+  drift: number;
+  born: number;
+}
 
 interface Spark {
   id: number;
@@ -169,9 +194,82 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
     return () => window.clearInterval(timer);
   }, [ghosts]);
 
+  // The monster has a quiet look around too, so a child finds out it is there.
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setPokes((p) => ({ ...p, lake: (p.lake ?? 0) + 1 }));
+    }, 23000);
+    return () => window.clearInterval(timer);
+  }, [pokes.lake]);
+
+  // A finger drawn across the scene leaves a trail of stars, all on one canvas so that slow phones keep up.
+  const trail = useRef<HTMLCanvasElement>(null);
+  const stars = useRef<TrailStar[]>([]);
+  const frame = useRef(0);
+  const last = useRef<{ pointer: number; x: number; y: number; step: number } | null>(null);
+  useEffect(() => () => cancelAnimationFrame(frame.current), []);
+
+  const paint = (now: number) => {
+    const canvas = trail.current;
+    const pen = canvas?.getContext('2d');
+    if (!canvas || !pen) return;
+    pen.setTransform(1, 0, 0, 1, 0, 0);
+    pen.clearRect(0, 0, canvas.width, canvas.height);
+    stars.current = stars.current.filter((s) => now - s.born < TRAIL_MS);
+    for (const s of stars.current) {
+      const age = Math.max(0, (now - s.born) / TRAIL_MS);
+      const size = 13 * (age < 0.2 ? 0.5 + age * 4 : 1.3 * (1 - (age - 0.2) * 0.85));
+      const turn = age * 2.6;
+      pen.setTransform(Math.cos(turn) * size, Math.sin(turn) * size, -Math.sin(turn) * size, Math.cos(turn) * size, s.x + s.drift * age, s.y + 46 * age * age);
+      pen.globalAlpha = age < 0.3 ? 1 : 1 - (age - 0.3) / 0.7;
+      pen.fillStyle = `hsl(${s.hue}, 95%, 78%)`;
+      pen.fill(STAR);
+    }
+    frame.current = stars.current.length ? requestAnimationFrame(paint) : 0;
+  };
+
+  const draw = (e: PointerEvent<HTMLDivElement>) => {
+    const from = last.current;
+    const canvas = trail.current;
+    if (!from || !canvas || e.pointerId !== from.pointer) return;
+    // Let go while over a wizard, where this can't see it.
+    if (!e.buttons) {
+      last.current = null;
+      return;
+    }
+    const box = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - box.left;
+    const y = e.clientY - box.top;
+    const far = Math.hypot(x - from.x, y - from.y);
+    if (far < TRAIL_GAP) return;
+    // A quick swipe skips ahead, so fill in the stars between.
+    const count = Math.min(16, Math.floor(far / TRAIL_GAP));
+    const now = performance.now();
+    const calm = document.documentElement.dataset.motion === 'reduced';
+    for (let n = 1; n <= count; n++) {
+      const step = ++from.step;
+      if (calm) continue;
+      stars.current.push({ x: from.x + ((x - from.x) * n) / count, y: from.y + ((y - from.y) * n) / count, hue: (step * 23) % 360, drift: ((step * 37) % 40) - 20, born: now });
+    }
+    from.x = x;
+    from.y = y;
+    sfx.twinkle(from.step);
+    if (frame.current || calm) return;
+    if (canvas.width !== Math.round(box.width) || canvas.height !== Math.round(box.height)) {
+      canvas.width = Math.round(box.width);
+      canvas.height = Math.round(box.height);
+    }
+    frame.current = requestAnimationFrame(paint);
+  };
+  const lift = (e: PointerEvent) => {
+    if (last.current?.pointer === e.pointerId) last.current = null;
+  };
+
   // Near things shift more than far things as the finger or mouse moves.
   useEffect(() => {
     const look = (e: globalThis.PointerEvent) => {
+      // Restyles the whole scene, so not while stars are being drawn.
+      if (e.buttons) return;
       root.current?.style.setProperty('--look', (0.5 - e.clientX / window.innerWidth).toFixed(3));
     };
     window.addEventListener('pointermove', look, { passive: true });
@@ -182,6 +280,7 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
     const spot = (e.target as Element).closest('[data-spot]')?.getAttribute('data-spot') as Spot | null | undefined;
     const box = e.currentTarget.getBoundingClientRect();
     const y = e.clientY - box.top;
+    last.current = { pointer: e.pointerId, x: e.clientX - box.left, y, step: 0 };
     const id = nextId.current++;
     setSparks((all) => [...all.slice(-5), { id, x: e.clientX - box.left, y, sky: !spot && y < box.height * 0.5 }]);
     if (spot === 'castle') setGhosts((n) => n + 1);
@@ -190,7 +289,7 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
   };
 
   return (
-    <div className="castle-backdrop" aria-hidden="true" ref={root} onPointerDown={tap}>
+    <div className="castle-backdrop" aria-hidden="true" ref={root} onPointerDown={tap} onPointerMove={draw} onPointerUp={lift} onPointerCancel={lift}>
       <StarField />
       <span className="aurora" />
       <span className="castle-stars twinkle" />
@@ -201,18 +300,25 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
       <Mountains />
       <Lake />
       <CastleArt />
+      {pokes.lake ? (
+        <span key={`m${pokes.lake}`} className="monster-path" data-spot="lake">
+          <LakeMonster />
+          <i className="ripple" />
+          <i className="ripple two" />
+        </span>
+      ) : null}
       {ghosts > 0 && (
-        <span key={ghosts} className={`ghost-path${ghosts % 2 ? '' : ' other-way'}`}>
+        <span key={`g${ghosts}`} className={`ghost-path${ghosts % 2 ? '' : ' other-way'}`}>
           <Ghost />
         </span>
       )}
       {[0, 1].map((n) => (
         <Bat key={n} n={n} />
       ))}
-      {([0, 1] as const).map((n) => (
+      {WITCH_NOS.map((n) => (
         <span key={n} className={`witch-path w${n}`} data-spot={`witch-${n}`}>
           <span key={pokes[`witch-${n}`] ?? 0} className={`witch-loop${pokes[`witch-${n}`] ? ' poked' : ''}`}>
-            <Witch n={n} />
+            {WITCHES[n]}
           </span>
         </span>
       ))}
@@ -225,6 +331,7 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
       {Array.from({ length: 6 }, (_, i) => (
         <span key={i} className="wisp" style={v({ '--i': i })} />
       ))}
+      <canvas className="star-trail" ref={trail} />
       {sparks.map(({ id, x, y, sky }) => (
         <span key={id} className={`spark${sky ? ' sky' : ''}`} style={{ left: x, top: y }}>
           {Array.from({ length: 8 }, (_, i) => (

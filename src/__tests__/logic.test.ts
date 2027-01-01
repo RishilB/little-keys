@@ -110,6 +110,26 @@ describe('wizard magic', () => {
   });
 });
 
+describe('potions and the grumpy wizard', () => {
+  it('has a known line and a real sound for everything that can happen', async () => {
+    const { INGREDIENTS, MISHAPS, POTION_SIZE, SURPRISES } = await import('../data/wizards');
+    const { allLines, phrases } = await import('../data/phrases');
+    const { soundLength } = await import('../lib/creatureSounds');
+    const known = new Map(allLines().map((l) => [l.id, l.text]));
+    const lines = [
+      ...INGREDIENTS.flatMap((i) => phrases.ingredient(i)),
+      ...SURPRISES.flatMap((s) => phrases.surprise(s)),
+      ...MISHAPS.flatMap((m) => phrases.mishap(m)),
+      ...phrases.grumpyTurn(),
+    ];
+    for (const line of lines) expect(known.get(line.id), line.id).toBe(line.text);
+    for (const { sound } of [...SURPRISES, ...MISHAPS]) expect(soundLength(sound), sound).toBeGreaterThan(0);
+    for (const sound of ['spelldrop', 'spellbrew', 'spellmonster', 'cacklelow', 'cacklelittle', 'cacklegranny', 'cacklesing', 'cacklewhoop'] as const) expect(soundLength(sound), sound).toBeGreaterThan(0);
+    // Whole potions, so the same things never straddle two of them.
+    expect(INGREDIENTS.length % POTION_SIZE).toBe(0);
+  });
+});
+
 describe('counting scenes', () => {
   it('has one for every number, with room for everything that is counted', async () => {
     const { NUMBER_SCENES } = await import('../data/numbers');

@@ -181,6 +181,27 @@ export const GENERATED: Partial<Record<SoundId, Sound>> = {
   // Clink, clink, clink, ta-da!
   spellfix: { level: 0.55, calls: [...[0, 0.13, 0.24, 0.36].map((at, i) => tone(at, 0.16, flat(2100 + i * 260), { attack: 0.002 })), ...[523, 659, 784, 1047].map((hz) => tone(0.62, 0.9, flat(hz), { wave: 'triangle', gain: 0.6 }))] },
   spellzoom: { level: 2.6, calls: [air(0, 1.1, [[0, 500], [0.6, 2600], [1, 700]], { attack: 0.3 }), tone(0.1, 0.9, [[0, 260], [1, 900]], { gain: 0.14, attack: 0.2 }), tone(1.1, 0.25, [[0, 200], [1, 330]], { gain: 0.4, wave: 'triangle' })] },
+  // Wheee... plop!
+  spelldrop: { level: 0.8, calls: [tone(0, 0.5, [[0, 1100], [1, 420]], { gain: 0.35 }), tone(0.5, 0.13, [[0, 240], [1, 760]], { attack: 0.005 }), air(0.5, 0.22, [[0, 1600], [1, 500]], { gain: 1.4, attack: 0.004 })] },
+  // The pot shakes and grumbles, higher and higher.
+  spellbrew: { level: 0.7, calls: [...Array.from({ length: 9 }, (_, i) => tone(i * 0.085, 0.1, [[0, 130 + i * 34], [1, 260 + i * 62]], { attack: 0.008 })), air(0, 0.85, [[0, 300], [1, 1700]], { gain: 1.2, attack: 0.4 })] },
+  // Soft pops with a crackle of little bells: nothing loud enough to startle.
+  spellfireworks: {
+    level: 0.75,
+    calls: [0, 0.62, 1.24, 1.86, 2.48, 3.1, 3.72].flatMap((at, i) => [
+      tone(at, 0.28, [[0, 170], [1, 70]], { attack: 0.006, gain: 0.9 }),
+      air(at, 0.5, [[0, 1500], [1, 500]], { gain: 0.9, attack: 0.006 }),
+      ...[0, 1, 2, 3].map((k) => tone(at + 0.14 + k * 0.07, 0.3, flat([1047, 1319, 1568, 2093, 1760][(i + k) % 5]), { gain: 0.3 })),
+    ]),
+  },
+  // Bloop, bloop... "mooo-oop?"
+  spellmonster: {
+    level: 0.9,
+    calls: [
+      ...[0, 0.13, 0.28].map((at, i) => tone(at, 0.13, [[0, 190 + i * 50], [1, 430 + i * 90]], { attack: 0.008 })),
+      { at: 0.55, dur: 0.95, pitch: [[0, 190], [0.5, 270], [1, 390]], mouth: [[[[0, 380], [0.6, 620], [1, 420]], 1], [flat(1100), 0.3]], vibrato: [5, 0.04], attack: 0.1 },
+    ],
+  },
   // Tap, tap, crack!
   spellhatch: { level: 1.5, calls: [...[0, 0.22, 0.4, 0.52, 0.6].map((at) => air(at, 0.06, flat(2300), { gain: 1.2, attack: 0.002 })), air(0.7, 0.22, [[0, 3000], [1, 900]], { gain: 1.6, attack: 0.003 }), ...chime([784, 1047, 1319], 0.09, 0.4, 'sine').map((c) => ({ ...c, at: c.at + 0.75, gain: 0.25 }))] },
   // A tiny "rrraa?", a hiccup, and a puff of sparks.
@@ -232,6 +253,44 @@ export const GENERATED: Partial<Record<SoundId, Sound>> = {
         gain: 0.9,
       };
     }),
+  },
+  // Five more merry witches. Deep and grand: "Mwah... ha, ha, ha, haaa!"
+  cacklelow: {
+    level: 2,
+    calls: [
+      { at: 0, dur: 0.42, pitch: [[0, 150], [0.6, 215], [1, 195]], mouth: [[[[0, 320], [0.5, 760], [1, 820]], 1], [[[0, 800], [1, 1250]], 0.6]], attack: 0.06 },
+      ...[0.5, 0.74, 0.98, 1.24].map((at, i): Call => ({ at, dur: i === 3 ? 0.62 : 0.17, pitch: [[0, 232 - i * 16], [0.3, 250 - i * 16], [1, 168 - i * 14]], mouth: [[flat(780), 1], [flat(1220), 0.7]], breath: 0.2, attack: 0.025 })),
+    ],
+  },
+  // Tiny and squeaky, running out of breath: "Tee-hee-hee-hee-hee... hic!"
+  cacklelittle: {
+    level: 1.2,
+    calls: [
+      ...[0, 0.13, 0.25, 0.36, 0.46, 0.55, 0.64].map((at, i): Call => ({ at, dur: 0.09, pitch: [[0, 760 + (i % 2) * 90], [0.4, 900 + (i % 2) * 90], [1, 700]], mouth: [[flat(820), 1], [flat(2900), 0.7]], breath: 0.15, attack: 0.012 })),
+      tone(1.0, 0.11, [[0, 520], [1, 1250]], { attack: 0.005, gain: 0.55 }),
+    ],
+  },
+  // A cosy wheeze: "Heh, heh, heh... hoo, hoo!"
+  cacklegranny: {
+    level: 2.1,
+    calls: [
+      ...[0, 0.24, 0.5].map((at, i): Call => ({ at, dur: 0.16, pitch: [[0, 330 - i * 20], [1, 255 - i * 15]], mouth: [[flat(560), 1], [flat(1750), 0.6]], breath: 0.55, flutter: [30, 0.45], attack: 0.03 })),
+      ...[0.95, 1.28].map((at, i): Call => ({ at, dur: i ? 0.42 : 0.26, pitch: [[0, 300], [0.4, 440 - i * 40], [1, 290]], mouth: [[flat(400), 1], [flat(850), 0.4]], breath: 0.25, vibrato: [7, 0.05], attack: 0.05 })),
+    ],
+  },
+  // Sung up and down a scale: "Ah-ha-ha-ha-ha-haaa!"
+  cacklesing: {
+    level: 1.5,
+    calls: [523, 659, 784, 1047, 784, 1047].map((hz, i): Call => ({ at: i * 0.19, dur: i === 5 ? 0.75 : 0.16, pitch: [[0, hz * 0.96], [0.25, hz], [1, hz]], mouth: [[flat(950), 1], [flat(1500), 0.6], [flat(2800), 0.25]], vibrato: i === 5 ? [6, 0.035] : undefined, attack: 0.03 })),
+  },
+  // "Woo-HOO! Ha-ha-ha!"
+  cacklewhoop: {
+    level: 1.5,
+    calls: [
+      { at: 0, dur: 0.3, pitch: [[0, 300], [1, 560]], mouth: [[[[0, 360], [1, 520]], 1], [flat(900), 0.35]], attack: 0.04 },
+      { at: 0.32, dur: 0.5, pitch: [[0, 560], [0.35, 940], [1, 520]], mouth: [[[[0, 480], [0.4, 820], [1, 480]], 1], [flat(1100), 0.4]], attack: 0.03 },
+      ...[0.95, 1.1, 1.25].map((at, i): Call => ({ at, dur: 0.12, pitch: [[0, 520 - i * 40], [1, 400 - i * 30]], mouth: [[flat(860), 1], [flat(1500), 0.7]], breath: 0.15, attack: 0.02 })),
+    ],
   },
   // A creaky lid, then a sparkle.
   spellopen: {

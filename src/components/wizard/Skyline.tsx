@@ -161,7 +161,7 @@ export const CastleArt = () => (
 
 /** Window light on the water. */
 export const Lake = () => (
-  <span className="lake">
+  <span className="lake" data-spot="lake">
     {Array.from({ length: 22 }, (_, i) => (
       <i key={i} style={v({ '--i': i, '--x': `${(rand(i + 9) * 130 - 65).toFixed(1)}`, '--y': `${(42 + rand(i + 70) * 46).toFixed(0)}%`, '--w': `${(3 + rand(i + 30) * 7).toFixed(1)}` })} />
     ))}

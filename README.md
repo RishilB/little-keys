@@ -21,7 +21,9 @@ npm run build    # typecheck + production build in dist/
   habitat and making its sound. Tap it again to hear it again.
 - **Wizard Magic** – in a moonlit castle yard, a friendly wizard casts silly spells and a grumpy one
   reacts. Pick a spell from the list (or press any key); tap a wizard to swap them. The moon, castle,
-  trees, pumpkins, cauldron and the witches flying past answer a tap too. All names, characters and spell
+  trees and pumpkins answer a tap too; six witches each have their own way of flying, trick and cackle; and a friendly monster lives in the lake.
+  Draw a finger across the scene for a trail of stars. Three taps on the cauldron mix a potion with a surprise:
+  bubbles to pop, fireworks or falling sweets. After every third spell the grumpy wizard has a go, and it goes wrong. All names, characters and spell
   words are our own.
 - **Animal Band** – tap an animal and it joins in on the beat: drums, trumpet, bass, piano, flute and
   shakers. Tap it again to stop. Three traditional songs, and lights that ring in tune.
@@ -43,7 +45,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 329 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 342 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; GitHub Pages publishes it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).

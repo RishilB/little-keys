@@ -4,11 +4,15 @@ import { ParentBar } from '../components/ParentBar';
 import { Castle } from '../components/wizard/Castle';
 import { BREWS, Bubble, Butterflies, Cauldron, Chest, Feather, SpellIcon, Stump, Teapot } from '../components/wizard/Props';
 import { Disco, Egg, NapCloud, Rainbow, Snowfall, Snowman, Zzz } from '../components/wizard/Magic';
+import { Bouquet, FallingIngredient, RubberDuck, Surprise } from '../components/wizard/Potion';
 import { Hat, Wizard, type Mood } from '../components/wizard/Wizards';
 import '../components/wizard/wizard.css';
 import type { SoundId } from '../data/alphabet';
 import { phrases } from '../data/phrases';
-import { CAST_MS, SPELLS, wizardInfo, wizardsOf, type Spell, type WizardId } from '../data/wizards';
+import {
+  CAST_MS, INGREDIENTS, MISHAPS, POTION_SIZE, SPELLS, SURPRISES, TURN_EVERY, wizardInfo, wizardsOf,
+  type MishapId, type Spell, type SurpriseId, type WizardId,
+} from '../data/wizards';
 import { useCharInput } from '../hooks/useCharInput';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
@@ -22,6 +26,12 @@ interface Props {
 
 /** The wand goes up (`cast`), the spell lands (`hit`), then everyone has a laugh (`after`). */
 type Phase = 'idle' | 'cast' | 'hit' | 'after';
+
+/** The grumpy wizard waves a wand, and then it goes wrong. */
+interface Turn {
+  id: MishapId;
+  stage: 'try' | 'oops';
+}
 
 /** On the 600 x 400 stage: where the wizards stand. */
 const FRIEND_X = 108;
@@ -58,14 +68,28 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
   const [menuOpen, setMenuOpen] = useState(false);
   const [brew, setBrew] = useState(0);
   const picker = useRef<HTMLDivElement>(null);
+  /** How many things have gone into the cauldron. */
+  const [potion, setPotion] = useState(0);
+  const [surprise, setSurprise] = useState<{ id: SurpriseId; n: number } | null>(null);
+  const [turn, setTurn] = useState<Turn | null>(null);
+  /** Shaking, with a surprise on the way. */
+  const [brewing, setBrewing] = useState(false);
+  const spellsSinceTurn = useRef(0);
+  const turnsTaken = useRef(0);
+  const turnTimer = useRef(0);
+  const menuIsOpen = useRef(false);
+  menuIsOpen.current = menuOpen;
   const busy = useRef(false);
-  busy.current = phase === 'cast' || phase === 'hit';
+  busy.current = phase === 'cast' || phase === 'hit' || turn !== null;
   const timers = useRef<number[]>([]);
 
   const later = (ms: number, run: () => void) => timers.current.push(window.setTimeout(run, ms));
   const stopEverything = () => {
     timers.current.forEach((t) => window.clearTimeout(t));
     timers.current = [];
+    window.clearTimeout(turnTimer.current);
+    setTurn(null);
+    setBrewing(false);
     narrator.cancel();
     sfx.stopCreature();
   };
@@ -73,7 +97,7 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
   useEffect(() => {
     (document.activeElement as HTMLElement | null)?.blur?.();
     narrator.speak(phrases.wizardIntro());
-    sfx.loadSounds(['frog', 'owl']);
+    sfx.loadSounds(['frog', 'owl', 'duck']);
     return () => {
       stopEverything();
       sfx.stopSpooky();
@@ -108,6 +132,54 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
     else sfx.pop(Math.floor(Math.random() * 12));
   }, []);
 
+  /** Every third thing in the cauldron makes a surprise. */
+  const stir = () => {
+    setBrew((n) => n + 1);
+    if (busy.current) return;
+    // Someone is playing with the cauldron: the grumpy wizard can wait.
+    window.clearTimeout(turnTimer.current);
+    if (brewing) return;
+    const item = INGREDIENTS[potion % INGREDIENTS.length];
+    const count = potion + 1;
+    setPotion(count);
+    sfx.creature('spelldrop');
+    narrator.speak(phrases.ingredient(item));
+    if (count % POTION_SIZE) return;
+    setBrewing(true);
+    later(1150, () => sfx.creature('spellbrew'));
+    later(2100, () => {
+      const next = SURPRISES[(count / POTION_SIZE - 1) % SURPRISES.length];
+      setBrewing(false);
+      setSurprise({ id: next.id, n: count });
+      sfx.creature(next.sound);
+      narrator.speak(phrases.surprise(next));
+    });
+  };
+
+  /** Whatever a spell left behind goes away, and the cauldron is back. */
+  const tidyProp = () => {
+    if (busy.current) return;
+    stopEverything();
+    setSpell(null);
+    setPhase('idle');
+    sfx.creature('spellpoof');
+  };
+
+  const grumpyTurn = () => {
+    if (menuIsOpen.current) return;
+    spellsSinceTurn.current = 0;
+    const mishap = MISHAPS[turnsTaken.current++ % MISHAPS.length];
+    setTurn({ id: mishap.id, stage: 'try' });
+    sfx.creature('spellcast');
+    narrator.speak(phrases.grumpyTurn());
+    later(CAST_MS, () => {
+      setTurn({ id: mishap.id, stage: 'oops' });
+      sfx.creature(mishap.sound);
+    });
+    later(CAST_MS + 1000, () => narrator.speak(phrases.mishap(mishap)));
+    later(CAST_MS + 4200, () => setTurn(null));
+  };
+
   /** A new spell always takes over straight away. */
   const cast = (next: Spell) => {
     stopEverything();
@@ -123,6 +195,11 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
     for (const [ms, sound] of next.sounds) later(CAST_MS + ms, () => sfx.creature(sound));
     later(CAST_MS + next.sayAt, () => narrator.speak(phrases.spellResult(next, wizardInfo(friend).name, wizardInfo(foe).name)));
     later(CAST_MS + next.lasts, () => setPhase('after'));
+    spellsSinceTurn.current += 1;
+    // Not while the hat is away: the duck needs somewhere to sit.
+    if (spellsSinceTurn.current >= TURN_EVERY && next.id !== 'come') {
+      turnTimer.current = window.setTimeout(grumpyTurn, CAST_MS + Math.max(next.lasts, next.sayAt) + 2300);
+    }
   };
 
   const swap = (id: WizardId) => {
@@ -140,17 +217,20 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
   // On a keyboard, every key is a magic key.
   useCharInput((char) => cast(SPELLS[char.toUpperCase().charCodeAt(0) % SPELLS.length]), inputEnabled);
 
+  const endSurprise = useCallback(() => setSurprise(null), []);
+
   const landed = phase === 'hit' || phase === 'after';
   const now = landed ? spell?.id : undefined;
   const hitting = phase === 'hit' ? spell?.id : undefined;
   const hatGone = now === 'come';
 
-  const friendMood: Mood = phase === 'cast' ? 'oh' : landed ? 'laugh' : 'smile';
+  const friendMood: Mood = turn ? (turn.stage === 'try' ? 'oh' : 'laugh') : phase === 'cast' ? 'oh' : landed ? 'laugh' : 'smile';
   let foeMood: Mood = 'grumpy';
   if (phase === 'cast') foeMood = 'oh';
   else if (hitting === 'giggle' || hitting === 'dance' || hitting === 'rainbow') foeMood = 'laugh';
   else if (hitting === 'sleep') foeMood = 'sleep';
   else if (phase === 'hit') foeMood = 'oh';
+  else if (turn) foeMood = turn.stage === 'try' ? 'grumpy' : 'oh';
   else if (phase === 'after') foeMood = spell?.id === 'come' ? 'oh' : 'laugh';
 
   const wizardButton = (id: WizardId) => ({
@@ -166,7 +246,7 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
         <main className="stage wizard-stage">
           <Castle onSound={sceneSound} />
           <svg
-            className={`duel phase-${phase}${spell ? ` spell-${spell.id}` : ''}`}
+            className={`duel phase-${phase}${spell ? ` spell-${spell.id}` : ''}${turn ? ` turn-${turn.stage} oops-${turn.id}` : ''}${brewing ? ' brewing' : ''}`}
             viewBox="0 0 600 400"
             style={{ '--spell': spell?.color ?? '#fff' } as CSSProperties}
           >
@@ -189,20 +269,20 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
               </g>
             )}
 
-            <g transform={`translate(300 ${FLOOR - 4}) scale(${PROP})`}>
+            <g transform={`translate(300 ${FLOOR - 4}) scale(${PROP})`} className={landed && !busy.current && spell?.prop && spell.prop !== 'cauldron' ? 'tidy' : undefined} onClick={landed && spell?.prop && spell.prop !== 'cauldron' ? tidyProp : undefined}>
               {(!spell?.prop || spell.prop === 'cauldron') && (
                 <g
                   className="cauldron"
                   role="button"
-                  aria-label="Stir the cauldron"
-                  onClick={() => {
-                    setBrew((n) => n + 1);
-                    sceneSound('spellbubble');
-                  }}
+                  aria-label="Put something in the cauldron"
+                  onClick={stir}
                 >
                   <g className="cauldron-move">
-                    <Cauldron brew={brew} />
+                    <g className="cauldron-shake">
+                      <Cauldron brew={brew} />
+                    </g>
                   </g>
+                  {potion > 0 && <FallingIngredient key={`i${potion}`} id={INGREDIENTS[(potion - 1) % INGREDIENTS.length].id} />}
                   {brew > 0 && (
                     <g key={brew} transform="translate(0 -70)">
                       {Array.from({ length: 7 }, (_, i) => (
@@ -252,8 +332,20 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
                   </g>
                 ) : (
                   <g className="foe-size">
-                    <g transform="scale(-1 1)">
-                      <Wizard id={foe} mood={foeMood} hat={!hatGone} />
+                    <g className="foe-flip">
+                      <g transform="scale(-1 1)">
+                        <Wizard id={foe} mood={foeMood} hat={!hatGone} />
+                      </g>
+                      {turn?.stage === 'oops' && turn.id === 'duck' && (
+                        <g transform="translate(-6 -288)">
+                          <RubberDuck />
+                        </g>
+                      )}
+                      {turn?.stage === 'oops' && turn.id === 'flowers' && (
+                        <g transform="translate(-156 -139) rotate(-12) scale(1.15)">
+                          <Bouquet />
+                        </g>
+                      )}
                     </g>
                   </g>
                 )}
@@ -355,7 +447,8 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
             )}
           </svg>
           {now === 'snow' && <Snowfall key={`s${casts}`} />}
-          {spell && busy.current && (
+          {surprise && <Surprise key={`p${surprise.n}`} id={surprise.id} onDone={endSurprise} />}
+          {spell && !turn && busy.current && (
             <p className="spell-shout" key={casts} aria-live="polite" style={{ '--spell': spell.color } as CSSProperties}>
               {spell.words}
             </p>

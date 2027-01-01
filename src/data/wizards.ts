@@ -93,8 +93,50 @@ export const SPELLS: Spell[] = [
   },
 ];
 
+/* ---------- Mixing a potion ---------- */
+
+export type IngredientId = 'star' | 'sock' | 'mushroom' | 'banana' | 'cupcake' | 'feather';
+export type SurpriseId = 'bubbles' | 'fireworks' | 'sweets';
+
+/** Each tap on the cauldron adds the next one. */
+export const INGREDIENTS: { id: IngredientId; says: string }[] = [
+  { id: 'star', says: 'A little star!' },
+  { id: 'sock', says: 'A smelly sock!' },
+  { id: 'banana', says: 'A banana!' },
+  { id: 'cupcake', says: 'A cupcake!' },
+  { id: 'mushroom', says: 'A mushroom!' },
+  { id: 'feather', says: 'A tickly feather!' },
+];
+
+/** This many make a surprise. */
+export const POTION_SIZE = 3;
+
+export const SURPRISES: { id: SurpriseId; says: string; sound: SoundId }[] = [
+  { id: 'bubbles', says: 'Pop the bubbles!', sound: 'spellbubble' },
+  { id: 'fireworks', says: 'Wow! Fireworks!', sound: 'spellfireworks' },
+  { id: 'sweets', says: "It's raining sweets!", sound: 'spellrainbow' },
+];
+export const SURPRISE_MS = 8500;
+
+/* ---------- The grumpy wizard has a go ---------- */
+
+export type MishapId = 'flowers' | 'duck' | 'flip';
+
+/** After this many spells. */
+export const TURN_EVERY = 3;
+export const TURN_SAYS = 'My turn!';
+
+/** It never goes to plan. */
+export const MISHAPS: { id: MishapId; says: string; sound: SoundId }[] = [
+  { id: 'flowers', says: 'Oops! Flowers!', sound: 'spellopen' },
+  { id: 'duck', says: 'Oops! A duck!', sound: 'duck' },
+  { id: 'flip', says: 'Oops! Upside down!', sound: 'spellzoom' },
+];
+
 /** Sounds the wizards need that aren't an animal or a letter. */
 export type SpellSoundId =
+  | 'cacklelow' | 'cacklelittle' | 'cacklegranny' | 'cacklesing' | 'cacklewhoop'
+  | 'spelldrop' | 'spellbrew' | 'spellfireworks' | 'spellmonster'
   | 'spellhatch' | 'spelldragon' | 'spelltiny' | 'spellgrow' | 'spelldance' | 'spellsnow' | 'spellsnore' | 'spellrainbow'
   | 'spellcast' | 'spellgiggle' | 'spellbubble' | 'spellpop' | 'spellpoof' | 'spellfix' | 'spellzoom' | 'spellopen' | 'spellghost' | 'spellcackle';
 
