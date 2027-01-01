@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Avatar } from '../components/Avatar';
-import { AGE_BANDS, ALL_OPEN } from '../data/activities';
+import { ACTIVITIES, AGE_BANDS, accessAtNewAge, accessChanges, sameAccess, suggestedFor, type AgeBand } from '../data/activities';
 import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
 import type { ChildProfile, ThemeId } from '../lib/family';
 import { useApp } from '../state/AppContext';
@@ -24,7 +24,7 @@ const newChild = (): ChildProfile => ({
   avatar: 'bear',
   theme: 'sunshine',
   friends: [],
-  access: ALL_OPEN,
+  access: suggestedFor('2'),
 });
 
 /** Adds a child, or edits the one given. */
@@ -33,8 +33,18 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
   const first = family.children.length === 0;
   const [draft, setDraft] = useState<ChildProfile>(() => child ?? newChild());
   const [error, setError] = useState('');
+  const [asking, setAsking] = useState(false);
 
   const set = <K extends keyof ChildProfile>(key: K, value: ChildProfile[K]) => setDraft((d) => ({ ...d, [key]: value }));
+
+  // A new child simply gets the games for their age. For one who already plays, we ask before changing any.
+  const setAge = (age: AgeBand) => setDraft((d) => ({ ...d, age, access: child ? d.access : suggestedFor(age) }));
+  const nextAccess = child ? accessAtNewAge(child.access, child.age, draft.age) : draft.access;
+
+  const finish = (done: ChildProfile) => {
+    saveChild(done);
+    onDone();
+  };
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -42,9 +52,52 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
       setError('Please enter a first name or nickname.');
       return;
     }
-    saveChild(draft);
-    onDone();
+    if (child && !sameAccess(child.access, nextAccess)) {
+      setAsking(true);
+      window.scrollTo(0, 0);
+      return;
+    }
+    finish(draft);
   };
+
+  if (asking) {
+    const { show, hide } = accessChanges(draft.access, nextAccess);
+    return (
+      <main className="page form-page">
+        <div className="card profile-form" role="alertdialog" aria-labelledby="ask-title">
+          <div className="form-hero">
+            <Avatar id={draft.avatar} size={88} className="hero-avatar" />
+            <div>
+              <p className="eyebrow">For grown-ups</p>
+              <h1 id="ask-title">Change {draft.name.trim()}’s games?</h1>
+            </div>
+          </div>
+          <p>For age {AGE_BANDS.find((b) => b.value === draft.age)!.label.toLowerCase()}, we suggest:</p>
+          <ul className="game-changes">
+            {show.map((name) => (
+              <li key={name}>
+                Show <strong>{name}</strong>
+              </li>
+            ))}
+            {hide.map((name) => (
+              <li key={name}>
+                Hide <strong>{name}</strong>
+              </li>
+            ))}
+          </ul>
+          <p className="setting-hint">You can show, lock or hide any game in Settings at any time.</p>
+          <div className="btn-row end">
+            <button type="button" className="btn btn-soft" onClick={() => finish(draft)}>
+              Keep the same games
+            </button>
+            <button type="button" className="btn btn-primary" autoFocus onClick={() => finish({ ...draft, access: nextAccess })}>
+              Change the games
+            </button>
+          </div>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <main className="page form-page">
@@ -89,12 +142,18 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
           <div className="chip-row">
             {AGE_BANDS.map((a) => (
               <label key={a.value} className={draft.age === a.value ? 'chip active' : 'chip'}>
-                <input type="radio" name="age" value={a.value} checked={draft.age === a.value} onChange={() => set('age', a.value)} />
+                <input type="radio" name="age" value={a.value} checked={draft.age === a.value} onChange={() => setAge(a.value)} />
                 {a.label}
               </label>
             ))}
           </div>
-          <p className="setting-hint">Planet of Tots is designed for children about 2 to 4 years old.</p>
+          <p className="setting-hint" aria-live="polite">
+            {child
+              ? 'Age helps choose the games on the home screen. We’ll ask before changing any.'
+              : `On the home screen: ${ACTIVITIES.filter((a) => draft.access[a.id] === 'show')
+                  .map((a) => a.name)
+                  .join(', ')}. You can change this in Settings.`}
+          </p>
         </fieldset>
 
         <fieldset className="field">

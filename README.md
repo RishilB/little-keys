@@ -66,7 +66,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/components/alphabet/*` | The objects' SVG artwork, motion (`things.css`) and stage |
 | `src/lib/creatureSounds.ts`, `public/sounds/` | Recorded calls (see `CREDITS.md` there); lion, parrot, fish, goat, horse, zebra, whale and most alphabet effects are generated |
 | `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
-| `src/data/activities.ts` | The home-screen activities, age bands and suggested access |
+| `src/data/activities.ts` | The home-screen activities and the ages each one suits (this decides a new child's tiles) |
 | `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
 | `src/components/Gate.tsx` | The grown-ups check |
 | `src/data/band.ts`, `src/data/buddies.ts`, `src/components/buddies/*` | Songs, the cartoon cast, their instruments and beds |

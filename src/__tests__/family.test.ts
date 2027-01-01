@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ALL_OPEN, SUGGESTED } from '../data/activities';
+import { ACTIVITIES, AGE_BANDS, ALL_OPEN, accessAtNewAge, accessChanges, suggestedFor } from '../data/activities';
 import { MAX_CHILDREN, NO_FAMILY, bandForYears, isPin, makeSum, readFamily, withChild, withoutChild, type ChildProfile } from '../lib/family';
 
 const child = (id: string, more: Partial<ChildProfile> = {}): ChildProfile => ({
@@ -14,7 +14,7 @@ describe('family', () => {
     expect(activeId).toBe('child-1');
   });
   it('prefers the stored family to an old profile', () => {
-    const family = { children: [child('a', { access: SUGGESTED.under2 }), child('b')], activeId: 'b', pin: '1234' };
+    const family = { children: [child('a', { access: suggestedFor('under2') }), child('b')], activeId: 'b', pin: '1234' };
     expect(readFamily(family, { name: 'Old', avatar: 'bear' })).toEqual(family);
   });
   it('survives damaged data', () => {
@@ -22,12 +22,24 @@ describe('family', () => {
     expect(readFamily({ children: 'x' }, null)).toEqual(NO_FAMILY);
     const mended = readFamily({ children: [null, { name: '' }, { name: 'Zoe', avatar: 'nope', theme: 7, friends: [1], access: { find: 'x', animals: 'hide' } }], activeId: 'gone', pin: 'abcd' }, null);
     expect(mended.children).toHaveLength(1);
-    expect(mended.children[0]).toMatchObject({ name: 'Zoe', avatar: 'bear', theme: 'sunshine', friends: [], access: { ...ALL_OPEN, animals: 'hide' } });
+    expect(mended.children[0]).toMatchObject({ name: 'Zoe', avatar: 'bear', theme: 'sunshine', friends: [], access: { ...suggestedFor('2'), animals: 'hide' } });
     expect(mended.activeId).toBe(mended.children[0].id);
     expect(mended.pin).toBeNull();
   });
   it('sorts years into age bands', () => {
-    expect([0, 1, 2, 3, 4, 6].map(bandForYears)).toEqual(['under2', 'under2', '2', '3', '4plus', '4plus']);
+    expect([0, 1, 2, 3, 4, 6].map(bandForYears)).toEqual(['under2', 'under2', '2', '3', '4', '5to6']);
+  });
+
+  it('keeps every game an earlier version showed, and moves "4 or more" to 4', () => {
+    const { children } = readFamily({ children: [{ ...child('a'), age: '4plus' }, child('b'), child('c', { access: { ...ALL_OPEN, band: 'lock' } })], activeId: 'a' }, null);
+    expect(children.map((c) => c.age)).toEqual(['4', '2', '2']);
+    expect(children.map((c) => c.access)).toEqual([ALL_OPEN, ALL_OPEN, { ...ALL_OPEN, band: 'lock' }]);
+  });
+
+  it('shows a newly added game only to children it suits', () => {
+    const { find: _, ...older } = ALL_OPEN;
+    const { children } = readFamily({ children: [{ ...child('a'), access: older }, { ...child('b', { age: '3' }), access: older }], activeId: 'a' }, null);
+    expect(children.map((c) => c.access.find)).toEqual(['hide', 'show']);
   });
   it('adds, edits and removes children, up to the limit', () => {
     let family = NO_FAMILY;
@@ -56,5 +68,26 @@ describe('grown-ups check', () => {
   it('only takes four digits as a PIN', () => {
     expect(['1234', '0000'].every(isPin)).toBe(true);
     expect(['123', '12345', '12a4', ''].some(isPin)).toBe(false);
+  });
+});
+
+describe('games by age', () => {
+  const shown = (age: Parameters<typeof suggestedFor>[0]) => ACTIVITIES.filter((a) => suggestedFor(age)[a.id] === 'show').map((a) => a.id);
+
+  it('gives each age between four and six games', () => {
+    expect(shown('under2')).toEqual(['playground', 'animals', 'band', 'bedtime']);
+    expect(shown('2')).toEqual(['playground', 'animals', 'wizards', 'band', 'bedtime']);
+    for (const { value } of AGE_BANDS) {
+      expect(shown(value).length).toBeGreaterThanOrEqual(4);
+      expect(shown(value).length).toBeLessThanOrEqual(6);
+    }
+  });
+
+  it('changes only what a grown-up had left alone', () => {
+    const at2 = { ...suggestedFor('2'), band: 'lock' as const, bedtime: 'hide' as const };
+    const at3 = accessAtNewAge(at2, '2', '3');
+    expect(at3).toEqual({ ...at2, find: 'show' });
+    expect(accessChanges(at2, at3)).toEqual({ show: ['Find the Key'], hide: [] });
+    expect(accessAtNewAge(at3, '3', '4')).toEqual(at3);
   });
 });

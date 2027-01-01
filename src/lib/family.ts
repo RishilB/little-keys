@@ -1,4 +1,4 @@
-import { ACTIVITIES, AGE_BANDS, ALL_OPEN, type AccessMap, type AgeBand } from '../data/activities';
+import { ACTIVITIES, AGE_BANDS, ALL_OPEN, suggestedFor, type AccessMap, type AgeBand } from '../data/activities';
 import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
 import { loadJSON, removeKey, saveJSON } from './storage';
 
@@ -42,7 +42,8 @@ const isAvatar = (v: unknown): v is AvatarId => AVATARS.some((a) => a.id === v);
 export function bandForYears(years: unknown): AgeBand {
   if (typeof years !== 'number') return '2';
   if (years < 2) return 'under2';
-  if (years >= 4) return '4plus';
+  if (years >= 5) return '5to6';
+  if (years >= 4) return '4';
   return years >= 3 ? '3' : '2';
 }
 
@@ -51,16 +52,21 @@ function readChild(value: unknown, fallbackId: string): ChildProfile | null {
   if (!value || typeof value !== 'object') return null;
   const v = value as Record<string, unknown>;
   if (typeof v.name !== 'string' || !v.name.trim()) return null;
+  // The oldest group used to be "4 or more".
+  const stored = v.age === '4plus' ? '4' : v.age;
+  const age = AGE_BANDS.some((b) => b.value === stored) ? (stored as AgeBand) : bandForYears(v.ageYears);
   const access = (v.access ?? {}) as Partial<AccessMap>;
+  // A game added since this was saved appears if it suits the child. Profiles from before there were choices had everything.
+  const unset = v.access ? suggestedFor(age) : ALL_OPEN;
   return {
     id: typeof v.id === 'string' && v.id ? v.id : fallbackId,
     name: v.name.trim(),
-    age: AGE_BANDS.some((b) => b.value === v.age) ? (v.age as AgeBand) : bandForYears(v.ageYears),
+    age,
     avatar: isAvatar(v.avatar) ? v.avatar : 'bear',
     theme: THEMES.includes(v.theme as ThemeId) ? (v.theme as ThemeId) : 'sunshine',
     friends: Array.isArray(v.friends) ? v.friends.filter(isAvatar).slice(0, MAX_FRIENDS) : [],
     access: Object.fromEntries(
-      ACTIVITIES.map(({ id }) => [id, access[id] === 'lock' || access[id] === 'hide' ? access[id] : ALL_OPEN[id]]),
+      ACTIVITIES.map(({ id }) => [id, ['show', 'lock', 'hide'].includes(access[id]!) ? access[id] : unset[id]]),
     ) as AccessMap,
   };
 }

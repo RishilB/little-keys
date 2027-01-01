@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ACTIVITIES, AGE_BANDS, SUGGESTED, sameAccess, type Access } from '../data/activities';
+import { ACTIVITIES, AGE_BANDS, accessChanges, sameAccess, suggestedFor, type Access } from '../data/activities';
 import { MAX_CHILDREN, isPin } from '../lib/family';
 import { useApp } from '../state/AppContext';
 import { Avatar } from './Avatar';
@@ -25,7 +25,8 @@ export function ChildrenSettings({ onAdd, onEdit }: Props) {
   const child = family.children.find((c) => c.id === chosen) ?? family.children[0];
   if (!child) return null;
 
-  const suggested = SUGGESTED[child.age];
+  const suggested = suggestedFor(child.age);
+  const changes = accessChanges(child.access, suggested);
   const band = AGE_BANDS.find((b) => b.value === child.age)!.label.toLowerCase();
 
   return (
@@ -65,9 +66,16 @@ export function ChildrenSettings({ onAdd, onEdit }: Props) {
       ))}
       <p className="setting-hint">Lock keeps it on the home screen but asks for a grown-up. Hide takes it away.</p>
       {!sameAccess(child.access, suggested) && (
-        <button type="button" className="btn btn-soft suggest-btn" onClick={() => saveChild({ ...child, access: suggested })}>
-          Use our suggestion for age {band}
-        </button>
+        <div className="suggest">
+          <button type="button" className="btn btn-soft" onClick={() => saveChild({ ...child, access: suggested })}>
+            Use our suggestion for age {band}
+          </button>
+          <p className="setting-hint">
+            {[changes.show.length && `Shows ${changes.show.join(', ')}.`, changes.hide.length && `Hides ${changes.hide.join(', ')}.`]
+              .filter(Boolean)
+              .join(' ')}
+          </p>
+        </div>
       )}
 
       {confirmDelete ? (
