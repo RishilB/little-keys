@@ -17,6 +17,7 @@ npm run build    # typecheck + production build in dist/
 - **Keyboard Playground** – every letter or number fills the play area and is spoken. A letter then
   brings its word to life full screen ("A is for apple!"), and a number counts that
   many objects in ("One, two, three. Three ducks!"). They stay until the next key; tap to hear them again.
+  On a phone the keys (here and in Find the Key) are extra large, in counting and ABC order; tablets keep the usual keyboard.
 - **Animals & Birds** – tap a sticker and that animal or bird comes to life, moving around its
   habitat and making its sound. Tap it again to hear it again.
 - **Wizard Magic** – in a moonlit castle yard, a friendly wizard casts silly spells and a grumpy one

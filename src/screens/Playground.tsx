@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { LetterStage } from '../components/alphabet/LetterStage';
+import { BigKeys, useOnPhone } from '../components/BigKeys';
 import { CountStage } from '../components/numbers/CountStage';
 import { OnScreenKeyboard } from '../components/OnScreenKeyboard';
 import { ParentBar } from '../components/ParentBar';
@@ -23,6 +24,7 @@ const REPEAT_MS = 5000;
 const COUNT_MS = 700;
 const COUNT_MAX_MS = 950;
 const ROWS = [KEYBOARD_ROWS.numbers[0], ...KEYBOARD_ROWS.letters];
+const BIG_KEYS = [...KEYBOARD_ROWS.numbers[0], ...[...KEYBOARD_ROWS.letters.join('')].sort()];
 
 /** What fills the screen: the pressed character, then its object (or that many of them) until the next press. */
 interface Shown {
@@ -142,10 +144,11 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
 
   useCharInput(handleChar, inputEnabled);
 
+  const onPhone = useOnPhone();
   const showKeyboard = settings.onScreenKeyboard === 'show' || (settings.onScreenKeyboard === 'auto' && coarsePointer);
 
   return (
-    <div className="screen">
+    <div className={`screen${showKeyboard && onPhone ? ' with-big-keys' : ''}`}>
       <ParentBar title="Keyboard Playground" onHome={onHome} onOpenSettings={onOpenSettings} />
       <main className="stage playground-stage">
         {!shown && (
@@ -194,7 +197,7 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
           {shown?.char}
         </div>
       </main>
-      {showKeyboard && <OnScreenKeyboard rows={ROWS} onPress={handleChar} />}
+      {showKeyboard && (onPhone ? <BigKeys chars={BIG_KEYS} across={[6, 8]} onPress={handleChar} /> : <OnScreenKeyboard rows={ROWS} onPress={handleChar} />)}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Avatar } from '../components/Avatar';
+import { BigKeys, useOnPhone } from '../components/BigKeys';
 import { Confetti, StarMascot } from '../components/Celebration';
 import { FloatingFriends } from '../components/FloatingFriends';
 import { Icon } from '../components/Icon';
@@ -136,10 +137,11 @@ export function FindTheKey({ content, sequence, inputEnabled, onHome, onPlayAgai
 
   const item = set.items[index];
   const color = colorForChar(item.char);
+  const onPhone = useOnPhone();
   const showKeyboard = settings.onScreenKeyboard === 'show' || (settings.onScreenKeyboard === 'auto' && coarsePointer);
 
   return (
-    <div className="screen">
+    <div className={`screen${showKeyboard && onPhone && phase !== 'done' ? ' with-big-keys' : ''}`}>
       <ParentBar title={`Find the Key · ${set.label}`} onHome={onHome} onOpenSettings={onOpenSettings}>
         {phase !== 'done' && (
           <button type="button" className="pbtn pbtn-accent" onClick={repeat} disabled={phase === 'success'}>
@@ -209,7 +211,13 @@ export function FindTheKey({ content, sequence, inputEnabled, onHome, onPlayAgai
         </main>
       )}
 
-      {showKeyboard && phase !== 'done' && <OnScreenKeyboard rows={KEYBOARD_ROWS[content]} onPress={handleChar} />}
+      {showKeyboard &&
+        phase !== 'done' &&
+        (onPhone ? (
+          <BigKeys chars={set.items.map((i) => i.char)} across={content === 'numbers' ? [5, 4] : [6, 7]} onPress={handleChar} />
+        ) : (
+          <OnScreenKeyboard rows={KEYBOARD_ROWS[content]} onPress={handleChar} />
+        ))}
     </div>
   );
 }

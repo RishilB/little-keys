@@ -55,7 +55,7 @@ interface AppState {
 
 const AppContext = createContext<AppState | null>(null);
 
-function useMediaQuery(query: string): boolean {
+export function useMediaQuery(query: string): boolean {
   const [matches, setMatches] = useState(() => window.matchMedia?.(query).matches ?? false);
   useEffect(() => {
     const mq = window.matchMedia?.(query);
