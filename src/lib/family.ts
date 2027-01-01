@@ -1,10 +1,9 @@
 import { ACTIVITIES, AGE_BANDS, ALL_OPEN, suggestedFor, type AccessMap, type AgeBand } from '../data/activities';
 import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
+import { THEMES, type ThemeId } from '../data/themes';
 import { loadJSON, removeKey, saveJSON } from './storage';
 
 /** The children who play on this device. Nothing here ever leaves it. */
-
-export type ThemeId = 'sunshine' | 'blossom' | 'ocean';
 
 export interface ChildProfile {
   id: string;
@@ -36,7 +35,6 @@ const FAMILY_KEY = 'planet-of-tots.family.v1';
 /** One child, with a gender and an exact age. Turned into a family, then removed. */
 const OLD_PROFILE_KEY = 'planet-of-tots.profile.v1';
 
-const THEMES: ThemeId[] = ['sunshine', 'blossom', 'ocean'];
 const isAvatar = (v: unknown): v is AvatarId => AVATARS.some((a) => a.id === v);
 
 export function bandForYears(years: unknown): AgeBand {
@@ -63,7 +61,7 @@ function readChild(value: unknown, fallbackId: string): ChildProfile | null {
     name: v.name.trim(),
     age,
     avatar: isAvatar(v.avatar) ? v.avatar : 'bear',
-    theme: THEMES.includes(v.theme as ThemeId) ? (v.theme as ThemeId) : 'sunshine',
+    theme: THEMES.some((t) => t.id === v.theme) ? (v.theme as ThemeId) : 'sunshine',
     friends: Array.isArray(v.friends) ? v.friends.filter(isAvatar).slice(0, MAX_FRIENDS) : [],
     access: Object.fromEntries(
       ACTIVITIES.map(({ id }) => [id, ['show', 'lock', 'hide'].includes(access[id]!) ? access[id] : unset[id]]),

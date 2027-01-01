@@ -4,6 +4,7 @@ import { Sticker } from '../components/Creature';
 import { FloatingFriends } from '../components/FloatingFriends';
 import { Wizard } from '../components/wizard/Wizards';
 import { Icon } from '../components/Icon';
+import { ThemeScene } from '../components/ThemeScene';
 import { ParentBar } from '../components/ParentBar';
 import { ACTIVITIES, type ActivityId } from '../data/activities';
 import { colorForChar } from '../data/characters';
@@ -97,6 +98,7 @@ export function Home({ onOpen, onSwitchChild, onOpenSettings }: Props) {
 
   return (
     <div className="screen">
+      <ThemeScene />
       <ParentBar onOpenSettings={onOpenSettings} />
       <FloatingFriends />
       <main className="page home">

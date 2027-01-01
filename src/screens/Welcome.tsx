@@ -1,6 +1,7 @@
 import { Avatar } from '../components/Avatar';
 import { FloatingFriends } from '../components/FloatingFriends';
 import { Icon } from '../components/Icon';
+import { ThemeScene } from '../components/ThemeScene';
 import { phrases } from '../data/phrases';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
@@ -30,6 +31,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
 
   return (
     <main className="page welcome">
+      <ThemeScene />
       <FloatingFriends />
       <div className="welcome-inner">
         <Avatar id={profile.avatar} size={180} className="welcome-avatar" />

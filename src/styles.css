@@ -1564,27 +1564,6 @@ input[aria-invalid='true'] {
 
 /* ---------- Theme & friends pickers ---------- */
 
-.theme-chip {
-  gap: 10px;
-}
-
-.swatch {
-  display: inline-flex;
-}
-
-.swatch span {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  border: 2px solid #fff;
-  margin-left: -5px;
-  box-shadow: 0 0 0 1px rgba(47, 53, 80, 0.12);
-}
-
-.swatch span:first-child {
-  margin-left: 0;
-}
-
 .friends-count {
   margin: -2px 0 10px;
 }

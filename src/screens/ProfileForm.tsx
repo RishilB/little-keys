@@ -1,8 +1,10 @@
 import { useState, type FormEvent } from 'react';
 import { Avatar } from '../components/Avatar';
+import { ThemePicture } from '../components/ThemeScene';
 import { ACTIVITIES, AGE_BANDS, accessAtNewAge, accessChanges, sameAccess, suggestedFor, type AgeBand } from '../data/activities';
 import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
-import type { ChildProfile, ThemeId } from '../lib/family';
+import { THEMES } from '../data/themes';
+import type { ChildProfile } from '../lib/family';
 import { useApp } from '../state/AppContext';
 
 interface Props {
@@ -10,12 +12,6 @@ interface Props {
   onDone: () => void;
   onCancel?: () => void;
 }
-
-const THEMES: { value: ThemeId; label: string; swatch: string[] }[] = [
-  { value: 'blossom', label: 'Blossom', swatch: ['#D6457A', '#FCE1EB', '#EDE3FB'] },
-  { value: 'ocean', label: 'Ocean', swatch: ['#2D7FC1', '#DDEEFA', '#D5F0E8'] },
-  { value: 'sunshine', label: 'Sunshine', swatch: ['#4F6EF0', '#FFE4D1', '#D8F3EA'] },
-];
 
 const newChild = (): ChildProfile => ({
   id: `child-${Date.now().toString(36)}`,
@@ -157,23 +153,15 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
         </fieldset>
 
         <fieldset className="field">
-          <legend>Colour theme</legend>
-          <div className="chip-row">
-            {THEMES.map((t) => (
-              <label key={t.value} className={draft.theme === t.value ? 'chip theme-chip active' : 'chip theme-chip'}>
-                <input
-                  type="radio"
-                  name="theme"
-                  value={t.value}
-                  checked={draft.theme === t.value}
-                  onChange={() => set('theme', t.value)}
-                />
-                <span className="swatch" aria-hidden="true">
-                  {t.swatch.map((c) => (
-                    <span key={c} style={{ background: c }} />
-                  ))}
+          <legend>Theme</legend>
+          <div className="theme-grid">
+            {THEMES.map(({ id, label }) => (
+              <label key={id} className={draft.theme === id ? 'theme-option active' : 'theme-option'}>
+                <input type="radio" name="theme" value={id} checked={draft.theme === id} onChange={() => set('theme', id)} />
+                <span className={`theme-preview ${id}`}>
+                  <ThemePicture theme={id} />
                 </span>
-                {t.label}
+                {label}
               </label>
             ))}
           </div>

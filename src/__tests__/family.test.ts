@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { THEMES } from '../data/themes';
 import { ACTIVITIES, AGE_BANDS, ALL_OPEN, accessAtNewAge, accessChanges, suggestedFor } from '../data/activities';
 import { MAX_CHILDREN, NO_FAMILY, bandForYears, isPin, makeSum, readFamily, withChild, withoutChild, type ChildProfile } from '../lib/family';
 
@@ -25,6 +26,11 @@ describe('family', () => {
     expect(mended.children[0]).toMatchObject({ name: 'Zoe', avatar: 'bear', theme: 'sunshine', friends: [], access: { ...suggestedFor('2'), animals: 'hide' } });
     expect(mended.activeId).toBe(mended.children[0].id);
     expect(mended.pin).toBeNull();
+  });
+  it('keeps every theme, and falls back to Sunshine for one it does not know', () => {
+    const themeOf = (theme: string) => readFamily({ children: [{ ...child('a'), theme }], activeId: 'a' }, null).children[0].theme;
+    for (const { id } of THEMES) expect(themeOf(id)).toBe(id);
+    expect(themeOf('disco')).toBe('sunshine');
   });
   it('sorts years into age bands', () => {
     expect([0, 1, 2, 3, 4, 6].map(bandForYears)).toEqual(['under2', 'under2', '2', '3', '4', '5to6']);
