@@ -315,8 +315,8 @@ class Sfx {
     return loading;
   }
 
-  /** Plays the sound of an animal, bird or alphabet object, replacing any that is still sounding. */
-  creature(id: SoundId) {
+  /** Plays the sound of an animal, bird or alphabet object, replacing any that is still sounding. `pitch` is for recordings. */
+  creature(id: SoundId, pitch = 1) {
     this.stopCreature();
     const ctx = this.ready();
     if (!ctx) return;
@@ -334,6 +334,7 @@ class Sfx {
       if (!buffer || this.creatureGain !== out) return;
       const src = ctx.createBufferSource();
       src.buffer = buffer;
+      src.playbackRate.value = pitch;
       src.connect(out);
       src.start();
     });

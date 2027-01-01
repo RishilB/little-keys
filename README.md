@@ -22,7 +22,7 @@ npm run build    # typecheck + production build in dist/
   habitat and making its sound. Tap it again to hear it again.
 - **Wizard Magic** – in a moonlit castle yard, a friendly wizard casts silly spells and a grumpy one
   reacts. Pick a spell from the list (or press any key); tap a wizard to swap them. The moon, castle,
-  trees and pumpkins answer a tap too; six witches each have their own way of flying, trick and cackle; and a friendly monster lives in the lake.
+  crooked trees and pumpkins answer a tap too; four owls on the branches each do their own trick; six witches each have their own way of flying, trick and cackle; and a friendly monster lives in the lake.
   Draw a finger across the scene for a trail of stars. Three taps on the cauldron mix a potion with a surprise:
   bubbles to pop, fireworks or falling sweets. After every third spell the grumpy wizard has a go, and it goes wrong. All names, characters and spell
   words are our own.

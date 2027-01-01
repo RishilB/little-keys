@@ -126,9 +126,9 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
   }, [menuOpen]);
 
   /** Taps on the scenery never cut off a spell. */
-  const sceneSound = useCallback((sound: SoundId | null) => {
+  const sceneSound = useCallback((sound: SoundId | null, pitch?: number) => {
     if (busy.current) return;
-    if (sound) sfx.creature(sound);
+    if (sound) sfx.creature(sound, pitch);
     else sfx.pop(Math.floor(Math.random() * 12));
   }, []);
 

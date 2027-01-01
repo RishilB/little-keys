@@ -838,6 +838,203 @@
   }
 }
 
+/* ---------- Owls on the branches ---------- */
+
+.spooky-tree {
+  overflow: visible;
+}
+
+.owl-head {
+  transform-origin: 0 -47px;
+  animation: owl-look 9s ease-in-out infinite;
+}
+
+.owl-1 .owl-head {
+  animation-duration: 6s;
+  animation-delay: -2s;
+}
+
+.owl-2 .owl-head {
+  animation-delay: -5s;
+}
+
+.owl-3 .owl-head {
+  animation: owl-nod 4.5s ease-in-out infinite;
+}
+
+/* A tilt one way, then the other, as owls do. */
+@keyframes owl-look {
+  0%,
+  30%,
+  55%,
+  80%,
+  100% {
+    transform: none;
+  }
+  36%,
+  49% {
+    transform: rotate(-17deg) translateX(-2px);
+  }
+  61%,
+  74% {
+    transform: rotate(15deg) translateX(2px);
+  }
+}
+
+@keyframes owl-nod {
+  60% {
+    transform: translateY(4px) rotate(7deg);
+  }
+  70% {
+    transform: none;
+  }
+}
+
+.owl-eyes {
+  transform-origin: 0 -47px;
+  animation: owl-blink 5.3s infinite;
+}
+
+.owl-1 .owl-eyes {
+  animation-delay: -1.7s;
+}
+
+.owl-2 .owl-eyes {
+  animation-delay: -3.1s;
+}
+
+@keyframes owl-blink {
+  0%,
+  92%,
+  100% {
+    transform: none;
+  }
+  96% {
+    transform: scaleY(0.06);
+  }
+}
+
+.owl-3 .owl-eyes {
+  opacity: 0;
+  animation: none;
+}
+
+.owl-z {
+  animation: owl-z 3.4s ease-out infinite;
+}
+
+@keyframes owl-z {
+  0% {
+    opacity: 0;
+    transform: translate(-6px, 8px);
+  }
+  35% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(8px, -16px);
+  }
+}
+
+.owl-wing {
+  transform-origin: -14px -38px;
+}
+
+/* The big one flaps hard, and nearly takes off. */
+.perched.owl-0.poked {
+  animation: owl-lift 2.2s ease-in-out;
+}
+
+.owl-0.poked .owl-wing {
+  animation: owl-flap 0.28s ease-in-out 7 alternate;
+}
+
+@keyframes owl-lift {
+  20%,
+  70% {
+    transform: translateY(-16px);
+  }
+  45% {
+    transform: translateY(-22px) rotate(-4deg);
+  }
+}
+
+@keyframes owl-flap {
+  to {
+    transform: rotate(105deg) scale(1.25);
+  }
+}
+
+/* The owlet bounces. */
+.perched.owl-1.poked {
+  transform-origin: 0 0;
+  animation: owl-bounce 0.55s ease-in-out 4;
+}
+
+.owl-1.poked .owl-wing {
+  animation: owl-flap 0.14s ease-in-out 16 alternate;
+}
+
+@keyframes owl-bounce {
+  0%,
+  100% {
+    transform: scale(1.1, 0.86);
+  }
+  50% {
+    transform: translateY(-20px) scale(0.95, 1.08);
+  }
+}
+
+/* The snowy one looks at you upside down. */
+.owl-2.poked .owl-head {
+  animation: owl-turn 2.8s ease-in-out;
+}
+
+@keyframes owl-turn {
+  0%,
+  100% {
+    transform: none;
+  }
+  25%,
+  72% {
+    transform: rotate(180deg);
+  }
+}
+
+/* The sleepy one wakes with a start, then drops off again. */
+.perched.owl-3.poked {
+  animation: owl-lift 0.5s ease-out;
+}
+
+.owl-3.poked .owl-head {
+  animation: owl-look 3s ease-in-out;
+}
+
+.owl-3.poked .owl-eyes {
+  animation: owl-wake 3.2s;
+}
+
+.owl-3.poked .owl-lids,
+.owl-3.poked .owl-z {
+  animation: eyes-away 3.2s;
+}
+
+@keyframes owl-wake {
+  0%,
+  88% {
+    opacity: 1;
+    transform: scale(1.18);
+  }
+  94% {
+    opacity: 1;
+    transform: scaleY(0.1);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 .pumpkin {
   bottom: calc(var(--g) - var(--u) * 9);
   width: max(var(--u) * 11, 44px);

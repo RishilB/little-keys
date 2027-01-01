@@ -2,81 +2,15 @@ import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEven
 import type { SoundId } from '../../data/alphabet';
 import { sfx } from '../../lib/sfx';
 import { Part, smooth } from '../creature/parts';
+import { OWL_PITCH, type OwlNo } from './Owls';
 import { LakeMonster } from './Potion';
 import { CastleArt, Lake, Mountains, StarField } from './Skyline';
+import { Tree } from './Trees';
 import { WITCHES } from './Witches';
 
 /** A spooky-but-friendly night. Everything in it answers a tap; anywhere else, magic sparkles follow the finger. */
 
 const v = (vars: Record<string, string | number>) => vars as CSSProperties;
-
-function Lantern({ x, y, len, i }: { x: number; y: number; len: number; i: number }) {
-  return (
-    <g transform={`translate(${x} ${y})`}>
-      <g className="lantern" style={v({ '--i': i })}>
-        <path d={`M0 0V${len}`} stroke="#0f0a20" strokeWidth={2.500} />
-        <g transform={`translate(0 ${len})`}>
-          <circle cy={18} r={38} fill="url(#lantern-glow)" />
-          <path d="M-8 4H8L12 10V28L8 34H-8L-12 28V10Z" fill="#ffd56b" />
-          <path d="M0 28Q-7 20 0 11Q7 20 0 28Z" fill="#ff8a2b" />
-          <path d="M-10 4H10L5 -4H-5ZM-10 34H10M-12 10V28M12 10V28M0 4V34" stroke="#0f0a20" strokeWidth={3} fill="#0f0a20" fillOpacity={0} strokeLinejoin="round" />
-        </g>
-      </g>
-    </g>
-  );
-}
-
-/** Peeks out of the hollow, seen from the front. */
-const Owl = () => (
-  <g transform="translate(68 270)">
-    <Part d={smooth([[-19, -12], [-22, -32], [-10, -26], [0, -28], [10, -26], [22, -32], [19, -12], [22, 14], [12, 34], [-12, 34], [-22, 14]])} fill="#a9764a">
-      <path d="M-9 8q4 5 8 0M1 8q4 5 8 0M-4 16q4 5 8 0M-12 16q4 5 8 0M4 16q4 5 8 0" stroke="#5f3b1e" strokeWidth={2} fill="none" />
-    </Part>
-    <circle cx={-9} cy={-10} r={9.500} fill="#fff3d6" />
-    <circle cx={9} cy={-10} r={9.500} fill="#fff3d6" />
-    <circle cx={-8} cy={-10} r={5} fill="#23162b" />
-    <circle cx={8} cy={-10} r={5} fill="#23162b" />
-    <circle cx={-6.500} cy={-12} r={1.700} fill="#fff" />
-    <circle cx={9.500} cy={-12} r={1.700} fill="#fff" />
-    <path d="M-4 -4H4L0 5Z" fill="#ff9d3c" />
-  </g>
-);
-
-/** A bare, twisty tree with something watching from its hollow. */
-function Tree({ side, poked }: { side: 'left' | 'right'; poked: number }) {
-  return (
-    <svg className={`spooky-tree ${side}`} data-spot={`tree-${side}`} viewBox="0 0 260 440" preserveAspectRatio="xMidYMax meet">
-      <defs>
-        <radialGradient id="lantern-glow">
-          <stop offset="0" stopColor="#ffc34d" stopOpacity="0.75" />
-          <stop offset="1" stopColor="#ffc34d" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <path
-        d="M28 440C52 390 44 330 36 280C28 220 30 180 14 120L28 116C34 146 44 164 54 176C58 130 48 90 62 40L72 44C66 90 76 128 74 168C100 146 128 140 150 112C164 96 170 78 190 66L194 74C180 90 176 108 164 124C190 122 210 130 238 122L238 131C206 142 178 138 150 144C122 164 98 184 92 214C86 270 92 330 108 372C116 398 130 420 152 440Z"
-        fill="#140d2a"
-      />
-      <path d="M60 230C62 280 68 330 72 420M48 300C54 340 60 380 58 430" stroke="#2c2050" strokeWidth={4} fill="none" strokeLinecap="round" />
-      <ellipse cx={68} cy={272} rx={19} ry={25} fill="#05030d" />
-      <clipPath id={`hollow-${side}`}>
-        <path d="M-20 180H160V272A24 27 0 0 1 49 272H-20Z" />
-      </clipPath>
-      {poked ? (
-        <g clipPath={`url(#hollow-${side})`}>
-          <g key={poked} className="owl-out">
-            <Owl />
-          </g>
-        </g>
-      ) : null}
-      <g className="tree-eyes" key={`e${poked}`} style={poked ? { animation: 'eyes-away 3s' } : undefined}>
-        <ellipse cx={61} cy={270} rx={5.500} ry={7} fill="#d8ff5c" />
-        <ellipse cx={76} cy={270} rx={5.500} ry={7} fill="#d8ff5c" />
-        <path d="M62 271h.1M77 271h.1" stroke="#05030d" strokeWidth={5} strokeLinecap="round" />
-      </g>
-      <Lantern x={196} y={130} len={40} i={side === 'left' ? 0 : 1} />
-    </svg>
-  );
-}
 
 function Pumpkin({ name, poked }: { name: 'one' | 'two'; poked: number }) {
   return (
@@ -140,7 +74,7 @@ const Moon = ({ poked }: { poked: number }) => (
 type WitchNo = 0 | 1 | 2 | 3 | 4 | 5;
 const WITCH_NOS: WitchNo[] = [0, 1, 2, 3, 4, 5];
 
-type Spot = 'moon' | 'castle' | 'tree-left' | 'tree-right' | 'pumpkin-one' | 'pumpkin-two' | `witch-${WitchNo}` | 'lake';
+type Spot = 'moon' | 'castle' | 'tree-left' | 'tree-right' | 'pumpkin-one' | 'pumpkin-two' | `witch-${WitchNo}` | `owl-${OwlNo}` | 'lake';
 
 const SOUNDS: Record<Spot, SoundId> = {
   moon: 'moon',
@@ -155,6 +89,10 @@ const SOUNDS: Record<Spot, SoundId> = {
   'witch-3': 'cacklegranny',
   'witch-4': 'cacklesing',
   'witch-5': 'cacklewhoop',
+  'owl-0': 'owl',
+  'owl-1': 'owl',
+  'owl-2': 'owl',
+  'owl-3': 'owl',
   lake: 'spellmonster',
 };
 
@@ -178,8 +116,8 @@ interface Spark {
   sky: boolean;
 }
 
-/** `onSound` gets the sound of whatever was tapped, or null for plain sparkles. */
-export const Castle = memo(function Castle({ onSound }: { onSound: (sound: SoundId | null) => void }) {
+/** `onSound` gets the sound of whatever was tapped and how high to play it, or null for plain sparkles. */
+export const Castle = memo(function Castle({ onSound }: { onSound: (sound: SoundId | null, pitch?: number) => void }) {
   const root = useRef<HTMLDivElement>(null);
   const [pokes, setPokes] = useState<Partial<Record<Spot, number>>>({});
   const [ghosts, setGhosts] = useState(0);
@@ -285,8 +223,10 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
     setSparks((all) => [...all.slice(-5), { id, x: e.clientX - box.left, y, sky: !spot && y < box.height * 0.5 }]);
     if (spot === 'castle') setGhosts((n) => n + 1);
     else if (spot) setPokes((p) => ({ ...p, [spot]: (p[spot] ?? 0) + 1 }));
-    onSound(spot ? SOUNDS[spot] : null);
+    onSound(spot ? SOUNDS[spot] : null, spot?.startsWith('owl-') ? OWL_PITCH[Number(spot.slice(4))] : 1);
   };
+
+  const owlPokes = (no: OwlNo) => pokes[`owl-${no}`] ?? 0;
 
   return (
     <div className="castle-backdrop" aria-hidden="true" ref={root} onPointerDown={tap} onPointerMove={draw} onPointerUp={lift} onPointerCancel={lift}>
@@ -323,8 +263,8 @@ export const Castle = memo(function Castle({ onSound }: { onSound: (sound: Sound
         </span>
       ))}
       <span className="castle-ground" />
-      <Tree side="left" poked={pokes['tree-left'] ?? 0} />
-      <Tree side="right" poked={pokes['tree-right'] ?? 0} />
+      <Tree side="left" poked={pokes['tree-left'] ?? 0} owlPokes={owlPokes} />
+      <Tree side="right" poked={pokes['tree-right'] ?? 0} owlPokes={owlPokes} />
       <Pumpkin name="one" poked={pokes['pumpkin-one'] ?? 0} />
       <Pumpkin name="two" poked={pokes['pumpkin-two'] ?? 0} />
       <span className="mist" />
