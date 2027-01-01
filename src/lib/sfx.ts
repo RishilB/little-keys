@@ -470,6 +470,12 @@ class Sfx {
   }
 
   /** For anything that makes its own sounds; null while sounds are off. */
+  /** The audio engine itself, even when sound effects are off: for voices, which have their own switch. */
+  context(): AudioContext | null {
+    this.unlock();
+    return this.ctx;
+  }
+
   ready(): AudioContext | null {
     if (!this.enabled) return null;
     this.unlock();

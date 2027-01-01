@@ -1,9 +1,21 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { avatarInfo, type AvatarId } from '../data/avatars';
 
 export const INK = '#2F2A3A';
 
+/** Closes the eyes of every avatar and friend inside it. */
+export const Asleep = createContext(false);
+
 export function Eyes({ y = 52, spread = 10 }: { y?: number; spread?: number }) {
+  if (useContext(Asleep)) {
+    return (
+      <>
+        {[50 - spread, 50 + spread].map((x) => (
+          <path key={x} d={`M${x - 5} ${y - 0.5}Q${x} ${y + 4.5} ${x + 5} ${y - 0.5}`} stroke={INK} strokeWidth={2.6} strokeLinecap="round" fill="none" />
+        ))}
+      </>
+    );
+  }
   return (
     <>
       {[50 - spread, 50 + spread].map((x) => (
@@ -12,6 +24,18 @@ export function Eyes({ y = 52, spread = 10 }: { y?: number; spread?: number }) {
           <circle cx={x + 1.4} cy={y - 1.4} r={1.4} fill="#fff" />
         </g>
       ))}
+    </>
+  );
+}
+
+/** For eyes drawn in their own way: covers one with `fill`, closed, while asleep. */
+export function Lid({ x, y, r, ry = r, fill, line = INK }: { x: number; y: number; r: number; ry?: number; fill: string; line?: string }) {
+  if (!useContext(Asleep)) return null;
+  const w = Math.min(r, 7);
+  return (
+    <>
+      <ellipse cx={x} cy={y} rx={r + 0.6} ry={ry + 0.6} fill={fill} />
+      <path d={`M${x - w} ${y}Q${x} ${y + w} ${x + w} ${y}`} stroke={line} strokeWidth={2.6} strokeLinecap="round" fill="none" />
     </>
   );
 }
@@ -98,6 +122,8 @@ function artwork(id: AvatarId): ReactNode {
           <circle cx={61} cy={52} r={3.4} fill="#fff" />
           <circle cx={39.5} cy={52.5} r={1.8} fill={INK} />
           <circle cx={60.5} cy={52.5} r={1.8} fill={INK} />
+          <Lid x={39} y={52} r={4} fill={INK} line="#fff" />
+          <Lid x={61} y={52} r={4} fill={INK} line="#fff" />
           <ellipse cx={50} cy={64} rx={4.2} ry={3} fill={INK} />
           <Cheeks y={66} />
           <Smile y={69} width={4} />
@@ -112,6 +138,7 @@ function artwork(id: AvatarId): ReactNode {
               <circle cx={x} cy={32} r={8} fill="#fff" />
               <circle cx={x + 1} cy={33} r={4.2} fill={INK} />
               <circle cx={x + 2.4} cy={31.6} r={1.4} fill="#fff" />
+              <Lid x={x} y={32} r={8} fill="#7CCB6B" />
             </g>
           ))}
           <ellipse cx={50} cy={60} rx={36} ry={28} fill="#7CCB6B" />
@@ -145,6 +172,7 @@ function artwork(id: AvatarId): ReactNode {
               <circle cx={x} cy={46} r={13} fill="#FFF8EC" />
               <circle cx={x} cy={47} r={6} fill={INK} />
               <circle cx={x + 2} cy={45} r={2} fill="#fff" />
+              <Lid x={x} y={46} r={7} fill="#FFF8EC" />
             </g>
           ))}
           <polygon points="45,56 55,56 50,64" fill="#F39A2B" stroke="#F39A2B" strokeWidth={2.5} strokeLinejoin="round" />
@@ -158,6 +186,7 @@ function artwork(id: AvatarId): ReactNode {
           <ellipse cx={64} cy={58} rx={14} ry={16} fill="#FFF8EC" />
           <circle cx={62} cy={52} r={4.2} fill={INK} />
           <circle cx={63.4} cy={50.6} r={1.4} fill="#fff" />
+          <Lid x={62} y={52} r={4.6} fill="#FFF8EC" />
           <path d="M70 56 Q86 58 80 74 Q76 66 68 66 Z" fill="#F5A524" stroke="#E08E10" strokeWidth={1.5} strokeLinejoin="round" />
           <circle cx={38} cy={66} r={5.5} fill="#FF8FA3" opacity={0.45} />
           <path d="M22 50 Q30 44 38 50" stroke="#2E9E57" strokeWidth={3} fill="none" strokeLinecap="round" />

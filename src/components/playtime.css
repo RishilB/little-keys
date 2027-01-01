@@ -1,0 +1,480 @@
+/* ---------- "One more game" ---------- */
+
+.last-game {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 72px);
+  left: 50%;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 22px 8px 12px;
+  border-radius: 999px;
+  background: #2b2f66;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 8px 26px rgba(20, 22, 60, 0.35);
+  pointer-events: none;
+  transform: translateX(-50%);
+  animation: last-game-in 0.6s ease-out;
+}
+
+@keyframes last-game-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -60px);
+  }
+}
+
+.last-game-friend {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  animation: nod 2.4s ease-in-out infinite;
+}
+
+.last-game-friend i,
+.over-zzz i {
+  position: absolute;
+  top: 2px;
+  right: -4px;
+  color: #cfd8ff;
+  font-style: normal;
+  font-weight: 700;
+  font-size: 1rem;
+  animation: zed 2.6s ease-out infinite;
+}
+
+.last-game-friend i:nth-of-type(2),
+.over-zzz i:nth-of-type(2) {
+  animation-delay: 1.3s;
+}
+
+@keyframes zed {
+  from {
+    opacity: 0;
+    transform: translate(-4px, 8px) scale(0.7);
+  }
+  40% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(10px, -22px) scale(1.4);
+  }
+}
+
+@keyframes nod {
+  50% {
+    transform: rotate(9deg) translateY(4px);
+  }
+}
+
+/* ---------- Playtime is over ---------- */
+
+.playtime-over {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  background: linear-gradient(#232a63, #4a4c94 62%, #6b5a86);
+  animation: over-in 1s ease-out;
+}
+
+@keyframes over-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.playtime-over::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0a0c24;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 9s ease-in;
+}
+
+.playtime-over.asleep::after {
+  opacity: 0.45;
+}
+
+.over-sky i {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff6cf;
+  animation: over-twinkle 4s ease-in-out infinite;
+}
+
+@keyframes over-twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.over-moon {
+  position: absolute;
+  top: 7%;
+  right: 9%;
+  width: min(20vmin, 130px);
+}
+
+.over-friends {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  flex: 1;
+  gap: 14px min(5vw, 44px);
+  width: min(94vw, 900px);
+  padding-top: 13vh;
+}
+
+.over-friends button {
+  position: relative;
+  width: clamp(74px, 17vmin, 140px);
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.over-friend {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: nod 2.6s ease-in-out calc(var(--i) * -0.5s) infinite;
+}
+
+.asleep .over-friend {
+  animation: over-breathe 4s ease-in-out calc(var(--i) * -0.6s) infinite;
+}
+
+@keyframes over-breathe {
+  from,
+  to {
+    transform: rotate(7deg);
+  }
+  50% {
+    transform: rotate(7deg) scale(1.05);
+  }
+}
+
+.over-zzz {
+  display: none;
+}
+
+.asleep .over-zzz {
+  display: block;
+}
+
+.over-zzz i {
+  font-size: 1.3rem;
+  animation-duration: 3.6s;
+}
+
+.over-bed {
+  position: relative;
+  flex: none;
+  width: min(66vmin, 400px);
+  height: min(46vh, 430px);
+  margin-bottom: 3vh;
+}
+
+.over-bed svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 360px) {
+  .playtime-limit .seg {
+    padding-inline: 2px;
+  }
+}
+
+.setting-hint.playtime-hint {
+  margin: 0 0 18px;
+}
+
+.over-wake {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 14px);
+  left: 14px;
+  z-index: 1;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: none;
+  color: rgba(255, 255, 255, 0.75);
+  font: inherit;
+  font-size: 0.95rem;
+}
+
+/* A phone held sideways: friends on the left, bed on the right. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .playtime-over {
+    flex-direction: row;
+    align-items: center;
+    padding: 0 3vw;
+  }
+
+  .over-friends {
+    padding-top: 0;
+  }
+
+  .over-friends button {
+    width: 24vh;
+  }
+
+  .over-bed {
+    width: 40vw;
+    height: 78vh;
+    margin: 12vh 0 0;
+  }
+
+  .over-moon {
+    right: auto;
+    left: 46%;
+  }
+
+  /* In the empty middle of the top bar, off the keys. */
+  .last-game {
+    top: 4px;
+    padding-block: 4px;
+    font-size: 1.05rem;
+  }
+
+  .last-game-friend {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+.more-time {
+  max-width: 400px;
+}
+
+.more-time p {
+  margin: 0 0 14px;
+}
+
+.more-choices {
+  display: grid;
+  gap: 10px;
+}
+
+/* ---------- The pages behind a child in Settings ---------- */
+
+.child-pages {
+  display: grid;
+  gap: 8px;
+  margin: 6px 0 18px;
+}
+
+.child-page {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 60px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: var(--primary-soft);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.child-page > svg {
+  flex: none;
+  color: var(--primary-strong);
+}
+
+.child-page > span {
+  flex: 1;
+}
+
+.child-page .setting-label,
+.child-page .setting-hint {
+  display: block;
+}
+
+.modal-head .page-back {
+  flex: none;
+  margin-right: 10px;
+}
+
+.modal-head.with-back h2 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.loves-empty,
+.voices-intro {
+  margin: 10px 0 14px;
+}
+
+.loves-total {
+  margin: 0 0 6px;
+}
+
+.loves-total strong {
+  font-size: 1.7rem;
+}
+
+.week-bars {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  height: 150px;
+  margin: 0 0 4px;
+  padding: 0;
+  list-style: none;
+}
+
+.week-bars li {
+  display: grid;
+  grid-template-rows: 22px 1fr 26px;
+  justify-items: center;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+.week-bars li {
+  position: relative;
+}
+
+.week-value {
+  font-weight: 700;
+}
+
+.week-bar {
+  align-self: end;
+  width: min(100%, 26px);
+  border-radius: 4px 4px 0 0;
+  background: var(--primary);
+}
+
+.week-day {
+  width: calc(100% + 8px);
+  padding-top: 4px;
+  border-top: 2px solid var(--line);
+  color: var(--muted);
+  text-align: center;
+}
+
+.loves-games {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loves-games li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+}
+
+.loves-games li > span:first-child {
+  font-weight: 700;
+}
+
+.idea {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--card-c);
+}
+
+.idea p {
+  margin: 0;
+}
+
+.idea .idea-text {
+  margin: 4px 0 12px;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.idea .setting-hint {
+  color: var(--ink);
+}
+
+.explored {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.explored li {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.explored li.met {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--primary-ink);
+}
+
+.explored.creatures li {
+  width: 48px;
+  height: 48px;
+  border: 0;
+}
+
+.explored.creatures svg {
+  width: 100%;
+  height: 100%;
+}
+
+.voice-line h3 {
+  margin-bottom: 4px;
+}
+
+.voice-say {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.voice-line .btn-row {
+  margin-top: 10px;
+}
+
+.voices-off {
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--card-c);
+}
+
+.rec-btn {
+  box-shadow: 0 0 0 calc(3px + var(--level) * 14px) rgba(201, 64, 91, 0.28);
+  transition: box-shadow 0.08s linear;
+}
+
+.rec-now {
+  margin: 12px 0 0;
+  font-weight: 700;
+}

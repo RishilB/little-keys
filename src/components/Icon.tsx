@@ -15,7 +15,12 @@ export type IconName =
   | 'play'
   | 'plus'
   | 'lock'
-  | 'swap';
+  | 'swap'
+  | 'back'
+  | 'next'
+  | 'heart'
+  | 'mic'
+  | 'stop';
 
 const PATHS: Record<IconName, string> = {
   home: 'M4 11 12 4l8 7v9h-5.5v-6h-5v6H4z',
@@ -36,6 +41,11 @@ const PATHS: Record<IconName, string> = {
   lock: 'M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   swap: 'M4 8h14 M14 4l4 4-4 4 M20 16H6 M10 12l-4 4 4 4',
   play: 'M7 5v14l12-7z',
+  back: 'M15 5l-7 7 7 7',
+  next: 'M9 5l7 7-7 7',
+  heart: 'M12 20C5 15 3 11.500 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 11.500 19 15 12 20z',
+  mic: 'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0z M5.5 11a6.500 6.500 0 0 0 13 0 M12 17.500V21',
+  stop: 'M7 7h10v10H7z',
 };
 
 export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {

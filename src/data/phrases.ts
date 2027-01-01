@@ -1,3 +1,4 @@
+import type { FamilySlot } from '../lib/familyVoice';
 import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
 import { LETTER_WORDS, type LetterWord } from './alphabet';
 import { NUMBER_SCENES, type NumberScene } from './numbers';
@@ -18,6 +19,8 @@ export interface Line {
   id: string;
   text: string;
   clip?: string;
+  /** The family's own recording of this, if there is one, is played instead. */
+  own?: FamilySlot;
 }
 
 /** Labels shown on screen with the matching spoken praise. */
@@ -98,14 +101,14 @@ const praiseLine = (k: number): Line => ({ id: `praise-${k + 1}`, text: PRAISE[k
 const tryAgainLine = (k: number): Line => ({ id: `tryagain-${k + 1}`, text: TRY_AGAIN[k] });
 
 export const phrases = {
-  greeting: (name: string): Line[] => [{ id: 'greeting', text: `Hi ${name}! Let's play!`, clip: "Hi there! Let's play!" }],
+  greeting: (name: string): Line[] => [{ id: 'greeting', text: `Hi ${name}! Let's play!`, clip: "Hi there! Let's play!", own: 'hello' }],
   findIntro: (): Line[] => [{ id: 'find-intro', text: "Let's find the keys!" }],
   prompt: (set: ContentSet, item: LearningItem): Line[] => [promptLine(set, item, randomIndex(PROMPTS.length))],
   repeatPrompt: (set: ContentSet, item: LearningItem): Line[] => [findLine(set, item)],
-  /** `k` picks the praise so the on-screen label matches what is said. */
-  praise: (item: LearningItem, k: number): Line[] => [praiseLine(k), thatsLine(item)],
+  /** `k` picks the praise so the on-screen label matches what is said. `own` lets the family say it. */
+  praise: (item: LearningItem, k: number, own = false): Line[] => [{ ...praiseLine(k), own: own ? 'praise' : undefined }, thatsLine(item)],
   tryAgain: (set: ContentSet, item: LearningItem): Line[] => [tryAgainLine(randomIndex(TRY_AGAIN.length)), findLine(set, item)],
-  finished: (name: string): Line[] => [{ id: 'finished', text: `You did it, ${name}! Great job!`, clip: 'You did it! Great job!' }],
+  finished: (name: string): Line[] => [{ id: 'finished', text: `You did it, ${name}! Great job!`, clip: 'You did it! Great job!', own: 'praise' }],
   playgroundIntro: (): Line[] => [{ id: 'playground-intro', text: 'Press any letter or number!' }],
   playgroundKey: (item: LearningItem): Line[] => [keyLine(item)],
   playgroundWord: (w: LetterWord): Line[] => [wordLine(w)],
@@ -123,7 +126,7 @@ export const phrases = {
   grumpyTurn: (): Line[] => [{ id: 'grumpy-turn', text: TURN_SAYS }],
   mishap: ({ id, says }: (typeof MISHAPS)[number]): Line[] => [{ id: `mishap-${id}`, text: says }],
   bandIntro: (): Line[] => [{ id: 'band-intro', text: 'Tap an animal to start the band!' }],
-  bandTogether: (): Line[] => [{ id: 'band-together', text: "Everybody's playing!" }],
+  bandTogether: (): Line[] => [{ id: 'band-together', text: "Everybody's playing!", own: 'praise' }],
   bedtimeIntro: (): Line[] => [{ id: 'bedtime-intro', text: "It's bedtime. Let's get everyone ready." }],
   bathTime: (id: SleeperId, name: string): Line[] => [{ id: `bath-${id}`, text: `${name} is muddy. Rub, rub, rub!` }],
   popBubbles: (): Line[] => [{ id: 'bed-bubbles', text: 'Pop the bubbles!' }],
@@ -135,7 +138,10 @@ export const phrases = {
   dream: (id: SleeperId): Line[] => [{ id: `dream-${id}`, text: DREAMS[id].says }],
   yourTurn: (): Line[] => [{ id: 'bed-your-turn', text: "Now it's your turn. Pull up your blanket." }],
   tuckIn: (id: SleeperId, name: string): Line[] => [{ id: `night-${id}`, text: `Good night, ${name}.` }],
-  allAsleep: (name: string): Line[] => [{ id: 'all-asleep', text: `Good night, ${name}. Sleep tight.`, clip: 'Good night. Sleep tight.' }],
+  allAsleep: (name: string): Line[] => [{ id: 'all-asleep', text: `Good night, ${name}. Sleep tight.`, clip: 'Good night. Sleep tight.', own: 'night' }],
+  lastGame: (): Line[] => [{ id: 'last-game', text: "One more game, then it's time to rest.", own: 'last' }],
+  friendsSleepy: (): Line[] => [{ id: 'friends-sleepy', text: 'All your friends are sleepy now.' }],
+  seeYouSoon: (name: string): Line[] => [{ id: 'see-you-soon', text: `See you soon, ${name}!`, clip: 'See you soon!' }],
   voiceTest: (name: string): Line[] => [
     { id: 'voice-test', text: `Hello ${name}! Let's find the letter ay.`, clip: "Hello! Let's find the letter [[A]]." },
   ],
@@ -174,6 +180,9 @@ export function allLines(): Line[] {
     ...ASKS.flatMap((a) => phrases.bedAsk(a)),
     ...phrases.yourTurn(),
     ...phrases.allAsleep(''),
+    ...phrases.lastGame(),
+    ...phrases.friendsSleepy(),
+    ...phrases.seeYouSoon(''),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),
     ...TRY_AGAIN.map((_, k) => tryAgainLine(k)),

@@ -41,6 +41,16 @@ In Settings a grown-up can show, lock or hide each activity for each child. Sett
 activities open after a grown-ups check: a sum, or a 4-digit PIN. A forgotten PIN can be replaced
 by a harder sum, so nobody is locked out.
 
+Each child also has, in Settings:
+
+- **Playtime limit** – 10, 15, 20 or 30 minutes a day, or off (as it starts out). Two minutes before the end a sleepy
+  friend says "one more game". Then the friends and the child fall asleep and the app goes dark. After the grown-ups check
+  there are 5 more minutes, another full go, or no limit today. Bedtime is never interrupted. Time with nobody
+  touching the screen for two minutes doesn't count.
+- **What they love** – this week's playing time, favourite games, the letters, numbers and animals explored, and an
+  idea to try away from the screen. It never keeps right or wrong answers.
+- **Family voices** – a grown-up records up to four lines ("Good night, Mia"), which are then played instead of the app's voice.
+
 ## Natural voice (Azure "Neerja")
 
 The app plays pre-recorded clips from `public/voice/neerja/` when they exist and falls back to the
@@ -49,7 +59,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 364 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 367 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; GitHub Pages publishes it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -74,6 +84,9 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/bedtime.ts`, `src/components/buddies/Wash.tsx`, `Sky.tsx`, `BedtimeArt.tsx` | Who comes each night and what they ask for, bath and teeth, the window, and the drawings |
 | `src/data/friends.ts`, `src/components/Friend.tsx` | The floating characters each theme offers, and their drawings |
 | `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
+| `src/lib/playTime.ts`, `src/hooks/usePlayClock.ts`, `src/components/LastGame.tsx`, `PlaytimeOver.tsx`, `MoreTime.tsx` | The playtime limit: counting, the warning, the sleepy ending, and giving more |
+| `src/lib/diary.ts`, `src/data/ideas.ts`, `src/components/LovesPage.tsx` | What each child played and explored, and ideas to try |
+| `src/lib/familyVoice.ts`, `src/lib/recorder.ts`, `src/data/familyLines.ts`, `src/components/VoicesPage.tsx` | Family recordings: trimming, keeping (IndexedDB) and playing them |
 | `src/components/Gate.tsx` | The grown-ups check |
 | `src/data/band.ts`, `src/data/buddies.ts`, `src/components/buddies/*` | Songs, the cartoon cast, their instruments and beds |
 | `src/lib/music.ts` | Plays the band and the lullaby in time |
@@ -98,5 +111,6 @@ The dev server doesn't use it: try it with `npm run build` and `npm run preview`
 
 ## Privacy
 
-No backend, analytics or external requests. The font is bundled locally. The children's profiles and settings
-are stored only in the browser and can be deleted from Settings.
+No backend, analytics or external requests. The font is bundled locally. The children's profiles, settings,
+playtime and family recordings are stored only in the browser. Deleting a child from Settings deletes all of theirs.
+The microphone is used only while a grown-up is recording.

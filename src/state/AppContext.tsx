@@ -1,6 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ContentId } from '../data/characters';
 import { loadFamily, saveFamily, withChild, withoutChild, type ChildProfile, type Family } from '../lib/family';
+import { diary } from '../lib/diary';
+import { familyVoice } from '../lib/familyVoice';
+import { playTime } from '../lib/playTime';
 import type { SequenceMode } from '../lib/sequence';
 import { loadJSON, saveJSON } from '../lib/storage';
 import { narrator } from '../lib/narrator';
@@ -91,8 +94,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
     (child: ChildProfile) => changeFamily((f) => withChild(f, { ...child, name: child.name.trim() })),
     [changeFamily],
   );
-  const deleteChild = useCallback((id: string) => changeFamily((f) => withoutChild(f, id)), [changeFamily]);
-  const playAs = useCallback((id: string) => changeFamily((f) => ({ ...f, activeId: id })), [changeFamily]);
+  const deleteChild = useCallback(
+    (id: string) => {
+      // Everything about them goes too.
+      playTime.forget(id);
+      diary.forget(id);
+      void familyVoice.forget(id);
+      changeFamily((f) => withoutChild(f, id));
+    },
+    [changeFamily],
+  );
+  const playAs = useCallback(
+    (id: string) => {
+      // Straight away: the greeting that follows may be in the family's own voice.
+      familyVoice.child = diary.child = id;
+      changeFamily((f) => ({ ...f, activeId: id }));
+    },
+    [changeFamily],
+  );
   const setPin = useCallback((pin: string | null) => changeFamily((f) => ({ ...f, pin })), [changeFamily]);
 
   const updateSettings = useCallback((patch: Partial<Settings>) => {
@@ -113,11 +132,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     void narrator.loadRecordedVoice();
+    void familyVoice.load();
   }, []);
 
   useEffect(() => {
     sfx.enabled = settings.sfx;
   }, [settings.sfx]);
+
+  useEffect(() => {
+    familyVoice.child = diary.child = profile?.id ?? null;
+  }, [profile?.id]);
 
   useEffect(() => {
     document.documentElement.dataset.theme = profile?.theme ?? 'sunshine';

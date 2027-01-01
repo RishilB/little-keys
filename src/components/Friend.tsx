@@ -1,5 +1,5 @@
 import { CHARACTERS, type CharacterId, type FriendId } from '../data/friends';
-import { Avatar, Cheeks, Eyes, INK, Smile } from './Avatar';
+import { Avatar, Cheeks, Eyes, INK, Lid, Smile } from './Avatar';
 
 const Face = ({ y = 52, spread = 10 }: { y?: number; spread?: number }) => (
   <>
@@ -62,6 +62,8 @@ const ART: Record<CharacterId, JSX.Element> = {
       <path d="M22 32L16 14M32 30L36 13" stroke="#F2C48D" strokeWidth={4.5} strokeLinecap="round" />
       <circle cx={16} cy={13} r={5} fill={INK} />
       <circle cx={36} cy={12} r={5} fill={INK} />
+      <Lid x={16} y={13} r={5} fill="#F2C48D" />
+      <Lid x={36} y={12} r={5} fill="#F2C48D" />
       <circle cx={61} cy={54} r={27} fill="#F08A7B" />
       <path d="M61 54Q66 48 70 55Q70 66 59 66Q47 64 48 51Q51 38 65 39Q80 42 79 58" stroke="#FFD9CF" strokeWidth={5} fill="none" strokeLinecap="round" />
       <path d="M21 50Q26 55 31 50" stroke={INK} strokeWidth={2.4} fill="none" strokeLinecap="round" />
@@ -104,6 +106,7 @@ const ART: Record<CharacterId, JSX.Element> = {
         <g key={x}>
           <circle cx={x} cy={29} r={8.5} fill="#fff" />
           <circle cx={x + 1} cy={30} r={4.4} fill={INK} />
+          <Lid x={x} y={29} r={8.5} fill="#F26B52" />
         </g>
       ))}
       <path d="M38 62Q50 74 62 62" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />
@@ -205,6 +208,7 @@ const ART: Record<CharacterId, JSX.Element> = {
           <ellipse cx={x} cy={51} rx={8} ry={9} fill="#C9F06B" />
           <ellipse cx={x} cy={51} rx={3.4} ry={7} fill={INK} />
           <circle cx={x + 1.5} cy={47.5} r={1.8} fill="#fff" />
+          <Lid x={x} y={51} r={8} ry={9} fill="#3A3350" line="#C9F06B" />
         </g>
       ))}
       <ellipse cx={50} cy={63} rx={3.8} ry={2.8} fill="#F58FB0" />
@@ -222,6 +226,7 @@ const ART: Record<CharacterId, JSX.Element> = {
         <g key={x}>
           <circle cx={x} cy={51} r={9.5} fill="#fff" />
           <circle cx={x + 1} cy={52} r={4.8} fill={INK} />
+          <Lid x={x} y={51} r={9.5} fill="#7458B8" line="#fff" />
         </g>
       ))}
       <path d="M40 68Q50 77 60 68" stroke="#fff" strokeWidth={3} fill="none" strokeLinecap="round" />
@@ -234,6 +239,7 @@ const ART: Record<CharacterId, JSX.Element> = {
       <circle cx={50} cy={42} r={16} fill="#fff" />
       <circle cx={51} cy={43} r={8} fill={INK} />
       <circle cx={54} cy={39.5} r={2.8} fill="#fff" />
+      <Lid x={50} y={42} r={16} fill="#3FAE8F" />
       <path d="M33 64Q50 78 67 64Z" fill="#2A6B58" />
       <path d="M40 64.500H47V70ZM53 64.500H60L56 70Z" fill="#fff" />
     </>
@@ -258,6 +264,7 @@ const ART: Record<CharacterId, JSX.Element> = {
         <g key={x}>
           <circle cx={x} cy={49} r={7.5} fill="#fff" />
           <circle cx={x + 1} cy={49.5} r={4} fill={INK} />
+          <Lid x={x} y={49} r={7.5} fill="#6B5A8C" line="#fff" />
         </g>
       ))}
       <path d="M43 67.500Q50 73 57 67.5" stroke={INK} strokeWidth={2.6} fill="none" strokeLinecap="round" />
@@ -288,6 +295,7 @@ const ART: Record<CharacterId, JSX.Element> = {
         <>
           <ellipse cx={34} cy={51} rx={10} ry={14} fill={INK} transform="rotate(-18 34 51)" />
           <circle cx={31} cy={45} r={3.6} fill="#fff" />
+          <Lid x={34} y={51} r={12} ry={14} fill="#7BD67E" />
         </>
       ))}
       <path d="M42 73Q50 80 58 73" stroke={INK} strokeWidth={2.8} fill="none" strokeLinecap="round" />
@@ -312,7 +320,10 @@ const ART: Record<CharacterId, JSX.Element> = {
       <rect x={13} y={22} width={74} height={66} rx={18} fill="#A9B8E0" />
       <rect x={21} y={32} width={58} height={32} rx={14} fill="#2F3A78" />
       {[37, 63].map((x) => (
-        <circle key={x} cx={x} cy={48} r={7.5} fill="#7CF0E0" />
+        <g key={x}>
+          <circle cx={x} cy={48} r={7.5} fill="#7CF0E0" />
+          <Lid x={x} y={48} r={7.5} fill="#2F3A78" line="#7CF0E0" />
+        </g>
       ))}
       <rect x={33} y={70} width={34} height={10} rx={5} fill="#fff" />
       <path d="M41.5 70V80M50 70V80M58.5 70V80" stroke="#7E8CB5" strokeWidth={2} />
@@ -370,6 +381,7 @@ const ART: Record<CharacterId, JSX.Element> = {
         <g key={x}>
           <circle cx={x} cy={27} r={8} fill="#fff" />
           <circle cx={x - 1} cy={28} r={4.2} fill={INK} />
+          <Lid x={x} y={27} r={8} fill="#6CC47F" />
         </g>
       ))}
     </>

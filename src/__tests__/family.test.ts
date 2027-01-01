@@ -5,14 +5,14 @@ import { ACTIVITIES, AGE_BANDS, ALL_OPEN, accessAtNewAge, accessChanges, suggest
 import { MAX_CHILDREN, NO_FAMILY, bandForYears, isPin, makeSum, readFamily, withChild, withoutChild, type ChildProfile } from '../lib/family';
 
 const child = (id: string, more: Partial<ChildProfile> = {}): ChildProfile => ({
-  id, name: id, age: '2', avatar: 'bear', theme: 'sunshine', friends: [], access: ALL_OPEN, ...more,
+  id, name: id, age: '2', avatar: 'bear', theme: 'sunshine', friends: [], access: ALL_OPEN, minutes: 0, ...more,
 });
 
 describe('family', () => {
   it('carries over the single profile from earlier versions, without gender or exact age', () => {
     const old = { name: ' Aarav ', ageYears: 3, ageMonths: 4, gender: 'boy', avatar: 'bear', theme: 'ocean', friends: ['bear'] };
     const { children, activeId } = readFamily(null, old);
-    expect(children).toEqual([{ id: 'child-1', name: 'Aarav', age: '3', avatar: 'bear', theme: 'ocean', friends: ['fish'], access: ALL_OPEN }]);
+    expect(children).toEqual([{ id: 'child-1', name: 'Aarav', age: '3', avatar: 'bear', theme: 'ocean', friends: ['fish'], access: ALL_OPEN, minutes: 0 }]);
     expect(activeId).toBe('child-1');
   });
   it('prefers the stored family to an old profile', () => {

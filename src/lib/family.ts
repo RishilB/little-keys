@@ -2,6 +2,7 @@ import { ACTIVITIES, AGE_BANDS, ALL_OPEN, suggestedFor, type AccessMap, type Age
 import { AVATARS, type AvatarId } from '../data/avatars';
 import { friendsFor, type FriendId } from '../data/friends';
 import { THEMES, type ThemeId } from '../data/themes';
+import { PLAY_MINUTES, type PlayMinutes } from './playTime';
 import { loadJSON, removeKey, saveJSON } from './storage';
 
 /** The children who play on this device. Nothing here ever leaves it. */
@@ -16,6 +17,8 @@ export interface ChildProfile {
   friends: FriendId[];
   /** Which activities this child sees. */
   access: AccessMap;
+  /** How long they may play in a day; 0 is no limit. */
+  minutes: PlayMinutes;
 }
 
 export interface Family {
@@ -68,6 +71,7 @@ function readChild(value: unknown, fallbackId: string): ChildProfile | null {
     access: Object.fromEntries(
       ACTIVITIES.map(({ id }) => [id, ['show', 'lock', 'hide'].includes(access[id]!) ? access[id] : unset[id]]),
     ) as AccessMap,
+    minutes: PLAY_MINUTES.find((m) => m === v.minutes) ?? 0,
   };
 }
 

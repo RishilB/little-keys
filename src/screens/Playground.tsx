@@ -9,6 +9,7 @@ import { KEYBOARD_ROWS, colorForChar, itemForChar } from '../data/characters';
 import { NUMBER_SCENES, sceneForChar, type NumberScene } from '../data/numbers';
 import { phrases } from '../data/phrases';
 import { useCharInput } from '../hooks/useCharInput';
+import { diary } from '../lib/diary';
 import { soundLength } from '../lib/creatureSounds';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
@@ -112,6 +113,7 @@ export function Playground({ inputEnabled, onHome, onOpenSettings }: Props) {
   const handleChar = (char: string) => {
     const item = itemForChar(char);
     if (!item) return;
+    diary.meet(item.char);
     // Each press replaces the one before it, sound and all.
     stopEverything();
     setCalling(false);

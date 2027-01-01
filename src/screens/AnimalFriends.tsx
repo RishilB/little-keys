@@ -5,6 +5,7 @@ import { ParentBar } from '../components/ParentBar';
 import { CREATURES, creatureInfo, type CreatureId } from '../data/creatures';
 import { phrases } from '../data/phrases';
 import { useMouth } from '../hooks/useMouth';
+import { diary } from '../lib/diary';
 import { soundLength } from '../lib/creatureSounds';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
@@ -46,6 +47,7 @@ export function AnimalFriends({ onHome, onOpenSettings }: Props) {
     window.clearTimeout(timer.current);
     narrator.cancel();
     setCurrent(id);
+    diary.meet(id);
     setTaps((n) => n + 1);
     setCalling(true);
     sfx.creature(id);

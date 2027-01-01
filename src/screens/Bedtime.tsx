@@ -6,6 +6,7 @@ import { Sky } from '../components/buddies/Sky';
 import { Wash } from '../components/buddies/Wash';
 import '../components/buddies/bedtime.css';
 import '../components/wizard/wizard.css';
+import { AppAsleep } from '../components/AppAsleep';
 import { Friend } from '../components/Friend';
 import { ParentBar } from '../components/ParentBar';
 import { Hat } from '../components/wizard/Wizards';
@@ -281,17 +282,7 @@ export function Bedtime({ inputEnabled, onHome, onOpenSettings, onWake }: Props)
           <div className="bedroom-dark" aria-hidden="true" />
         </div>
       </main>
-      {dark && (
-        <div className="app-asleep">
-          <svg viewBox="0 0 100 100" className="asleep-moon" aria-hidden="true">
-            <path d="M62 14A38 38 0 1 0 88 66A32 32 0 0 1 62 14Z" fill="#8f8a6a" />
-          </svg>
-          <p>Planet of Tots is asleep</p>
-          <button type="button" onClick={onWake}>
-            Grown-ups: wake up
-          </button>
-        </div>
-      )}
+      {dark && <AppAsleep onWake={onWake} />}
     </div>
   );
 }

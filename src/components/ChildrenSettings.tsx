@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { ACTIVITIES, AGE_BANDS, accessChanges, sameAccess, suggestedFor, type Access } from '../data/activities';
 import { MAX_CHILDREN, isPin } from '../lib/family';
+import { PLAY_MINUTES, playTime, type PlayMinutes } from '../lib/playTime';
 import { useApp } from '../state/AppContext';
 import { Avatar } from './Avatar';
 import { Icon } from './Icon';
+import './playtime.css';
 import { Segmented } from './Segmented';
 
 const ACCESS: { value: Access; label: string }[] = [
@@ -15,15 +17,31 @@ const ACCESS: { value: Access; label: string }[] = [
 interface Props {
   onAdd: () => void;
   onEdit: (id: string) => void;
+  /** One of the child's own pages. */
+  onPage: (page: ChildPage, id: string) => void;
+  /** Whose tab to start on. */
+  startWith?: string;
 }
 
+export type ChildPage = 'loves' | 'voices';
+
+/** "about 12 minutes", for a grown-up. */
+const leftToday = (seconds: number) => (seconds <= 0 ? 'no minutes' : seconds < 90 ? 'about a minute' : `about ${Math.round(seconds / 60)} minutes`);
+
 /** Who plays here, and what each of them sees. */
-export function ChildrenSettings({ onAdd, onEdit }: Props) {
+export function ChildrenSettings({ onAdd, onEdit, onPage, startWith }: Props) {
   const { family, saveChild, deleteChild } = useApp();
-  const [chosen, setChosen] = useState(family.activeId);
+  const [chosen, setChosen] = useState(startWith ?? family.activeId);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const child = family.children.find((c) => c.id === chosen) ?? family.children[0];
   if (!child) return null;
+
+  const left = playTime.left(child);
+  const setMinutes = (text: string) => {
+    // A new limit starts counting from now.
+    playTime.forget(child.id);
+    saveChild({ ...child, minutes: Number(text) as PlayMinutes });
+  };
 
   const suggested = suggestedFor(child.age);
   const changes = accessChanges(child.access, suggested);
@@ -57,6 +75,41 @@ export function ChildrenSettings({ onAdd, onEdit }: Props) {
           </button>
         )}
       </div>
+
+      <div className="child-pages">
+        <button type="button" className="child-page" onClick={() => onPage('loves', child.id)}>
+          <Icon name="heart" />
+          <span>
+            <span className="setting-label">What {child.name} loves</span>
+            <span className="setting-hint">Playtime, favourites and ideas to try</span>
+          </span>
+          <Icon name="next" />
+        </button>
+        <button type="button" className="child-page" onClick={() => onPage('voices', child.id)}>
+          <Icon name="mic" />
+          <span>
+            <span className="setting-label">Family voices</span>
+            <span className="setting-hint">Say good night in your own voice</span>
+          </span>
+          <Icon name="next" />
+        </button>
+      </div>
+
+      <div className="playtime-limit">
+        <Segmented
+          label="Playtime limit, in minutes a day"
+          value={String(child.minutes)}
+          options={PLAY_MINUTES.map((m) => ({ value: String(m), label: m ? String(m) : 'Off' }))}
+          onChange={setMinutes}
+        />
+      </div>
+      <p className="setting-hint playtime-hint">
+        {!child.minutes
+          ? 'With a limit, the friends get sleepy near the end, and only a grown-up can add more time.'
+          : left === null
+            ? 'No limit for the rest of today.'
+            : `${child.name} has ${leftToday(left)} left today. Two minutes before the end, a sleepy friend says “one more game”.`}
+      </p>
 
       <p className="setting-label activities-for">What {child.name} can play</p>
       {ACTIVITIES.map((a) => (

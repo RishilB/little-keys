@@ -9,6 +9,7 @@ import { ParentBar } from '../components/ParentBar';
 import { CONTENT_SETS, KEYBOARD_ROWS, colorForChar, type ContentId } from '../data/characters';
 import { PRAISE, labels, phrases, type Line } from '../data/phrases';
 import { useCharInput } from '../hooks/useCharInput';
+import { diary } from '../lib/diary';
 import { narrator } from '../lib/narrator';
 import { firstIndex, nextIndex, type SequenceMode } from '../lib/sequence';
 import { sfx } from '../lib/sfx';
@@ -21,6 +22,8 @@ const ADVANCE_PAUSE_MS = 700;
 const TRY_AGAIN_RESET_MS = 2200;
 /** Head start the crowd cheer gets before the spoken praise. */
 const CHEER_LEAD_MS = 650;
+/** How often a family's own "well done" is heard, so it stays special. */
+const FAMILY_PRAISE_EVERY = 3;
 
 interface Props {
   content: ContentId;
@@ -44,6 +47,7 @@ export function FindTheKey({ content, sequence, inputEnabled, onHome, onPlayAgai
   // Refs hold the authoritative state so rapid key presses never act on stale values.
   const indexRef = useRef(index);
   const phaseRef = useRef<Phase>('asking');
+  const found = useRef(0);
   const timers = useRef<number[]>([]);
 
   const setPhase = (p: Phase) => {
@@ -97,13 +101,16 @@ export function FindTheKey({ content, sequence, inputEnabled, onHome, onPlayAgai
 
     if (char === target.char) {
       setPhase('success');
+      // The game chose this one, so it isn't a favourite.
+      diary.meet(target.char, false);
+      const family = found.current++ % FAMILY_PRAISE_EVERY === 0;
       const k = Math.floor(Math.random() * PRAISE.length);
       setPraiseLabel(PRAISE[k]);
       // The crowd cheers first; the praise starts as the cheer settles down.
       const cheer = sfx.cheer();
       narrator.cancel();
       later(
-        () => narrator.speak(phrases.praise(target, k), { onEnd: () => later(advance, ADVANCE_PAUSE_MS) }),
+        () => narrator.speak(phrases.praise(target, k, family), { onEnd: () => later(advance, ADVANCE_PAUSE_MS) }),
         cheer > 0 ? CHEER_LEAD_MS : 0,
       );
       return;

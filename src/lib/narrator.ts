@@ -1,4 +1,5 @@
 import type { Line } from '../data/phrases';
+import { familyVoice, seconds } from './familyVoice';
 
 /**
  * One voice at a time. Every call to `speak` cancels whatever is playing, so
@@ -7,7 +8,8 @@ import type { Line } from '../data/phrases';
  * speech-like pause so activities keep the same pacing without sound.
  *
  * Two voices are supported: pre-recorded clips (a natural voice, identical on
- * every device) and the browser's built-in speech as a fallback.
+ * every device) and the browser's built-in speech as a fallback. A line that
+ * the child's own family has recorded is played in their voice instead.
  */
 
 export interface SpeakOptions {
@@ -140,6 +142,7 @@ class Narrator {
   }
 
   private stopAudio() {
+    familyVoice.stop();
     if (!this.audio) return;
     this.audio.onended = null;
     this.audio.onerror = null;
@@ -191,28 +194,50 @@ class Narrator {
     this.pendingFinish = finish;
 
     const estimate = 600 + (text.length * 70) / this.rate;
-    if (!this.enabled || !this.synth) {
+    const own = lines.findIndex((l) => l.own && familyVoice.get(l.own));
+    if (!this.enabled || (!this.synth && own < 0)) {
       this.timers.push(window.setTimeout(finish, Math.min(estimate, 1300)));
       return;
     }
-
-    if (this.canPlayRecorded(lines)) {
-      this.playClips(lines, finish, token);
-      this.timers.push(window.setTimeout(finish, estimate * 2 + 4000));
+    if (own < 0) {
+      this.say(lines, finish, token);
+      // Safety net in case the engine never reports the end.
+      this.timers.push(window.setTimeout(finish, estimate * 2 + (this.canPlayRecorded(lines) ? 4000 : 2500)));
       return;
     }
 
-    const u = new SpeechSynthesisUtterance(text);
+    // Only one line of any sentence belongs to the family: what comes before it, then theirs, then the rest.
+    const clip = familyVoice.get(lines[own].own!)!;
+    const then = (next: () => void) => () => token === this.token && next();
+    const after = lines.slice(own + 1);
+    const theirs = () => familyVoice.play(clip, then(() => (after.length ? this.say(after, finish, token) : finish())));
+    if (own > 0) this.say(lines.slice(0, own), then(theirs), token);
+    else theirs();
+    this.timers.push(window.setTimeout(finish, estimate * 2 + 4000 + seconds(clip) * 1000));
+  }
+
+  /** In the recorded voice, or else the device's. */
+  private say(lines: Line[], finish: () => void, token: number) {
+    if (this.canPlayRecorded(lines)) {
+      this.playClips(lines, finish, token);
+      return;
+    }
+    if (!this.synth) {
+      finish();
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(lines.map((l) => l.text).join(' '));
     const voice = this.activeVoice();
     if (voice) u.voice = voice;
     u.lang = voice?.lang ?? 'en-US';
     u.rate = this.rate;
     u.pitch = this.pitch;
-    u.onend = finish;
-    u.onerror = finish;
+    let ended = false;
+    u.onend = u.onerror = () => {
+      if (!ended) finish();
+      ended = true;
+    };
     this.current = u;
-    // Safety net in case the engine never reports `end`.
-    this.timers.push(window.setTimeout(finish, estimate * 2 + 2500));
     if (this.synth.paused) this.synth.resume();
     this.synth.speak(u);
   }

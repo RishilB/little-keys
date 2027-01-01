@@ -4,10 +4,12 @@ import { useFullscreen } from '../hooks/useFullscreen';
 import { RECORDED_VOICE, narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
 import { useApp, type KeyboardSetting, type MotionSetting, type VoiceSource } from '../state/AppContext';
-import { ChildrenSettings, GateSettings } from './ChildrenSettings';
+import { ChildrenSettings, GateSettings, type ChildPage } from './ChildrenSettings';
 import { Icon } from './Icon';
 import { InstallSettings } from './InstallSettings';
+import { LovesPage } from './LovesPage';
 import { Segmented } from './Segmented';
+import { VoicesPage } from './VoicesPage';
 
 interface Props {
   onClose: () => void;
@@ -34,7 +36,11 @@ function Toggle({ label, hint, checked, onChange }: { label: string; hint?: stri
 }
 
 export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
-  const { profile, settings, updateSettings } = useApp();
+  const { family, profile, settings, updateSettings } = useApp();
+  const [page, setPage] = useState<{ name: ChildPage; childId: string } | null>(null);
+  /** Back to the same child's tab. */
+  const [lastChild, setLastChild] = useState<string>();
+  const backdrop = useRef<HTMLDivElement>(null);
   const voices = useVoices();
   const fullscreen = useFullscreen();
   const box = useRef<HTMLDivElement>(null);
@@ -43,13 +49,22 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
   // Not the Close button: an Enter still held down from the grown-ups check would press it.
   useEffect(() => box.current?.focus(), []);
 
+  const turnTo = (next: typeof page) => {
+    setPage(next);
+    if (next) setLastChild(next.childId);
+    backdrop.current?.scrollTo(0, 0);
+    box.current?.focus();
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key !== 'Escape') return;
+      if (page) setPage(null);
+      else onClose();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [onClose, page]);
 
   const testVoice = () => {
     sfx.unlock();
@@ -60,8 +75,28 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
   const recorded = narrator.recordedAvailable;
   const usingDevice = !recorded || settings.voiceSource === 'device';
 
+  const pageChild = page && family.children.find((c) => c.id === page.childId);
+  if (page && pageChild) {
+    return (
+      <div ref={backdrop} className="modal-backdrop">
+        <div ref={box} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+          <div className="modal-head with-back">
+            <button type="button" className="icon-btn page-back" onClick={() => turnTo(null)} aria-label="Back to settings">
+              <Icon name="back" />
+            </button>
+            <h2 id="settings-title">{page.name === 'loves' ? `What ${pageChild.name} loves` : 'Family voices'}</h2>
+            <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
+              <Icon name="close" />
+            </button>
+          </div>
+          {page.name === 'loves' ? <LovesPage child={pageChild} /> : <VoicesPage child={pageChild} />}
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div className="modal-backdrop" onClick={onClose}>
+    <div ref={backdrop} className="modal-backdrop" onClick={onClose}>
       <div ref={box} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2 id="settings-title">Grown-up settings</h2>
@@ -70,7 +105,7 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
           </button>
         </div>
 
-        <ChildrenSettings onAdd={onAddChild} onEdit={onEditChild} />
+        <ChildrenSettings onAdd={onAddChild} onEdit={onEditChild} startWith={lastChild} onPage={(name, childId) => turnTo({ name, childId })} />
         <GateSettings />
 
         <section className="settings-section">
@@ -165,7 +200,7 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
         <InstallSettings />
 
         <p className="privacy-note">
-          Planet of Tots saves profiles and settings only on this device. Nothing is sent anywhere.
+          Planet of Tots saves profiles, settings, playtime and family recordings only on this device. Nothing is sent anywhere.
         </p>
         <p className="privacy-note">
           Most animal sounds are real recordings that people have kindly made free for everyone. <a href={`${import.meta.env.BASE_URL}sounds/CREDITS.md`} target="_blank" rel="noreferrer">All sound credits</a>

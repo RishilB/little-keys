@@ -23,6 +23,7 @@ const newChild = (): ChildProfile => ({
   theme: 'sunshine',
   friends: [],
   access: suggestedFor('2'),
+  minutes: 0,
 });
 
 /** Adds a child, or edits the one given. */

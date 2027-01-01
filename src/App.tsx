@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Gate } from './components/Gate';
+import { LastGame } from './components/LastGame';
+import { MoreTime } from './components/MoreTime';
+import { PlaytimeOver } from './components/PlaytimeOver';
 import { SettingsPanel } from './components/SettingsPanel';
 import type { ActivityId } from './data/activities';
 import type { ContentId } from './data/characters';
+import { usePlayClock } from './hooks/usePlayClock';
 import { narrator } from './lib/narrator';
+import { playTime } from './lib/playTime';
 import type { SequenceMode } from './lib/sequence';
 import { sfx } from './lib/sfx';
 import { useApp } from './state/AppContext';
@@ -57,6 +62,23 @@ export default function App() {
   /** What to do once a grown-up has answered. */
   const [gate, setGate] = useState<{ reason: string; then: () => void } | null>(null);
 
+  /** Today's playtime has run out. */
+  const [resting, setResting] = useState(false);
+  const [lastGame, setLastGame] = useState(false);
+  const [moreTime, setMoreTime] = useState(false);
+  const inputEnabled = !settingsOpen && !gate && !moreTime;
+  const where = activityOf(screen) ?? (screen.name === 'home' ? 'home' : null);
+
+  usePlayClock({
+    child: profile,
+    where: inputEnabled && !resting ? where : null,
+    onNudge: () => setLastGame(true),
+    onOver: () => {
+      setLastGame(false);
+      setResting(true);
+    },
+  });
+
   // Whoever was playing has been deleted: start again with whoever is left.
   const playing = useRef(family.activeId);
   useEffect(() => {
@@ -92,6 +114,23 @@ export default function App() {
     if (activity && profile?.access[activity] === 'hide') goHome();
   };
 
+  const play = () => {
+    setMoreTime(false);
+    setResting(false);
+    goHome();
+  };
+  /** A grown-up wakes the app: straight back in, unless today's playtime has run out. */
+  const wake = () =>
+    setGate({
+      reason: 'Planet of Tots is asleep.',
+      then: () => {
+        const left = profile && playTime.left(profile);
+        if (typeof left === 'number' && left <= 0) setMoreTime(true);
+        else play();
+      },
+    });
+  const closeMoreTime = useCallback(() => setMoreTime(false), []);
+
   const openActivity = (id: ActivityId) => {
     const open = () => setScreen(OPENS[id]);
     if (profile?.access[id] === 'lock') setGate({ reason: 'This game is locked.', then: open });
@@ -103,7 +142,6 @@ export default function App() {
     narrator.cancel();
     setScreen((current) => ({ name: 'profile', childId, returnTo: current }));
   };
-  const inputEnabled = !settingsOpen && !gate;
 
   let content;
   switch (screen.name) {
@@ -175,7 +213,7 @@ export default function App() {
           inputEnabled={inputEnabled}
           onHome={goHome}
           onOpenSettings={openSettings}
-          onWake={() => setGate({ reason: 'Planet of Tots is asleep.', then: goHome })}
+          onWake={wake}
         />
       );
       break;
@@ -183,7 +221,19 @@ export default function App() {
 
   return (
     <>
-      {content}
+      {resting ? <PlaytimeOver onWake={wake} /> : content}
+      {lastGame && !resting && where && <LastGame onDone={() => setLastGame(false)} />}
+      {moreTime && (
+        <MoreTime
+          onPlay={play}
+          onClose={closeMoreTime}
+          onSwitchChild={() => {
+            setMoreTime(false);
+            setResting(false);
+            setScreen({ name: 'who' });
+          }}
+        />
+      )}
       {settingsOpen && <SettingsPanel onClose={closeSettings} onAddChild={() => openForm()} onEditChild={openForm} />}
       {gate && (
         <Gate
