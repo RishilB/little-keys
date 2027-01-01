@@ -9,7 +9,6 @@ export function InstallSettings() {
 
   return (
     <section className="settings-section install-section">
-      <h3>Install as an app</h3>
       {way === 'installed' && <p>Planet of Tots is installed on this device.</p>}
       {way === 'button' && (
         <>

@@ -1,0 +1,307 @@
+/* The grown-ups' menu and the pages behind it. */
+
+.menu-list,
+.child-list {
+  display: grid;
+  gap: 8px;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menu-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  height: 100%;
+  min-height: 68px;
+  padding: 8px 14px 8px 10px;
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+
+.menu-row:hover {
+  border-color: var(--primary);
+}
+
+.menu-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--primary-strong);
+}
+
+.menu-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-text > span {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.menu-text .setting-hint {
+  margin: 0;
+}
+
+.menu-row > svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.grown-ups-menu .privacy-note {
+  margin-top: 14px;
+}
+
+/* Side by side where there is room, so that the whole menu is in sight at once. */
+@media (min-width: 720px) {
+  .modal.grown-ups-menu {
+    max-width: 720px;
+  }
+
+  .menu-list {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+}
+
+.page-intro {
+  margin: 0 0 10px;
+  color: var(--muted);
+}
+
+.page-intro strong {
+  color: var(--ink);
+}
+
+/* A page with one section needs no line above it. */
+.modal-head + .settings-section {
+  border-top: 0;
+  padding-top: 0;
+}
+
+/* The child on the left, what to do on the right; beneath where a phone has no room. */
+.child-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border-radius: 18px;
+  background: var(--bg-2);
+}
+
+.child-row-who {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.child-row-who > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.child-row-who .setting-label,
+.child-row-who .setting-hint {
+  display: block;
+  margin: 0;
+}
+
+.child-row-who .setting-label {
+  font-size: 1.15rem;
+}
+
+.child-row .btn-row {
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+}
+
+.child-row .btn-row .btn {
+  min-height: 46px;
+  padding: 8px 16px;
+  background: var(--surface);
+  font-size: 1rem;
+}
+
+.child-row .btn-row .btn-danger {
+  background: var(--danger);
+}
+
+.child-row .confirm-box {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.child-row .confirm-box .btn-row {
+  margin-top: 12px;
+}
+
+.child-add-btn {
+  width: 100%;
+  margin: 14px 0 8px;
+}
+
+/* ---------- The button in the bar, and its one-time tip ---------- */
+
+.grownups-spot {
+  position: relative;
+}
+
+.pbtn.grownups {
+  border-color: var(--primary);
+  border-radius: 999px;
+  padding-inline: 12px 15px;
+  white-space: nowrap;
+}
+
+.parent-bar:has(.grownups-tip) {
+  position: relative;
+  z-index: 6;
+}
+
+.grownups-tip {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(340px, calc(100vw - 20px));
+  padding: 12px 14px 13px 18px;
+  border-radius: 20px;
+  background: #33265f;
+  color: #fff;
+  box-shadow:
+    0 0 0 2px rgba(255, 255, 255, 0.3),
+    0 14px 34px rgba(30, 18, 70, 0.35);
+  animation: tip-in 0.45s cubic-bezier(0.25, 1.4, 0.5, 1) 1.2s both;
+}
+
+/* Points at the button. */
+.grownups-tip::before {
+  content: '';
+  position: absolute;
+  top: -7px;
+  right: 48px;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: inherit;
+  transform: rotate(45deg);
+}
+
+.grownups-tip strong {
+  display: block;
+  font-size: 1.05rem;
+}
+
+.grownups-tip p {
+  flex: 1;
+  margin: 0;
+  line-height: 1.35;
+}
+
+.grownups-tip button {
+  flex: none;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #ffd046;
+  color: #33265f;
+  font: inherit;
+  font-weight: 700;
+}
+
+@keyframes tip-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 430px) {
+  .parent-bar {
+    gap: 5px;
+    padding-inline: 8px;
+  }
+
+  .parent-bar-group {
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+
+  .pbtn:not(.grownups) {
+    justify-content: center;
+    width: 44px;
+    padding-inline: 0;
+  }
+
+  .pbtn.grownups {
+    padding-inline: 10px 12px;
+  }
+
+  /* A game with a button of its own needs the room. */
+  .parent-bar:has(.pbtn-accent) .pbtn.grownups {
+    padding-inline: 12px;
+  }
+
+  /* Full screen is also under Grown-ups, Sound and screen. */
+  .parent-bar:has(.pbtn-accent) .pbtn.grownups svg,
+  .parent-bar:has(.pbtn-accent) .pbtn.fullscreen {
+    display: none;
+  }
+}
+
+@media (max-width: 380px) {
+  .modal:has(.menu-list, .child-list) {
+    padding-inline: 14px;
+  }
+
+  .menu-list {
+    gap: 6px;
+  }
+
+  .menu-row {
+    gap: 10px;
+    min-height: 60px;
+    padding: 5px 10px 5px 8px;
+  }
+
+  .child-row .btn-row .btn {
+    padding-inline: 13px;
+  }
+}
+
+@media (max-width: 350px) {
+  .pbtn.fullscreen {
+    display: none;
+  }
+
+  .parent-bar,
+  .parent-bar-group {
+    gap: 4px;
+  }
+
+  .pbtn:not(.grownups) {
+    width: 40px;
+  }
+
+  .parent-bar:has(.pbtn-accent) .pbtn.grownups {
+    padding-inline: 8px;
+  }
+}

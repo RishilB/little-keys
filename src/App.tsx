@@ -4,7 +4,7 @@ import { Gate } from './components/Gate';
 import { LastGame } from './components/LastGame';
 import { MoreTime } from './components/MoreTime';
 import { PlaytimeOver } from './components/PlaytimeOver';
-import { SettingsPanel } from './components/SettingsPanel';
+import { SettingsPanel, type SettingsPage } from './components/SettingsPanel';
 import type { ActivityId } from './data/activities';
 import type { ContentId } from './data/characters';
 import { phrases } from './data/phrases';
@@ -13,6 +13,7 @@ import { narrator } from './lib/narrator';
 import { playTime } from './lib/playTime';
 import type { SequenceMode } from './lib/sequence';
 import { sfx } from './lib/sfx';
+import { tips } from './lib/tips';
 import { useApp } from './state/AppContext';
 import { AnimalFriends } from './screens/AnimalFriends';
 import { FindSetup } from './screens/FindSetup';
@@ -49,6 +50,18 @@ const OPENS: Record<ActivityId, Screen> = {
   bedtime: { name: 'bedtime' },
 };
 
+/** An impatient second tap on "Start playing" can come this long after the opening has gone. */
+const LATE_TAP_MS = 600;
+function ignoreLateTaps() {
+  const until = performance.now() + LATE_TAP_MS;
+  const ignore = (e: MouseEvent) => {
+    // When the finger came down, not when a busy phone got round to it.
+    if (e.timeStamp < until) e.stopPropagation();
+  };
+  window.addEventListener('click', ignore, true);
+  window.setTimeout(() => window.removeEventListener('click', ignore, true), LATE_TAP_MS * 2);
+}
+
 const activityOf = (screen: Screen): ActivityId | undefined =>
   screen.name === 'find'
     ? 'find'
@@ -62,6 +75,11 @@ export default function App() {
   /** The app itself is in place beneath it. */
   const [revealed, setRevealed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** Where a grown-up was before the form for a child. */
+  const [settingsPage, setSettingsPage] = useState<SettingsPage>();
+  /** Shows where the grown-ups' menu is, on the first home screen of a visit. */
+  const [tip, setTip] = useState(tips.due);
+  const tipSeen = !arrival && tip && screen.name === 'home';
   /** What to do once a grown-up has answered. */
   const [gate, setGate] = useState<{ reason: string; then: () => void } | null>(null);
 
@@ -106,7 +124,19 @@ export default function App() {
     return () => on.forEach((e) => window.removeEventListener(e, unlock));
   }, []);
 
+  // Counts once it has been there long enough to read.
+  useEffect(() => {
+    if (!tipSeen) return;
+    const timer = window.setTimeout(tips.shown, 3000);
+    return () => window.clearTimeout(timer);
+  }, [tipSeen]);
+  const readTip = useCallback(() => {
+    tips.done();
+    setTip(false);
+  }, []);
+
   const arrived = () => {
+    if (arrival?.first) ignoreLateTaps();
     setArrival(null);
     // With several children, each is greeted as their picture is tapped.
     if (screen.name === 'home' && profile) narrator.greet(phrases.greeting(profile.name));
@@ -115,8 +145,16 @@ export default function App() {
   const goHome = useCallback(() => setScreen({ name: 'home' }), []);
   const closeGate = useCallback(() => setGate(null), []);
   const openSettings = useCallback(
-    () => setGate({ reason: 'Settings are for grown-ups.', then: () => setSettingsOpen(true) }),
-    [],
+    () =>
+      setGate({
+        reason: 'This part is for grown-ups.',
+        then: () => {
+          readTip();
+          setSettingsPage(undefined);
+          setSettingsOpen(true);
+        },
+      }),
+    [readTip],
   );
   const closeSettings = () => {
     setSettingsOpen(false);
@@ -143,7 +181,10 @@ export default function App() {
   const closeMoreTime = useCallback(() => setMoreTime(false), []);
 
   const openActivity = (id: ActivityId) => {
-    const open = () => setScreen(OPENS[id]);
+    const open = () => {
+      setTip(false);
+      setScreen(OPENS[id]);
+    };
     if (profile?.access[id] === 'lock') setGate({ reason: 'This game is locked.', then: open });
     else open();
   };
@@ -158,9 +199,10 @@ export default function App() {
   switch (screen.name) {
     case 'profile': {
       const { childId, returnTo } = screen;
-      // Adding or editing starts in Settings, so it ends there too.
+      // Adding or editing starts on the children's page, so it ends there too.
       const back = () => {
         setScreen(returnTo);
+        setSettingsPage('children');
         setSettingsOpen(true);
       };
       content = (
@@ -178,7 +220,12 @@ export default function App() {
       break;
     case 'home':
       content = (
-        <Home onOpen={openActivity} onSwitchChild={() => setScreen({ name: 'who' })} onOpenSettings={openSettings} />
+        <Home
+          onOpen={openActivity}
+          onSwitchChild={() => setScreen({ name: 'who' })}
+          onOpenSettings={openSettings}
+          onTipRead={tipSeen ? readTip : undefined}
+        />
       );
       break;
     case 'find-setup':
@@ -254,7 +301,7 @@ export default function App() {
           }}
         />
       )}
-      {settingsOpen && <SettingsPanel onClose={closeSettings} onAddChild={() => openForm()} onEditChild={openForm} />}
+      {settingsOpen && <SettingsPanel startAt={settingsPage} onClose={closeSettings} onAddChild={() => openForm()} onEditChild={openForm} />}
       {gate && (
         <Gate
           reason={gate.reason}

@@ -2,17 +2,20 @@ import type { ReactNode } from 'react';
 import { useFullscreen } from '../hooks/useFullscreen';
 import { useApp } from '../state/AppContext';
 import { Icon } from './Icon';
+import './settings.css';
 
 interface Props {
   title?: string;
   onHome?: () => void;
   onOpenSettings: () => void;
+  /** Shows a new grown-up where everything is; called when they have read it. */
+  onTipRead?: () => void;
   /** Activity-specific controls (e.g. Repeat). */
   children?: ReactNode;
 }
 
 /** Grown-up controls, kept in their own strip away from the learning area. */
-export function ParentBar({ title, onHome, onOpenSettings, children }: Props) {
+export function ParentBar({ title, onHome, onOpenSettings, onTipRead, children }: Props) {
   const { settings, updateSettings } = useApp();
   const fullscreen = useFullscreen();
 
@@ -50,15 +53,28 @@ export function ParentBar({ title, onHome, onOpenSettings, children }: Props) {
           <span className="pbtn-label">Sounds {settings.sfx ? 'on' : 'off'}</span>
         </button>
         {fullscreen.supported && (
-          <button type="button" className="pbtn" onClick={fullscreen.toggle}>
+          <button type="button" className="pbtn fullscreen" onClick={fullscreen.toggle}>
             <Icon name={fullscreen.isFullscreen ? 'shrink' : 'expand'} />
             <span className="pbtn-label">{fullscreen.isFullscreen ? 'Exit full screen' : 'Full screen'}</span>
           </button>
         )}
-        <button type="button" className="pbtn" onClick={onOpenSettings}>
-          <Icon name="settings" />
-          <span className="pbtn-label">Settings</span>
-        </button>
+        <div className="grownups-spot">
+          {/* Always with its name: an icon alone was too hard to find. */}
+          <button type="button" className="pbtn grownups" onClick={onOpenSettings}>
+            <Icon name="grownups" />
+            Grown-ups
+          </button>
+          {onTipRead && (
+            <div className="grownups-tip" role="note">
+              <p>
+                <strong>For grown-ups</strong> Games, playtime, sound and your own voice are in here.
+              </p>
+              <button type="button" onClick={onTipRead}>
+                Got it
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

@@ -37,11 +37,14 @@ npm run build    # typecheck + production build in dist/
 ## Families and grown-up controls
 
 Up to four children can share a device; with more than one, the app opens on "Who's playing?".
-In Settings a grown-up can show, lock or hide each activity for each child. Settings and locked
+The **Grown-ups** button is on every screen, always with its name. It opens a short menu: Children, Games, Playtime,
+What they love, Family voices, Sound and screen, Grown-ups check, and Install as an app. A tip points it out on the
+home screen until a grown-up has answered it, for three visits at most.
+Under Games a grown-up can show, lock or hide each activity for each child. The menu and locked
 activities open after a grown-ups check: a sum, or a 4-digit PIN. A forgotten PIN can be replaced
 by a harder sum, so nobody is locked out.
 
-Each child also has, in Settings:
+Each child also has, in that menu:
 
 - **Playtime limit** – 10, 15, 20 or 30 minutes a day, or off (as it starts out). Two minutes before the end a sleepy
   friend says "one more game". Then the friends and the child fall asleep and the app goes dark. After the grown-ups check
@@ -88,6 +91,8 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/lib/diary.ts`, `src/data/ideas.ts`, `src/components/LovesPage.tsx` | What each child played and explored, and ideas to try |
 | `src/lib/familyVoice.ts`, `src/lib/recorder.ts`, `src/data/familyLines.ts`, `src/components/VoicesPage.tsx` | Family recordings: trimming, keeping (IndexedDB) and playing them |
 | `src/components/Gate.tsx` | The grown-ups check |
+| `src/components/ParentBar.tsx`, `src/lib/tips.ts` | The bar at the top, the Grown-ups button and its one-time tip |
+| `src/components/SettingsPanel.tsx`, `ChildrenSettings.tsx`, `SoundSettings.tsx`, `InstallSettings.tsx`, `settings.css` | The grown-ups' menu and the pages behind it |
 | `src/data/band.ts`, `src/data/buddies.ts`, `src/components/buddies/*` | Songs, the cartoon cast, their instruments and beds |
 | `src/lib/music.ts` | Plays the band and the lullaby in time |
 | `src/lib/install.ts`, `scripts/service-worker.js` | Installing, and working without internet |
@@ -105,7 +110,7 @@ the Find the Key flow reads everything from the set.
 
 ## Installing and offline use
 
-The app can be installed from Settings (or the browser's own menu; on iPhone, Share → Add to Home Screen).
+The app can be installed from Grown-ups, Install as an app (or the browser's own menu; on iPhone, Share → Add to Home Screen).
 `npm run build` lists every file the app needs in `dist/sw.js` (from `scripts/service-worker.js`), which keeps
 a copy on the device. With internet the newest version always opens; without it, the saved copy does.
 The dev server doesn't use it: try it with `npm run build` and `npm run preview`.
@@ -113,5 +118,5 @@ The dev server doesn't use it: try it with `npm run build` and `npm run preview`
 ## Privacy
 
 No backend, analytics or external requests. The font is bundled locally. The children's profiles, settings,
-playtime and family recordings are stored only in the browser. Deleting a child from Settings deletes all of theirs.
+playtime and family recordings are stored only in the browser. Deleting a child deletes all of theirs.
 The microphone is used only while a grown-up is recording.

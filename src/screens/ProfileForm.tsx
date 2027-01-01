@@ -173,10 +173,10 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
             {child
               ? 'Age helps choose the games on the home screen. We’ll ask before changing any.'
               : !aged
-                ? 'Age chooses the games on the home screen. You can change them in Settings.'
+                ? 'Age chooses the games on the home screen. You can change them under Grown-ups, Games.'
                 : `On the home screen: ${ACTIVITIES.filter((a) => draft.access[a.id] === 'show')
                   .map((a) => a.name)
-                  .join(', ')}. You can change this in Settings.`}
+                  .join(', ')}. You can change this under Grown-ups, Games.`}
           </p>
         </fieldset>
 

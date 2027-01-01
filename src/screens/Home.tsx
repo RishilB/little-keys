@@ -14,6 +14,7 @@ interface Props {
   onOpen: (id: ActivityId) => void;
   onSwitchChild: () => void;
   onOpenSettings: () => void;
+  onTipRead?: () => void;
 }
 
 function KeyCap({ char, tilt = 0 }: { char: string; tilt?: number }) {
@@ -92,14 +93,14 @@ const ART: Record<ActivityId, JSX.Element> = {
   ),
 };
 
-export function Home({ onOpen, onSwitchChild, onOpenSettings }: Props) {
+export function Home({ onOpen, onSwitchChild, onOpenSettings, onTipRead }: Props) {
   const { family, profile } = useApp();
   const activities = ACTIVITIES.filter((a) => profile?.access[a.id] !== 'hide');
 
   return (
     <div className="screen">
       <ThemeScene variant="home" />
-      <ParentBar onOpenSettings={onOpenSettings} />
+      <ParentBar onOpenSettings={onOpenSettings} onTipRead={onTipRead} />
       <FloatingFriends variant="home" />
       <main className="page home">
         {profile && (
@@ -117,7 +118,7 @@ export function Home({ onOpen, onSwitchChild, onOpenSettings }: Props) {
             <h1>Hi, {profile.name}!</h1>
           </div>
         )}
-        {activities.length === 0 && <p className="home-empty">All the games are hidden. A grown-up can bring them back in Settings.</p>}
+        {activities.length === 0 && <p className="home-empty">All the games are hidden. A grown-up can bring them back: tap Grown-ups, then Games.</p>}
         <div className={`activity-grid count-${activities.length}`}>
           {activities.map((a) => {
             const locked = profile?.access[a.id] === 'lock';
