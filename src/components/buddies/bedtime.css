@@ -26,7 +26,7 @@
   position: absolute;
   top: 2cqh;
   left: 50%;
-  width: min(38cqh, 56cqw);
+  width: min(46cqh, 56cqw);
   transform: translateX(-50%);
 }
 
@@ -67,26 +67,408 @@
 .bedroom-lamp {
   position: absolute;
   inset: 0;
-  background: radial-gradient(70% 60% at 50% 45%, rgba(255, 214, 130, 0.5), transparent 75%);
-  opacity: calc(1 - var(--night));
+  background: radial-gradient(70% 60% at 60% 62%, rgba(255, 214, 130, 0.5), transparent 75%);
+  opacity: calc(1 - var(--night) * 0.6);
   transition: opacity 1.6s ease;
   pointer-events: none;
 }
 
-.bed-grid {
-  inset: 27cqh 2cqw 2cqh;
-  max-height: 76cqw;
-  margin: auto 0 0;
-}
-
-.bed-btn {
-  position: relative;
-  min-width: 0;
-  min-height: 0;
+.bedroom button {
   padding: 0;
   border: 0;
   background: none;
   -webkit-tap-highlight-color: transparent;
+}
+
+/* One friend and one job at a time, in the middle. */
+.bed-main {
+  position: absolute;
+  inset: 32cqh 2cqw 2cqh;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  touch-action: none;
+  animation: bed-arrive 0.7s ease both;
+  /* Only what is in it: the window and the sleepers beside it can be tapped too. */
+  pointer-events: none;
+}
+
+.bed-main > :not(.toy-row),
+.toy-row button {
+  pointer-events: auto;
+}
+
+@keyframes bed-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+.bed-place {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 262 / 226;
+}
+
+.bed-place.alone {
+  aspect-ratio: 210 / 226;
+}
+
+@supports (container-type: size) {
+  .bed-place {
+    height: min(100%, calc(96cqw * 226 / 262));
+  }
+
+  .bed-place.alone {
+    height: min(100%, calc(96cqw * 226 / 210));
+  }
+}
+
+.bed-btn {
+  position: absolute;
+  inset: 0 20% 0 0;
+}
+
+.bed-place.alone .bed-btn {
+  inset: 0;
+}
+
+.bed-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 26%;
+  width: 17%;
+  margin-left: -8.5%;
+  pointer-events: none;
+  animation: bed-hint 1.3s ease-in-out infinite;
+}
+
+@keyframes bed-hint {
+  50% {
+    transform: translateY(-35%);
+  }
+}
+
+.lamp-btn {
+  position: absolute;
+  right: -1%;
+  bottom: 0;
+  width: 25%;
+  line-height: 0;
+}
+
+.lamp-btn svg,
+.ask-btn svg,
+.toy-row svg,
+.nap svg {
+  overflow: visible;
+}
+
+.lamp-btn.next svg {
+  transform-origin: 50% 100%;
+  animation: lamp-next 1.1s ease-in-out infinite;
+}
+
+@keyframes lamp-next {
+  25% {
+    transform: rotate(-5deg) scale(1.04);
+  }
+  75% {
+    transform: rotate(5deg) scale(1.04);
+  }
+}
+
+.bt-glow {
+  animation: star-soft 2.4s ease-in-out infinite;
+}
+
+.ask-btn {
+  position: absolute;
+  right: -1%;
+  bottom: 58%;
+  width: 37%;
+  line-height: 0;
+  animation: ask-in 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both;
+  transition:
+    transform 0.9s ease,
+    opacity 0.4s ease 0.9s;
+}
+
+@keyframes ask-in {
+  from {
+    opacity: 0;
+    scale: 0.3;
+  }
+}
+
+.ask-btn.given {
+  transform: translate(-95%, 30%) scale(0.75);
+  opacity: 0;
+}
+
+.ask-btn.given .ask-cloud {
+  opacity: 0;
+}
+
+.toy-row {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: center;
+  gap: min(4cqw, 24px);
+}
+
+.toy-row button {
+  width: clamp(78px, min(25cqw, 19cqh), 130px);
+  padding: 1cqh;
+  border-radius: 24px;
+  background: #dfe2ff;
+  box-shadow: 0 5px 0 rgba(20, 18, 60, 0.25);
+  line-height: 0;
+  animation: toy-bob 1.8s ease-in-out infinite;
+}
+
+.toy-row button:nth-child(2) {
+  animation-delay: -0.6s;
+}
+
+.toy-row button:nth-child(3) {
+  animation-delay: -1.2s;
+}
+
+@keyframes toy-bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+/* The ones already asleep. */
+.nap {
+  position: absolute;
+  bottom: 5cqh;
+  width: min(21cqw, 42cqh);
+  aspect-ratio: 210 / 226;
+}
+
+.nap-0 {
+  left: 2.5cqw;
+}
+
+.nap-1 {
+  right: 2.5cqw;
+}
+
+.dream {
+  position: absolute;
+  left: -8%;
+  bottom: 88%;
+  z-index: 1;
+  width: 116%;
+  pointer-events: none;
+  animation: dream-show 4.5s ease both;
+}
+
+/* In calm mode it simply appears. */
+html[data-motion='reduced'] .dream {
+  animation: none;
+}
+
+@keyframes dream-show {
+  0% {
+    opacity: 0;
+    transform: translateY(20%) scale(0.5);
+  }
+  10%,
+  88% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.dream-leap {
+  animation: dream-leap 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes dream-leap {
+  0% {
+    transform: translate(-46px, 20px) rotate(-16deg);
+  }
+  50% {
+    transform: translate(0, -28px);
+  }
+  100% {
+    transform: translate(46px, 18px) rotate(16deg);
+  }
+}
+
+/* ---------- Bath and teeth ---------- */
+
+.stage > .bedroom.bedroom.washroom {
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.28) 0 3px, transparent 3px) 0 0 / 54px 54px,
+    linear-gradient(90deg, rgba(255, 255, 255, 0.28) 0 3px, transparent 3px) 0 0 / 54px 54px,
+    linear-gradient(180deg, #57a9b8, #86cbd0);
+}
+
+.washroom .bedroom-floor {
+  background: linear-gradient(180deg, #6f86a8, #55698c);
+}
+
+.wash {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  cursor: grab;
+  touch-action: none;
+}
+
+.wash .bd-sing,
+.nap .bd-sing {
+  opacity: 0;
+}
+
+.wash.teeth .bed-head {
+  animation: none;
+}
+
+.bt-mud {
+  transition:
+    opacity 0.25s ease,
+    transform 0.25s ease;
+}
+
+.bt-foam {
+  transform-origin: 0 -48px;
+  transition: transform 0.5s ease;
+}
+
+.bt-bubble {
+  animation: bt-float 3s ease-in-out infinite;
+}
+
+@keyframes bt-float {
+  50% {
+    transform: translate(3px, -8px);
+  }
+}
+
+.bt-suds {
+  opacity: 0;
+  animation: bt-suds 0.8s ease-out;
+}
+
+@keyframes bt-suds {
+  0% {
+    opacity: 0.95;
+    transform: scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-16px) scale(1.25);
+  }
+}
+
+/* Nobody is holding it: show what it does. */
+.wash:not(.held) .bt-tool {
+  animation: bt-show 1.1s ease-in-out infinite;
+}
+
+@keyframes bt-show {
+  0%,
+  100% {
+    transform: translateX(-15px);
+  }
+  50% {
+    transform: translateX(15px);
+  }
+}
+
+.bt-spark {
+  animation: bt-spark 1.2s ease-in-out infinite;
+}
+
+@keyframes bt-spark {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+}
+
+/* ---------- The sky ---------- */
+
+.sky-tap {
+  cursor: pointer;
+  touch-action: manipulation;
+  outline: none;
+}
+
+.sky-star {
+  animation: star-soft 3.4s ease-in-out infinite;
+}
+
+.sky-star.lit {
+  animation:
+    sky-lit 0.9s ease-out,
+    star-soft 3.4s ease-in-out 0.9s infinite;
+}
+
+@keyframes sky-lit {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(2.1) rotate(36deg);
+    fill: #fff;
+  }
+  100% {
+    transform: scale(1) rotate(72deg);
+  }
+}
+
+.moon-yawn {
+  transform-origin: 56.5px 52px;
+  animation: moon-yawn 1.7s ease-in-out;
+}
+
+@keyframes moon-yawn {
+  0%,
+  100% {
+    transform: scale(0.4, 0.2);
+  }
+  40%,
+  65% {
+    transform: scale(1);
+  }
+}
+
+.sky-shooting {
+  opacity: 0;
+  animation: sky-shoot 3.6s linear;
+}
+
+@keyframes sky-shoot {
+  0% {
+    opacity: 0;
+    transform: translate(46px, 22px);
+  }
+  12%,
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(212px, 112px);
+  }
 }
 
 .bed {
@@ -108,6 +490,19 @@
 .bed-blanket {
   transform: translateY(12px);
   transition: transform 1.1s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+/* Stays in sight beside the pillow while they snuggle down. */
+.bed-toy > g {
+  transition: transform 1.1s cubic-bezier(0.4, 0, 0.3, 1);
+}
+
+.bed.asleep .bed-toy > g {
+  transform: translate(2px, -36px);
+}
+
+.bed.open .bed-blanket {
+  transform: translateY(46px);
 }
 
 .bed.asleep .bed-blanket {
@@ -191,30 +586,78 @@
   position: absolute;
   inset: 0;
   background: #0a0e2c;
-  opacity: calc(var(--night) * 0.62);
+  opacity: calc(var(--night) * 0.3);
   transition: opacity 1.8s ease;
   pointer-events: none;
 }
 
+.washroom .bedroom-lamp,
+.lamp-off .bedroom-lamp {
+  opacity: 0;
+}
+
+.lamp-off .bedroom-dark {
+  opacity: calc(0.14 + var(--night) * 0.36);
+}
+
+.washroom .bedroom-dark {
+  opacity: calc(var(--night) * 0.2);
+}
+
+.wash .wz-arm-near,
+.wash .wz-wand,
 .bed.asleep .wz-arm-near,
 .bed.asleep .wz-wand {
   display: none;
 }
 
 @container (max-aspect-ratio: 4/5) {
-  .bedroom .buddy-grid.bed-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(3, minmax(0, 1fr));
-    inset: 21cqh 2cqw 1.5cqh;
-    max-height: 168cqw;
-  }
-
   .bedroom .bedroom-window {
-    width: min(33cqh, 60cqw);
+    width: min(42cqh, 90cqw);
   }
 
   .bedroom .bedroom-floor {
-    height: 56%;
+    height: 48%;
+  }
+
+  .bedroom .bed-main {
+    inset: 30cqh 2cqw 10cqh;
+  }
+
+  /* Behind, between the window and the bed. */
+  .bedroom .nap {
+    top: 27cqh;
+    bottom: auto;
+    width: min(31cqw, 21cqh);
+  }
+
+  .bedroom .nap-2 {
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .bedroom:has(.nap) .bed-main {
+    inset: 50cqh 2cqw 3cqh;
+  }
+}
+
+/* Everyone in one room: two beds on the left, one on the right. */
+@container (min-aspect-ratio: 4/5) {
+  .bedroom.full .nap {
+    width: min(17cqw, 40cqh);
+  }
+
+  .bedroom.full .nap-0 {
+    left: 1cqw;
+  }
+
+  .bedroom.full .nap-2 {
+    left: calc(1.5cqw + min(17cqw, 40cqh));
+  }
+
+  .bedroom.full .bed-main {
+    left: calc(1.5cqw + 2 * min(17cqw, 40cqh));
+    right: calc(3.5cqw + min(17cqw, 40cqh));
   }
 }
 
@@ -264,11 +707,34 @@
   font-size: 0.95rem;
 }
 
-/* A phone held sideways: all the beds in one row, under a smaller window. */
+/* A phone held sideways: the window moves to the corner, and the friend gets the full height. */
 @media (max-height: 500px) and (min-width: 641px) {
-  .bedtime-stage .buddy-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1fr);
-    inset: 32cqh 1cqw 2cqh;
+  .bedroom .bedroom-window {
+    left: 1.5cqw;
+    width: 27cqw;
+    transform: none;
+  }
+
+  .bedroom .bed-main {
+    inset: 3cqh 2cqw 2cqh;
+  }
+
+  .bedroom.washroom .bed-main {
+    left: 29cqw;
+  }
+
+  .bedroom .nap,
+  .bedroom.full .nap {
+    bottom: 1cqh;
+    width: 14cqw;
+  }
+
+  .bedroom.full .nap-2 {
+    left: 15.5cqw;
+  }
+
+  .bedroom.full .bed-main {
+    left: 30cqw;
+    right: 17cqw;
   }
 }

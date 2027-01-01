@@ -28,8 +28,11 @@ npm run build    # typecheck + production build in dist/
   words are our own.
 - **Animal Band** – tap an animal and it joins in on the beat: drums, trumpet, bass, piano, flute and
   shakers. Tap it again to stop. Nine traditional songs, and lights that ring in tune.
-- **Bedtime** – tuck in five animals and a wizard, one by one. The room gets darker and the lullaby slower
-  and softer, until the whole app goes to sleep. Only the grown-ups check wakes it.
+- **Bedtime** – get three sleepy friends ready, one at a time: rub off the mud and pop the bubbles, brush their
+  teeth, pick a cuddly toy, pull up the blanket and turn off the lamp. One of them always pops back up for a drink,
+  a hug, a sock or a story. Every night brings different friends. The stars play notes, the moon yawns, and sleepers
+  show their dreams. Under-2s go straight to bed. Last of all the child is tucked in too. The room gets darker and
+  the lullaby slower and softer, until the whole app goes to sleep. Only the grown-ups check wakes it.
 
 ## Families and grown-up controls
 
@@ -46,7 +49,7 @@ browser's own voice otherwise. Clips are generated once from `src/data/phrases.t
 1. Create a free **Speech** resource in the Azure portal and copy its key and region.
 2. Copy `.env.example` to `.env.local` and fill in the key and region (this file is git-ignored).
 3. Listen to a few first: `npm run voice -- --sample`, then open the files in `public/voice/neerja/`.
-4. Record everything: `npm run voice` (about 342 short clips, well inside Azure's free tier).
+4. Record everything: `npm run voice` (about 364 short clips, well inside Azure's free tier).
 5. Commit `public/voice/neerja/` and push; GitHub Pages publishes it.
 
 Re-run `npm run voice` after changing any wording in `phrases.ts` (`--force` re-records all).
@@ -68,6 +71,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
 | `src/data/activities.ts` | The home-screen activities and the ages each one suits (this decides a new child's tiles) |
 | `src/data/themes.ts`, `src/components/ThemeScene.tsx`, `src/components/themes.css` | Each child's theme: names, pictures and colours |
+| `src/data/bedtime.ts`, `src/components/buddies/Wash.tsx`, `Sky.tsx`, `BedtimeArt.tsx` | Who comes each night and what they ask for, bath and teeth, the window, and the drawings |
 | `src/data/friends.ts`, `src/components/Friend.tsx` | The floating characters each theme offers, and their drawings |
 | `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
 | `src/components/Gate.tsx` | The grown-ups check |

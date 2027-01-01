@@ -2,6 +2,7 @@ import { CONTENT_SETS, type ContentSet, type LearningItem } from './characters';
 import { LETTER_WORDS, type LetterWord } from './alphabet';
 import { NUMBER_SCENES, type NumberScene } from './numbers';
 import { INGREDIENTS, MISHAPS, SPELLS, SURPRISES, TURN_SAYS, WIZARDS, wizardsOf, type Spell, type WizardInfo } from './wizards';
+import { ASKS, DREAMS } from './bedtime';
 import { SLEEPERS, type SleeperId } from './buddies';
 import { CREATURES, type CreatureInfo } from './creatures';
 
@@ -123,7 +124,16 @@ export const phrases = {
   mishap: ({ id, says }: (typeof MISHAPS)[number]): Line[] => [{ id: `mishap-${id}`, text: says }],
   bandIntro: (): Line[] => [{ id: 'band-intro', text: 'Tap an animal to start the band!' }],
   bandTogether: (): Line[] => [{ id: 'band-together', text: "Everybody's playing!" }],
-  bedtimeIntro: (): Line[] => [{ id: 'bedtime-intro', text: "It's bedtime. Tap a friend to tuck them in." }],
+  bedtimeIntro: (): Line[] => [{ id: 'bedtime-intro', text: "It's bedtime. Let's get everyone ready." }],
+  bathTime: (id: SleeperId, name: string): Line[] => [{ id: `bath-${id}`, text: `${name} is muddy. Rub, rub, rub!` }],
+  popBubbles: (): Line[] => [{ id: 'bed-bubbles', text: 'Pop the bubbles!' }],
+  brushTeeth: (): Line[] => [{ id: 'bed-teeth', text: 'Brush, brush, brush!' }],
+  pickToy: (): Line[] => [{ id: 'bed-toy', text: 'Pick a cuddly toy.' }],
+  pullBlanket: (): Line[] => [{ id: 'bed-blanket', text: 'Pull up the blanket.' }],
+  lampOff: (): Line[] => [{ id: 'bed-lamp', text: 'Turn off the lamp.' }],
+  bedAsk: ({ id, says }: (typeof ASKS)[number]): Line[] => [{ id: `bed-ask-${id}`, text: says }],
+  dream: (id: SleeperId): Line[] => [{ id: `dream-${id}`, text: DREAMS[id].says }],
+  yourTurn: (): Line[] => [{ id: 'bed-your-turn', text: "Now it's your turn. Pull up your blanket." }],
   tuckIn: (id: SleeperId, name: string): Line[] => [{ id: `night-${id}`, text: `Good night, ${name}.` }],
   allAsleep: (name: string): Line[] => [{ id: 'all-asleep', text: `Good night, ${name}. Sleep tight.`, clip: 'Good night. Sleep tight.' }],
   voiceTest: (name: string): Line[] => [
@@ -155,7 +165,14 @@ export function allLines(): Line[] {
     ...phrases.bandIntro(),
     ...phrases.bandTogether(),
     ...phrases.bedtimeIntro(),
-    ...SLEEPERS.flatMap(({ id, name }) => phrases.tuckIn(id, name)),
+    ...SLEEPERS.flatMap(({ id, name }) => [...phrases.bathTime(id, name), ...phrases.tuckIn(id, name), ...phrases.dream(id)]),
+    ...phrases.popBubbles(),
+    ...phrases.brushTeeth(),
+    ...phrases.pickToy(),
+    ...phrases.pullBlanket(),
+    ...phrases.lampOff(),
+    ...ASKS.flatMap((a) => phrases.bedAsk(a)),
+    ...phrases.yourTurn(),
     ...phrases.allAsleep(''),
     ...phrases.voiceTest(''),
     ...PRAISE.map((_, k) => praiseLine(k)),

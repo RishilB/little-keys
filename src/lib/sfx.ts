@@ -53,6 +53,70 @@ class Sfx {
     this.note([784, 880, 1047, 1175, 1397][step % 5], 0.07, 0.35, { gain: 0.06 });
   }
 
+  /** A breath of filtered noise: rubbing, brushing, a blanket, a snore. */
+  private puff(freq: number, gain: number, attack: number, length: number, { q = 1, glideTo = freq, delay = 0 } = {}) {
+    const ctx = this.ready();
+    if (!ctx) return;
+    const at = ctx.currentTime + delay;
+    const src = this.noiseSource(ctx);
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.Q.value = q;
+    filter.frequency.setValueAtTime(freq, at);
+    filter.frequency.exponentialRampToValueAtTime(glideTo, at + length);
+    const amp = ctx.createGain();
+    this.envelope(amp.gain, at, [
+      [attack, gain],
+      [length, 0.0001],
+    ]);
+    src.connect(filter).connect(amp).connect(ctx.destination);
+    src.start(at, Math.random());
+    src.stop(at + length + 0.05);
+  }
+
+  private lastRub = 0;
+
+  /** One stroke of a sponge, or of a toothbrush. */
+  rub(tool: 'sponge' | 'brush') {
+    const now = performance.now();
+    if (now - this.lastRub < 130) return;
+    this.lastRub = now;
+    if (tool === 'sponge') this.puff(700, 0.11, 0.04, 0.16, { glideTo: 1300 });
+    else this.puff(3600, 0.09, 0.03, 0.12, { glideTo: 5200, q: 1.5 });
+  }
+
+  /** A window star: notes that fit the lullaby. */
+  star(step: number) {
+    const f = [1046.5, 1174.66, 1318.5, 1567.98, 1760, 2093][step % 6];
+    this.note(f, 0, 0.9, { gain: 0.045 });
+    this.note(f * 2, 0.02, 0.4, { gain: 0.01 });
+  }
+
+  /** `size` 1 is a cat or duck; bigger is deeper. */
+  yawn(size = 1) {
+    this.note(300 / size, 0, 0.5, { type: 'triangle', gain: 0.05, glideTo: 520 / size });
+    this.note(520 / size, 0.38, 1, { type: 'triangle', gain: 0.06, glideTo: 190 / size });
+  }
+
+  snore() {
+    this.puff(240, 0.12, 0.5, 0.8, { q: 3, glideTo: 420 });
+    this.note(620, 1, 0.7, { gain: 0.012, glideTo: 880 });
+  }
+
+  blanket() {
+    this.puff(500, 0.1, 0.15, 0.5, { glideTo: 1500 });
+  }
+
+  click() {
+    this.note(1900, 0, 0.05, { gain: 0.05, glideTo: 900 });
+  }
+
+  /** What they asked for: a drink, a hug, a sock or a story. */
+  given(ask: string) {
+    if (ask === 'thirsty') [0, 0.24, 0.48].forEach((d) => this.note(330, d, 0.16, { gain: 0.1, glideTo: 190 }));
+    else [659.25, 783.99, 987.77].forEach((f, i) => this.note(f, i * 0.14, 0.5, { gain: 0.05 }));
+  }
+
   success() {
     [523.25, 659.25, 783.99].forEach((f, i) => this.note(f, i * 0.1, 0.32, { gain: 0.07 }));
   }

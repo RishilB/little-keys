@@ -1,6 +1,10 @@
 import { memo } from 'react';
+import type { AvatarId } from '../../data/avatars';
+import type { ToyId } from '../../data/bedtime';
 import type { SleeperId } from '../../data/buddies';
+import { Avatar } from '../Avatar';
 import { Hat, Wizard } from '../wizard/Wizards';
+import { Toy } from './BedtimeArt';
 import { Arm, BuddyBody, BuddyDefs, BuddyHead, Lit } from './Buddies';
 
 /** Somebody in bed: sitting up and waving, or fast asleep under the blanket. */
@@ -13,22 +17,37 @@ interface Bedding {
   pattern: string;
 }
 
-const BEDDING: Record<SleeperId, Bedding> = {
+/** 'child' is whoever is playing, as their own picture. */
+type InBed = SleeperId | 'child';
+
+const BEDDING: Record<InBed, Bedding> = {
   dog: { wood: '#c98a52', dark: '#9a6233', blanket: '#4f8fd0', fold: '#dcecfb', pattern: '#7db2e6' },
   cow: { wood: '#7fae8c', dark: '#588466', blanket: '#e88a9a', fold: '#fde6ea', pattern: '#f4adb9' },
   elephant: { wood: '#b58ac4', dark: '#8a619a', blanket: '#5bb5a2', fold: '#dcf5ef', pattern: '#8bd0c1' },
   cat: { wood: '#6fa3bd', dark: '#4c7c95', blanket: '#8b78d0', fold: '#e8e2fa', pattern: '#ab9be2' },
   duck: { wood: '#d98a7c', dark: '#ad6256', blanket: '#5aa9d6', fold: '#e2f3fc', pattern: '#fff2b0' },
   pip: { wood: '#a5794f', dark: '#785332', blanket: '#3f4fa8', fold: '#dfe3fb', pattern: '#ffd95e' },
+  child: { wood: '#c9a27a', dark: '#9c7750', blanket: '#e39a4c', fold: '#fff0d6', pattern: '#ffe08a' },
 };
 
 const DOTS = [[-62, -24], [-34, -38], [-30, -10], [0, -26], [30, -38], [34, -10], [62, -24]];
 const STAR = 'M0 -7L2 -2L7 -1.500L3 2L4.5 7L0 4.200L-4.5 7L-3 2L-7 -1.500L-2 -2Z';
 
-export const Bed = memo(function Bed({ id, asleep }: { id: SleeperId; asleep: boolean }) {
+interface Props {
+  id: InBed;
+  asleep: boolean;
+  /** The blanket is still down at their feet. */
+  open?: boolean;
+  toy?: ToyId;
+  avatar?: AvatarId;
+}
+
+const PYJAMAS = 'M0 -106C27 -106 41 -74 41 -45C41 -14 25 0 0 0C-25 0 -41 -14 -41 -45C-41 -74 -27 -106 0 -106Z';
+
+export const Bed = memo(function Bed({ id, asleep, open = false, toy, avatar = 'bear' }: Props) {
   const b = BEDDING[id];
   return (
-    <svg viewBox="-105 -212 210 226" preserveAspectRatio="xMidYMax meet" className={`bed${asleep ? ' asleep' : ''}`} aria-hidden="true">
+    <svg viewBox="-105 -212 210 226" preserveAspectRatio="xMidYMax meet" className={`bed${asleep ? ' asleep' : ''}${open ? ' open' : ''}`} aria-hidden="true">
       <BuddyDefs />
       <clipPath id={`bed-${id}`}>
         {/* Nothing shows under the bed. */}
@@ -49,6 +68,23 @@ export const Bed = memo(function Bed({ id, asleep }: { id: SleeperId; asleep: bo
           <g transform="scale(0.68)">
             <Wizard id="pip" mood={asleep ? 'sleep' : 'smile'} hat={!asleep} />
           </g>
+        ) : id === 'child' ? (
+          <>
+            <Lit d={PYJAMAS} fill="#8fb7ee" />
+            <path d="M0 -92V-6" stroke="#fff" strokeWidth={2.5} opacity={0.7} />
+            <g transform="translate(-45 -178)">
+              <g className="bed-head">
+                <Avatar id={avatar} size={90} withBg={false} />
+                {asleep && (
+                  <g>
+                    <path d="M8 45H82" stroke="#4c5ba8" strokeWidth={4} />
+                    <path d="M17 36Q45 29 73 36Q78 56 59 58Q49 58 45 50Q41 58 31 58Q12 56 17 36Z" fill="#6f7fd0" />
+                    <path d="M24 45q6 5 12 0M54 45q6 5 12 0" stroke="#fff" strokeWidth={2.6} fill="none" strokeLinecap="round" />
+                  </g>
+                )}
+              </g>
+            </g>
+          </>
         ) : (
           <>
             <g transform="translate(0 4) scale(0.9)">
@@ -66,12 +102,19 @@ export const Bed = memo(function Bed({ id, asleep }: { id: SleeperId; asleep: bo
             </g>
           </>
         )}
+        {toy && (
+          <g className="bed-toy" transform="translate(-60 -88) rotate(-10) scale(0.9)">
+            <g>
+              <Toy id={toy} />
+            </g>
+          </g>
+        )}
       </g>
       <g className="bed-blanket">
         <Lit d="M-86 -52Q0 -66 86 -52L92 34H-92Z" fill={b.blanket} />
         <g fill={b.pattern}>
           {DOTS.map(([x, y]) =>
-            id === 'pip' || id === 'duck' ? (
+            id === 'pip' || id === 'duck' || id === 'child' ? (
               <path key={x + y} d={STAR} transform={`translate(${x} ${y}) scale(1.3)`} />
             ) : (
               <circle key={x + y} cx={x} cy={y} r={5.5} />
