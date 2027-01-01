@@ -31,7 +31,7 @@ export function Welcome({ onStart }: { onStart: () => void }) {
 
   return (
     <main className="page welcome">
-      <ThemeScene />
+      <ThemeScene variant="roam" />
       <FloatingFriends />
       <div className="welcome-inner">
         <Avatar id={profile.avatar} size={180} className="welcome-avatar" />

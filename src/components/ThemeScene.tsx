@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { ThemeId } from '../data/themes';
 import { useApp } from '../state/AppContext';
+import { useFriendSlots } from './FloatingFriends';
 import './themes.css';
 
 const INK = '#2f2a3a';
@@ -172,16 +173,21 @@ const SPOTS = [
 ];
 
 /** The pictures behind the welcome and home screens. The first three themes are plain colour. */
-export function ThemeScene() {
-  const theme = useApp().profile?.theme ?? 'sunshine';
+export function ThemeScene({ variant }: { variant: 'roam' | 'home' }) {
+  const { profile } = useApp();
+  const theme = profile?.theme ?? 'sunshine';
+  // A floating friend takes the place of any picture near it.
+  const friends = useFriendSlots(variant).slice(0, profile?.friends.length ?? 0);
   if (PICTURES[theme].length < 2) return null;
   return (
     <div className="theme-scene" aria-hidden="true">
-      {SPOTS.map(([x, y, size, tilt], i) => (
-        <span key={i} style={{ left: `${x}%`, top: `${y}%`, '--size': size, '--tilt': `${tilt}deg`, '--i': i } as CSSProperties}>
-          <ThemePicture theme={theme} n={i} />
-        </span>
-      ))}
+      {SPOTS.map(([x, y, size, tilt], i) =>
+        friends.some((f) => Math.abs(f.x - x) < 11 && Math.abs(f.y - y) < 14) ? null : (
+          <span key={i} style={{ left: `${x}%`, top: `${y}%`, '--size': size, '--tilt': `${tilt}deg`, '--i': i } as CSSProperties}>
+            <ThemePicture theme={theme} n={i} />
+          </span>
+        ),
+      )}
     </div>
   );
 }

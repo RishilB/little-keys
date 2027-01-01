@@ -20,7 +20,7 @@ export interface AvatarInfo {
   bg: string;
 }
 
-/** Used both as the child's avatar and as the "friends" that float around the screens. */
+/** The child's own picture. They are also among the friends that float around: see friends.ts. */
 export const AVATARS: AvatarInfo[] = [
   { id: 'bear', label: 'Bear', kind: 'animal', bg: '#FCE3C8' },
   { id: 'bunny', label: 'Bunny', kind: 'animal', bg: '#FBDDE6' },

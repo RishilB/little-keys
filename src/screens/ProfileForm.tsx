@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { Avatar } from '../components/Avatar';
+import { Friend } from '../components/Friend';
 import { ThemePicture } from '../components/ThemeScene';
 import { ACTIVITIES, AGE_BANDS, accessAtNewAge, accessChanges, sameAccess, suggestedFor, type AgeBand } from '../data/activities';
 import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
-import { THEMES } from '../data/themes';
+import { THEME_FRIENDS, friendLabel, friendsFor, type FriendId } from '../data/friends';
+import { THEMES, type ThemeId } from '../data/themes';
 import type { ChildProfile } from '../lib/family';
 import { useApp } from '../state/AppContext';
 
@@ -29,6 +31,8 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
   const first = family.children.length === 0;
   const [draft, setDraft] = useState<ChildProfile>(() => child ?? newChild());
   const [error, setError] = useState('');
+  /** Friends picked for the themes tried so far, in case the grown-up comes back to one. */
+  const picked = useRef<Partial<Record<ThemeId, FriendId[]>>>({});
   const [asking, setAsking] = useState(false);
 
   const set = <K extends keyof ChildProfile>(key: K, value: ChildProfile[K]) => setDraft((d) => ({ ...d, [key]: value }));
@@ -36,6 +40,12 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
   // A new child simply gets the games for their age. For one who already plays, we ask before changing any.
   const setAge = (age: AgeBand) => setDraft((d) => ({ ...d, age, access: child ? d.access : suggestedFor(age) }));
   const nextAccess = child ? accessAtNewAge(child.access, child.age, draft.age) : draft.access;
+
+  /** Each theme has its own friends: as many as before, unless this theme already had some picked. */
+  const setTheme = (theme: ThemeId) => {
+    picked.current[draft.theme] = draft.friends;
+    setDraft({ ...draft, theme, friends: picked.current[theme] ?? friendsFor(theme, draft.friends) });
+  };
 
   const finish = (done: ChildProfile) => {
     saveChild(done);
@@ -157,7 +167,7 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
           <div className="theme-grid">
             {THEMES.map(({ id, label }) => (
               <label key={id} className={draft.theme === id ? 'theme-option active' : 'theme-option'}>
-                <input type="radio" name="theme" value={id} checked={draft.theme === id} onChange={() => set('theme', id)} />
+                <input type="radio" name="theme" value={id} checked={draft.theme === id} onChange={() => setTheme(id)} />
                 <span className={`theme-preview ${id}`}>
                   <ThemePicture theme={id} />
                 </span>
@@ -182,31 +192,31 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
 
         <fieldset className="field">
           <legend>
-            Animal &amp; bird friends <span className="optional">(pick up to {MAX_FRIENDS})</span>
+            {THEMES.find((t) => t.id === draft.theme)!.label} friends <span className="optional">(pick up to {MAX_FRIENDS})</span>
           </legend>
           <p className="setting-hint friends-count" aria-live="polite">
             {draft.friends.length} of {MAX_FRIENDS} chosen · they float around and cheer
           </p>
           <div className="avatar-grid friends-grid">
-            {AVATARS.map((a) => {
-              const checked = draft.friends.includes(a.id);
+            {THEME_FRIENDS[draft.theme].map((id) => {
+              const checked = draft.friends.includes(id);
               const full = !checked && draft.friends.length >= MAX_FRIENDS;
               return (
                 <label
-                  key={a.id}
+                  key={id}
                   className={`avatar-option${checked ? ' active' : ''}${full ? ' disabled' : ''}`}
                 >
                   <input
                     type="checkbox"
-                    value={a.id}
+                    value={id}
                     checked={checked}
                     disabled={full}
                     onChange={() =>
-                      set('friends', checked ? draft.friends.filter((f) => f !== a.id) : [...draft.friends, a.id])
+                      set('friends', checked ? draft.friends.filter((f) => f !== id) : [...draft.friends, id])
                     }
                   />
-                  <Avatar id={a.id} size={56} />
-                  <span>{a.label}</span>
+                  <Friend id={id} size={56} />
+                  <span>{friendLabel(id)}</span>
                   {checked && (
                     <span className="pick-badge" aria-hidden="true">
                       ✓

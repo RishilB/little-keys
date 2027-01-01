@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { avatarInfo, type AvatarId } from '../data/avatars';
 
-const INK = '#2F2A3A';
+export const INK = '#2F2A3A';
 
-function Eyes({ y = 52, spread = 10 }: { y?: number; spread?: number }) {
+export function Eyes({ y = 52, spread = 10 }: { y?: number; spread?: number }) {
   return (
     <>
       {[50 - spread, 50 + spread].map((x) => (
@@ -16,7 +16,7 @@ function Eyes({ y = 52, spread = 10 }: { y?: number; spread?: number }) {
   );
 }
 
-function Cheeks({ y = 63 }: { y?: number }) {
+export function Cheeks({ y = 63 }: { y?: number }) {
   return (
     <>
       <circle cx={32} cy={y} r={5.5} fill="#FF8FA3" opacity={0.45} />
@@ -25,7 +25,7 @@ function Cheeks({ y = 63 }: { y?: number }) {
   );
 }
 
-function Smile({ y = 67, width = 5 }: { y?: number; width?: number }) {
+export function Smile({ y = 67, width = 5 }: { y?: number; width?: number }) {
   return (
     <path
       d={`M${50 - width} ${y} Q50 ${y + 4.5} ${50 + width} ${y}`}

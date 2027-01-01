@@ -1,5 +1,6 @@
 import { ACTIVITIES, AGE_BANDS, ALL_OPEN, suggestedFor, type AccessMap, type AgeBand } from '../data/activities';
-import { AVATARS, MAX_FRIENDS, type AvatarId } from '../data/avatars';
+import { AVATARS, type AvatarId } from '../data/avatars';
+import { friendsFor, type FriendId } from '../data/friends';
 import { THEMES, type ThemeId } from '../data/themes';
 import { loadJSON, removeKey, saveJSON } from './storage';
 
@@ -11,8 +12,8 @@ export interface ChildProfile {
   age: AgeBand;
   avatar: AvatarId;
   theme: ThemeId;
-  /** Up to MAX_FRIENDS animals/birds that float around the screens. */
-  friends: AvatarId[];
+  /** Up to MAX_FRIENDS characters from the theme that float around the screens. */
+  friends: FriendId[];
   /** Which activities this child sees. */
   access: AccessMap;
 }
@@ -53,6 +54,7 @@ function readChild(value: unknown, fallbackId: string): ChildProfile | null {
   // The oldest group used to be "4 or more".
   const stored = v.age === '4plus' ? '4' : v.age;
   const age = AGE_BANDS.some((b) => b.value === stored) ? (stored as AgeBand) : bandForYears(v.ageYears);
+  const theme = THEMES.some((t) => t.id === v.theme) ? (v.theme as ThemeId) : 'sunshine';
   const access = (v.access ?? {}) as Partial<AccessMap>;
   // A game added since this was saved appears if it suits the child. Profiles from before there were choices had everything.
   const unset = v.access ? suggestedFor(age) : ALL_OPEN;
@@ -61,8 +63,8 @@ function readChild(value: unknown, fallbackId: string): ChildProfile | null {
     name: v.name.trim(),
     age,
     avatar: isAvatar(v.avatar) ? v.avatar : 'bear',
-    theme: THEMES.some((t) => t.id === v.theme) ? (v.theme as ThemeId) : 'sunshine',
-    friends: Array.isArray(v.friends) ? v.friends.filter(isAvatar).slice(0, MAX_FRIENDS) : [],
+    theme,
+    friends: friendsFor(theme, Array.isArray(v.friends) ? v.friends : []),
     access: Object.fromEntries(
       ACTIVITIES.map(({ id }) => [id, ['show', 'lock', 'hide'].includes(access[id]!) ? access[id] : unset[id]]),
     ) as AccessMap,

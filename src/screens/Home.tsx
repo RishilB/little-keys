@@ -98,9 +98,9 @@ export function Home({ onOpen, onSwitchChild, onOpenSettings }: Props) {
 
   return (
     <div className="screen">
-      <ThemeScene />
+      <ThemeScene variant="home" />
       <ParentBar onOpenSettings={onOpenSettings} />
-      <FloatingFriends />
+      <FloatingFriends variant="home" />
       <main className="page home">
         {profile && (
           <div className="home-greeting">

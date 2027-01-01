@@ -68,6 +68,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
 | `src/data/activities.ts` | The home-screen activities and the ages each one suits (this decides a new child's tiles) |
 | `src/data/themes.ts`, `src/components/ThemeScene.tsx`, `src/components/themes.css` | Each child's theme: names, pictures and colours |
+| `src/data/friends.ts`, `src/components/Friend.tsx` | The floating characters each theme offers, and their drawings |
 | `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
 | `src/components/Gate.tsx` | The grown-ups check |
 | `src/data/band.ts`, `src/data/buddies.ts`, `src/components/buddies/*` | Songs, the cartoon cast, their instruments and beds |

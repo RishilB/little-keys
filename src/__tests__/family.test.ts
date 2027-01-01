@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CHARACTERS, THEME_FRIENDS, friendsFor } from '../data/friends';
 import { THEMES } from '../data/themes';
 import { ACTIVITIES, AGE_BANDS, ALL_OPEN, accessAtNewAge, accessChanges, suggestedFor } from '../data/activities';
 import { MAX_CHILDREN, NO_FAMILY, bandForYears, isPin, makeSum, readFamily, withChild, withoutChild, type ChildProfile } from '../lib/family';
@@ -11,7 +12,7 @@ describe('family', () => {
   it('carries over the single profile from earlier versions, without gender or exact age', () => {
     const old = { name: ' Aarav ', ageYears: 3, ageMonths: 4, gender: 'boy', avatar: 'bear', theme: 'ocean', friends: ['bear'] };
     const { children, activeId } = readFamily(null, old);
-    expect(children).toEqual([{ id: 'child-1', name: 'Aarav', age: '3', avatar: 'bear', theme: 'ocean', friends: ['bear'], access: ALL_OPEN }]);
+    expect(children).toEqual([{ id: 'child-1', name: 'Aarav', age: '3', avatar: 'bear', theme: 'ocean', friends: ['fish'], access: ALL_OPEN }]);
     expect(activeId).toBe('child-1');
   });
   it('prefers the stored family to an old profile', () => {
@@ -31,6 +32,21 @@ describe('family', () => {
     const themeOf = (theme: string) => readFamily({ children: [{ ...child('a'), theme }], activeId: 'a' }, null).children[0].theme;
     for (const { id } of THEMES) expect(themeOf(id)).toBe(id);
     expect(themeOf('disco')).toBe('sunshine');
+  });
+  it('gives every theme enough friends to choose from, and uses every character', () => {
+    for (const { id } of THEMES) {
+      expect(THEME_FRIENDS[id].length).toBeGreaterThan(5);
+      expect(new Set(THEME_FRIENDS[id]).size).toBe(THEME_FRIENDS[id].length);
+    }
+    const used = new Set<string>(Object.values(THEME_FRIENDS).flat());
+    expect(Object.keys(CHARACTERS).filter((c) => !used.has(c))).toEqual([]);
+  });
+  it('swaps friends that do not belong in the theme, keeping the rest and how many there are', () => {
+    expect(friendsFor('sunshine', ['lion', 'owl'])).toEqual(['lion', 'owl']);
+    expect(friendsFor('blossom', ['lion', 'owl'])).toEqual(['lion', 'owl']);
+    expect(friendsFor('spooky', ['lion', 'bat', 'owl'])).toEqual(['ghost', 'bat', 'pumpkin']);
+    expect(friendsFor('dino', ['bear', 'cat', 'fox', 'duck', 'owl', 'frog'])).toHaveLength(5);
+    expect(friendsFor('space', ['nobody', 3])).toEqual([]);
   });
   it('sorts years into age bands', () => {
     expect([0, 1, 2, 3, 4, 6].map(bandForYears)).toEqual(['under2', 'under2', '2', '3', '4', '5to6']);
