@@ -146,7 +146,7 @@ class Band {
   start = 0;
 
   private stepMs() {
-    return 30000 / this.song!.bpm;
+    return 60000 / this.song!.bpm / (this.song!.bar === 8 ? 2 : 3);
   }
 
   /** Starts `song` from the top, with whoever is already playing. */
@@ -231,37 +231,43 @@ class Band {
   private playStep(ctx: AudioContext, out: AudioNode, step: number, at: number, len: number) {
     const song = this.song!;
     const s = step % song.steps;
-    const inBar = s % 8;
-    const bar = Math.floor(s / 8);
-    const chord = chordNotes(song.chords[Math.floor(s / 4)]);
+    const inBar = s % song.bar;
+    const bar = Math.floor(s / song.bar);
+    const half = song.bar / 2;
+    const chordNo = Math.floor(s / half);
+    const chord = chordNotes(song.chords[chordNo]);
+    // Boom-chick, or boom-and-chick-and when it sways: drums answer on the other beat, the piano just before the next.
+    const boom = song.bar === 8 ? inBar % 4 === 0 : inBar === 0;
+    const chick = song.bar === 8 ? inBar % 4 === 2 : inBar === 3;
+    const light = song.bar === 8 ? inBar % 2 === 1 : inBar % 3 !== 0;
     const note = song.tune.find((n) => n.step === s);
     const has = (id: BuddyId) => this.players.has(id);
 
     if (has('dog')) {
-      if (inBar % 4 === 0) tone(ctx, out, at, 62, { gain: 0.42, length: 0.22, slideFrom: 2.6 });
-      if (inBar % 4 === 2) {
+      if (boom) tone(ctx, out, at, 62, { gain: 0.42, length: 0.22, slideFrom: 2.6 });
+      if (chick) {
         hiss(ctx, out, at, 1500, 0.13, 0.13);
         tone(ctx, out, at, 190, { type: 'triangle', gain: 0.12, length: 0.1 });
       }
-      hiss(ctx, out, at, 7500, 0.04, inBar % 2 ? 0.03 : 0.05);
+      hiss(ctx, out, at, 7500, 0.04, light ? 0.03 : 0.05);
       // A roll into every fourth bar.
-      if (bar % 4 === 3 && inBar > 5) for (const d of [0, 0.5]) hiss(ctx, out, at + d * len, 1800, 0.08, 0.1);
+      if (bar % 4 === 3 && inBar >= song.bar - 2) for (const d of [0, 0.5]) hiss(ctx, out, at + d * len, 1800, 0.08, 0.1);
     }
-    if (has('cow') && inBar % 4 === 0) {
-      const f = hz(chord[inBar === 4 && song.chords[Math.floor(s / 4) - 1] === song.chords[Math.floor(s / 4)] ? 2 : 0] - 12);
+    if (has('cow') && inBar % half === 0) {
+      const f = hz(chord[inBar === half && song.chords[chordNo - 1] === song.chords[chordNo] ? 2 : 0] - 12);
       tone(ctx, out, at, f, { type: 'triangle', gain: 0.32, length: len * 3.4 });
       // An octave up, so small phone speakers carry it too.
       tone(ctx, out, at, f * 2, { type: 'triangle', gain: 0.12, length: len * 2 });
     }
-    if (has('cat') && inBar % 4 === 2) {
+    if (has('cat') && inBar % half === 2) {
       for (const n of chord) {
         tone(ctx, out, at, hz(n + 12), { type: 'triangle', gain: 0.075, length: len * 2.2 });
         tone(ctx, out, at, hz(n + 24), { gain: 0.02, length: len });
       }
     }
     if (has('duck')) {
-      hiss(ctx, out, at, 5200, 0.07, inBar % 2 ? 0.09 : 0.05, 'bandpass');
-      if (bar % 2 === 1 && inBar > 5) this.call(ctx, out, 'duck', at, 0.6);
+      hiss(ctx, out, at, 5200, 0.07, light ? 0.09 : 0.05, 'bandpass');
+      if (bar % 2 === 1 && inBar >= song.bar - 2) this.call(ctx, out, 'duck', at, 0.6);
     }
     if (note && has('owl')) {
       const f = hz(note.midi + 12);

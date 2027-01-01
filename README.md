@@ -27,7 +27,7 @@ npm run build    # typecheck + production build in dist/
   bubbles to pop, fireworks or falling sweets. After every third spell the grumpy wizard has a go, and it goes wrong. All names, characters and spell
   words are our own.
 - **Animal Band** – tap an animal and it joins in on the beat: drums, trumpet, bass, piano, flute and
-  shakers. Tap it again to stop. Three traditional songs, and lights that ring in tune.
+  shakers. Tap it again to stop. Nine traditional songs, and lights that ring in tune.
 - **Bedtime** – tuck in five animals and a wizard, one by one. The room gets darker and the lullaby slower
   and softer, until the whole app goes to sleep. Only the grown-ups check wakes it.
 

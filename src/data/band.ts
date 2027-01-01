@@ -2,7 +2,7 @@ import type { BuddyId } from './buddies';
 
 /** Songs and parts for Animal Band. The tunes are traditional and free to use. */
 
-export type SongId = 'farm' | 'star' | 'lamb';
+export type SongId = 'farm' | 'star' | 'lamb' | 'boat' | 'spider' | 'bridge' | 'sleeping' | 'oldman' | 'jingle';
 
 export interface Note {
   /** In eighth notes from the start. */
@@ -14,8 +14,11 @@ export interface Note {
 export interface Song {
   id: SongId;
   name: string;
+  /** Beats a minute. A beat is two eighths, or three in a song that sways. */
   bpm: number;
-  /** Length in eighth notes, eight to a bar. */
+  /** Eighth notes in a bar: eight, or six for a song that sways. */
+  bar: 8 | 6;
+  /** Length in eighth notes. */
   steps: number;
   tune: Note[];
   /** One chord for each half bar. */
@@ -46,14 +49,18 @@ export function readTune(text: string): { notes: Note[]; steps: number } {
   return { notes, steps: step };
 }
 
-function song(id: SongId, name: string, bpm: number, tune: string, chords: string): Song {
+function song(id: SongId, name: string, bpm: number, tune: string, chords: string, bar: Song['bar'] = 8): Song {
   const { notes, steps } = readTune(tune);
-  return { id, name, bpm, steps, tune: notes, chords: chords.split(/[\s|]+/).filter(Boolean) as ChordName[] };
+  return { id, name, bpm, bar, steps, tune: notes, chords: chords.split(/[\s|]+/).filter(Boolean) as ChordName[] };
 }
 
 const FARM = 'G4*2 G4*2 G4*2 D4*2 | E4*2 E4*2 D4*4 | B4*2 B4*2 A4*2 A4*2 | G4*6';
 const STAR = 'C4*2 C4*2 G4*2 G4*2 | A4*2 A4*2 G4*4 | F4*2 F4*2 E4*2 E4*2 | D4*2 D4*2 C4*4';
 const STAR_MIDDLE = 'G4*2 G4*2 F4*2 F4*2 | E4*2 E4*2 D4*4';
+
+const SPIDER = 'C4*2 C4 C4*2 D4 | E4*3 E4*2 E4 | D4*2 C4 D4*2 E4 | C4*3';
+const BRIDGE = 'G4*3 A4 G4*2 F4*2 | E4*2 F4*2 G4*4';
+const JINGLE = 'E4*2 E4*2 E4*4 | E4*2 E4*2 E4*4 | E4*2 G4*2 C4*3 D4 | E4*8 | F4*2 F4*2 F4*3 F4 | F4*2 E4*2 E4*2 E4 E4';
 
 export const SONGS: Song[] = [
   song(
@@ -76,6 +83,50 @@ export const SONGS: Song[] = [
     108,
     'E4*2 D4*2 C4*2 D4*2 | E4*2 E4*2 E4*4 | D4*2 D4*2 D4*4 | E4*2 G4*2 G4*4 | E4*2 D4*2 C4*2 D4*2 | E4*2 E4*2 E4*2 E4*2 | D4*2 D4*2 E4*2 D4*2 | C4*6 -*2',
     'C C | C C | G G | C C | C C | C C | G G | C C',
+  ),
+  song(
+    'boat',
+    'Row Your Boat',
+    92,
+    'C4*3 C4*3 | C4*2 D4 E4*3 | E4*2 D4 E4*2 F4 | G4*6 | C5 C5 C5 G4 G4 G4 | E4 E4 E4 C4 C4 C4 | G4*2 F4 E4*2 D4 | C4*5 -',
+    'C C | C C | C C | C C | C C | C C | G G | C C',
+    6,
+  ),
+  song(
+    'spider',
+    'Incy Wincy Spider',
+    88,
+    `${SPIDER} -*3 | E4*3 E4*2 F4 | G4*5 G4 | F4*2 E4 F4*2 G4 | E4*5 - | C4*3 C4*2 D4 | E4*5 E4 | D4*2 C4 D4*2 E4 | C4*3 -*2 G3 | ${SPIDER} -*2 G3`,
+    'C C | C C | G G | C C | C C | C C | G G | C C | C C | C C | G G | C C | C C | C C | G G | C C',
+    6,
+  ),
+  song(
+    'bridge',
+    'London Bridge',
+    112,
+    `${BRIDGE} | D4*2 E4*2 F4*4 | E4*2 F4*2 G4*4 | ${BRIDGE} | D4*4 G4*4 | E4*2 C4*4 -*2`,
+    'C C | C C | G G | C C | C C | C C | G G | C C',
+  ),
+  song(
+    'sleeping',
+    'Are You Sleeping?',
+    104,
+    'C4*2 D4*2 E4*2 C4*2 | C4*2 D4*2 E4*2 C4*2 | E4*2 F4*2 G4*4 | E4*2 F4*2 G4*4 | G4 A4 G4 F4 E4*2 C4*2 | G4 A4 G4 F4 E4*2 C4*2 | C4*2 G3*2 C4*4 | C4*2 G3*2 C4*4',
+    'C C | C C | C C | C C | C C | C C | C C | C C',
+  ),
+  song(
+    'oldman',
+    'This Old Man',
+    116,
+    'G4*2 E4*2 G4*4 | G4*2 E4*2 G4*4 | A4*2 G4*2 F4*2 E4*2 | D4*2 E4*2 F4*2 E4 F4 | G4*2 C4*2 C4 C4 C4*2 | C4 D4 E4 F4 G4*4 | G4*2 D4*2 D4*2 F4*2 | E4*2 D4*2 C4*4',
+    'C C | C C | F C | G G | C C | C C | G G | C C',
+  ),
+  song(
+    'jingle',
+    'Jingle Bells',
+    126,
+    `${JINGLE} | E4*2 D4*2 D4*2 E4*2 | D4*4 G4*4 | ${JINGLE} | G4*2 G4*2 F4*2 D4*2 | C4*6 -*2`,
+    'C C | C C | C C | C C | F F | C C | D D | G G | C C | C C | C C | C C | F F | C C | G G | C C',
   ),
 ];
 
