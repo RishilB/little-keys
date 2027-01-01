@@ -5,7 +5,7 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 
 /** Everything the app needs to run without internet. The old .woff font is only for ancient browsers. */
-const OFFLINE = /\.(html|js|css|woff2|wav|mp3|json|webmanifest)$|^icons\/icon-192\.png$/;
+const OFFLINE = /\.(html|js|css|woff2|wav|mp3|json|webmanifest)$|^icons\/icon-192\.png$|^planet\/.*\.webp$/;
 
 /** Writes sw.js, which keeps the finished build on the device. */
 function offline(): Plugin {

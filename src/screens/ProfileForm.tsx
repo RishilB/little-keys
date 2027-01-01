@@ -12,7 +12,7 @@ import { useApp } from '../state/AppContext';
 interface Props {
   child?: ChildProfile;
   onDone: () => void;
-  onCancel?: () => void;
+  onCancel: () => void;
 }
 
 const newChild = (): ChildProfile => ({
@@ -28,10 +28,12 @@ const newChild = (): ChildProfile => ({
 
 /** Adds a child, or edits the one given. */
 export function ProfileForm({ child, onDone, onCancel }: Props) {
-  const { family, saveChild } = useApp();
-  const first = family.children.length === 0;
+  const { saveChild } = useApp();
   const [draft, setDraft] = useState<ChildProfile>(() => child ?? newChild());
   const [error, setError] = useState('');
+  /** A new child's age has to be chosen: it decides which games there are. */
+  const [aged, setAged] = useState(!!child);
+  const [askAge, setAskAge] = useState(false);
   /** Friends picked for the themes tried so far, in case the grown-up comes back to one. */
   const picked = useRef<Partial<Record<ThemeId, FriendId[]>>>({});
   const [asking, setAsking] = useState(false);
@@ -39,7 +41,11 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
   const set = <K extends keyof ChildProfile>(key: K, value: ChildProfile[K]) => setDraft((d) => ({ ...d, [key]: value }));
 
   // A new child simply gets the games for their age. For one who already plays, we ask before changing any.
-  const setAge = (age: AgeBand) => setDraft((d) => ({ ...d, age, access: child ? d.access : suggestedFor(age) }));
+  const setAge = (age: AgeBand) => {
+    setAged(true);
+    setAskAge(false);
+    setDraft((d) => ({ ...d, age, access: child ? d.access : suggestedFor(age) }));
+  };
   const nextAccess = child ? accessAtNewAge(child.access, child.age, draft.age) : draft.access;
 
   /** Each theme has its own friends: as many as before, unless this theme already had some picked. */
@@ -57,6 +63,10 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
     e.preventDefault();
     if (!draft.name.trim()) {
       setError('Please enter a first name or nickname.');
+      return;
+    }
+    if (!aged) {
+      setAskAge(true);
       return;
     }
     if (child && !sameAccess(child.access, nextAccess)) {
@@ -113,7 +123,7 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
           <Avatar id={draft.avatar} size={88} className="hero-avatar" />
           <div>
             <p className="eyebrow">For grown-ups</p>
-            <h1>{child ? `Edit ${child.name}` : first ? 'Welcome to Planet of Tots' : 'Add a child'}</h1>
+            <h1>{child ? `Edit ${child.name}` : 'Add a child'}</h1>
             <p className="muted">
               {child ? 'Changes are saved on this device only.' : 'Tell us a little about your child. This stays on this device.'}
             </p>
@@ -148,16 +158,23 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
           <legend>Age</legend>
           <div className="chip-row">
             {AGE_BANDS.map((a) => (
-              <label key={a.value} className={draft.age === a.value ? 'chip active' : 'chip'}>
-                <input type="radio" name="age" value={a.value} checked={draft.age === a.value} onChange={() => setAge(a.value)} />
+              <label key={a.value} className={aged && draft.age === a.value ? 'chip active' : 'chip'}>
+                <input type="radio" name="age" value={a.value} checked={aged && draft.age === a.value} onChange={() => setAge(a.value)} />
                 {a.label}
               </label>
             ))}
           </div>
+          {askAge && (
+            <p className="field-error" role="alert">
+              Please choose an age.
+            </p>
+          )}
           <p className="setting-hint" aria-live="polite">
             {child
               ? 'Age helps choose the games on the home screen. We’ll ask before changing any.'
-              : `On the home screen: ${ACTIVITIES.filter((a) => draft.access[a.id] === 'show')
+              : !aged
+                ? 'Age chooses the games on the home screen. You can change them in Settings.'
+                : `On the home screen: ${ACTIVITIES.filter((a) => draft.access[a.id] === 'show')
                   .map((a) => a.name)
                   .join(', ')}. You can change this in Settings.`}
           </p>
@@ -230,13 +247,11 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
         </fieldset>
 
         <div className="btn-row end">
-          {onCancel && (
-            <button type="button" className="btn btn-soft" onClick={onCancel}>
-              Cancel
-            </button>
-          )}
+          <button type="button" className="btn btn-soft" onClick={onCancel}>
+            Cancel
+          </button>
           <button type="submit" className="btn btn-primary">
-            {child ? 'Save changes' : first ? 'Save and continue' : 'Add child'}
+            {child ? 'Save changes' : 'Add child'}
           </button>
         </div>
       </form>

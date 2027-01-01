@@ -97,7 +97,8 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/lib/sfx.ts` | Soft Web Audio chimes (no failure sounds) |
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |
 | `src/state/AppContext.tsx` | Family + settings, saved in `localStorage` |
-| `src/screens/*` | Profile form, Welcome, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic, Animal Band, Bedtime |
+| `src/components/arrival/*` | The opening film, landing page and three questions. `toys.ts` models the little world in code, `world.ts` draws it, `film.ts` says what happens when |
+| `src/screens/*` | Profile form, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic, Animal Band, Bedtime |
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.

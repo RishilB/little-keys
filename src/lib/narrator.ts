@@ -173,9 +173,27 @@ class Narrator {
     return this.active && (tag === undefined || this.currentTag === tag);
   }
 
+  private hello: Line[] | null = null;
+
+  /**
+   * Browsers are silent until the first tap. A greeting that comes too early waits for it,
+   * and then goes before whatever that tap makes us say.
+   */
+  greet(lines: Line[]): void {
+    if (navigator.userActivation?.hasBeenActive) {
+      this.speak(lines);
+      return;
+    }
+    this.hello = lines;
+    const say = () => window.setTimeout(() => this.hello && this.speak([]), 400);
+    window.addEventListener('click', say, { once: true });
+  }
+
   /** Says the lines (or plain text) in one go; anything already playing is stopped. */
   speak(input: string | Line[], opts: SpeakOptions = {}): void {
-    const lines: Line[] = typeof input === 'string' ? [{ id: '', text: input }] : input;
+    const given: Line[] = typeof input === 'string' ? [{ id: '', text: input }] : input;
+    const lines = [...(this.hello ?? []), ...given];
+    this.hello = null;
     const text = lines.map((l) => l.text).join(' ');
     this.cancel();
     const token = this.token;

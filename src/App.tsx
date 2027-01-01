@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Arrival } from './components/arrival/Arrival';
 import { Gate } from './components/Gate';
 import { LastGame } from './components/LastGame';
 import { MoreTime } from './components/MoreTime';
@@ -6,6 +7,7 @@ import { PlaytimeOver } from './components/PlaytimeOver';
 import { SettingsPanel } from './components/SettingsPanel';
 import type { ActivityId } from './data/activities';
 import type { ContentId } from './data/characters';
+import { phrases } from './data/phrases';
 import { usePlayClock } from './hooks/usePlayClock';
 import { narrator } from './lib/narrator';
 import { playTime } from './lib/playTime';
@@ -18,16 +20,14 @@ import { FindTheKey } from './screens/FindTheKey';
 import { Home } from './screens/Home';
 import { Playground } from './screens/Playground';
 import { ProfileForm } from './screens/ProfileForm';
-import { Welcome } from './screens/Welcome';
 import { AnimalBand } from './screens/AnimalBand';
 import { Bedtime } from './screens/Bedtime';
 import { WhoIsPlaying } from './screens/WhoIsPlaying';
 import { WizardMagic } from './screens/WizardMagic';
 
 type Screen =
-  | { name: 'welcome' }
   | { name: 'who' }
-  | { name: 'profile'; childId?: string; returnTo: Screen | null }
+  | { name: 'profile'; childId?: string; returnTo: Screen }
   | { name: 'home' }
   | { name: 'find-setup' }
   | { name: 'find'; content: ContentId; sequence: SequenceMode; round: number }
@@ -37,9 +37,8 @@ type Screen =
   | { name: 'band' }
   | { name: 'bedtime' };
 
-/** The first screen of a visit: a grown-up's Start button, or everyone's pictures when there is a choice. */
-const startScreen = (children: number): Screen =>
-  children === 0 ? { name: 'profile', returnTo: null } : { name: children > 1 ? 'who' : 'welcome' };
+/** The first screen of a visit: the games, or everyone's pictures when there is a choice. */
+const startScreen = (children: number): Screen => ({ name: children > 1 ? 'who' : 'home' });
 
 const OPENS: Record<ActivityId, Screen> = {
   find: { name: 'find-setup' },
@@ -56,8 +55,12 @@ const activityOf = (screen: Screen): ActivityId | undefined =>
     : (Object.keys(OPENS) as ActivityId[]).find((id) => OPENS[id].name === screen.name);
 
 export default function App() {
-  const { family, profile } = useApp();
+  const { family, profile, saveChild } = useApp();
   const [screen, setScreen] = useState<Screen>(() => startScreen(family.children.length));
+  /** The opening, and for a new family the landing page and a few questions. Then null. */
+  const [arrival, setArrival] = useState<{ first: boolean; skipFilm?: boolean } | null>({ first: family.children.length === 0 });
+  /** The app itself is in place beneath it. */
+  const [revealed, setRevealed] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** What to do once a grown-up has answered. */
   const [gate, setGate] = useState<{ reason: string; then: () => void } | null>(null);
@@ -66,7 +69,7 @@ export default function App() {
   const [resting, setResting] = useState(false);
   const [lastGame, setLastGame] = useState(false);
   const [moreTime, setMoreTime] = useState(false);
-  const inputEnabled = !settingsOpen && !gate && !moreTime;
+  const inputEnabled = !arrival && !settingsOpen && !gate && !moreTime;
   const where = activityOf(screen) ?? (screen.name === 'home' ? 'home' : null);
 
   usePlayClock({
@@ -86,20 +89,28 @@ export default function App() {
     playing.current = family.activeId;
     if (!gone) return;
     narrator.cancel();
-    if (!family.children.length) setSettingsOpen(false);
+    if (!family.children.length) {
+      setSettingsOpen(false);
+      setRevealed(false);
+      setArrival({ first: true, skipFilm: true });
+    }
     setScreen(startScreen(family.children.length));
   }, [family]);
 
   // Any tap or key counts as a user gesture that can unlock audio.
   useEffect(() => {
     const unlock = () => sfx.unlock();
-    window.addEventListener('pointerdown', unlock);
-    window.addEventListener('keydown', unlock);
-    return () => {
-      window.removeEventListener('pointerdown', unlock);
-      window.removeEventListener('keydown', unlock);
-    };
+    // iPhones only count the end of a tap.
+    const on = ['pointerdown', 'click', 'keydown'] as const;
+    on.forEach((e) => window.addEventListener(e, unlock));
+    return () => on.forEach((e) => window.removeEventListener(e, unlock));
   }, []);
+
+  const arrived = () => {
+    setArrival(null);
+    // With several children, each is greeted as their picture is tapped.
+    if (screen.name === 'home' && profile) narrator.greet(phrases.greeting(profile.name));
+  };
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), []);
   const closeGate = useCallback(() => setGate(null), []);
@@ -149,24 +160,21 @@ export default function App() {
       const { childId, returnTo } = screen;
       // Adding or editing starts in Settings, so it ends there too.
       const back = () => {
-        setScreen(returnTo ?? { name: 'welcome' });
+        setScreen(returnTo);
         setSettingsOpen(true);
       };
       content = (
         <ProfileForm
           key={childId ?? 'new'}
           child={family.children.find((c) => c.id === childId)}
-          onDone={returnTo ? back : () => setScreen({ name: 'welcome' })}
-          onCancel={returnTo ? back : undefined}
+          onDone={back}
+          onCancel={back}
         />
       );
       break;
     }
     case 'who':
       content = <WhoIsPlaying onPick={goHome} onOpenSettings={openSettings} />;
-      break;
-    case 'welcome':
-      content = <Welcome onStart={goHome} />;
       break;
     case 'home':
       content = (
@@ -221,7 +229,19 @@ export default function App() {
 
   return (
     <>
-      {resting ? <PlaytimeOver onWake={wake} /> : content}
+      {(!arrival || revealed) && (resting ? <PlaytimeOver onWake={wake} /> : content)}
+      {arrival && (
+        <Arrival
+          {...arrival}
+          onReveal={() => setRevealed(true)}
+          onChild={(child) => {
+            saveChild(child);
+            sfx.unlock();
+            goHome();
+          }}
+          onDone={arrived}
+        />
+      )}
       {lastGame && !resting && where && <LastGame onDone={() => setLastGame(false)} />}
       {moreTime && (
         <MoreTime

@@ -1,4 +1,4 @@
-/* Themes with pictures. `--scene` is behind the welcome and home screens; `--scene-ink` is for words straight on it. */
+/* Themes with pictures. `--scene` is behind the home screen; `--scene-ink` is for words straight on it. */
 
 :root[data-theme='spooky'] {
   --bg: #f7f1fc;
@@ -140,7 +140,7 @@
   background: #d3edf7;
 }
 
-/* ---------- Behind the welcome and home screens ---------- */
+/* ---------- Behind the home screen ---------- */
 
 .theme-scene {
   position: fixed;
@@ -174,13 +174,8 @@
 }
 
 .theme-scene ~ .home h1,
-.theme-scene ~ .home .home-empty,
-.theme-scene ~ .welcome-inner h1 {
+.theme-scene ~ .home .home-empty {
   color: var(--scene-ink, var(--ink));
-}
-
-.theme-scene ~ .welcome-inner .btn-link {
-  color: var(--scene-ink, #4c516b);
 }
 
 /* The bar lets the picture through. */

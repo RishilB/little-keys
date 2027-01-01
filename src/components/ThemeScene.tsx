@@ -172,7 +172,7 @@ const SPOTS = [
   [68, 95, 0.9, 8],
 ];
 
-/** The pictures behind the welcome and home screens. The first three themes are plain colour. */
+/** The pictures behind the home screen. The first three themes are plain colour. */
 export function ThemeScene({ variant }: { variant: 'roam' | 'home' }) {
   const { profile } = useApp();
   const theme = profile?.theme ?? 'sunshine';
