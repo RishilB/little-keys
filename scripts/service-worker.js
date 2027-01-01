@@ -6,7 +6,9 @@
  * away; everything else comes from the copy, which is replaced file by file as things change.
  */
 const FILES = __FILES__;
-const CACHE = 'little-keys';
+const CACHE = 'planet-of-tots';
+/** The copy kept under the app's first name. Other sites can share this address, so only this one is cleared. */
+const OLD_CACHE = 'little-keys';
 /** How long a slow connection may hold up opening the app. */
 const PATIENCE_MS = 3000;
 
@@ -48,7 +50,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(forgetOldFiles().then(() => self.clients.claim()));
+  event.waitUntil(Promise.all([forgetOldFiles(), caches.delete(OLD_CACHE)]).then(() => self.clients.claim()));
 });
 
 self.addEventListener('fetch', (event) => {

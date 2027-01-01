@@ -32,9 +32,9 @@ export interface Family {
 export const MAX_CHILDREN = 4;
 export const NO_FAMILY: Family = { children: [], activeId: null, pin: null };
 
-const FAMILY_KEY = 'little-keys.family.v1';
+const FAMILY_KEY = 'planet-of-tots.family.v1';
 /** One child, with a gender and an exact age. Turned into a family, then removed. */
-const OLD_PROFILE_KEY = 'little-keys.profile.v1';
+const OLD_PROFILE_KEY = 'planet-of-tots.profile.v1';
 
 const THEMES: ThemeId[] = ['sunshine', 'blossom', 'ocean'];
 const isAvatar = (v: unknown): v is AvatarId => AVATARS.some((a) => a.id === v);

@@ -1,4 +1,4 @@
-/** Putting Little Keys on the home screen, and keeping it there for when there is no internet. */
+/** Putting Planet of Tots on the home screen, and keeping it there for when there is no internet. */
 
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;

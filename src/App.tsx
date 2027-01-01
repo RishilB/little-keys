@@ -175,7 +175,7 @@ export default function App() {
           inputEnabled={inputEnabled}
           onHome={goHome}
           onOpenSettings={openSettings}
-          onWake={() => setGate({ reason: 'Little Keys is asleep.', then: goHome })}
+          onWake={() => setGate({ reason: 'Planet of Tots is asleep.', then: goHome })}
         />
       );
       break;

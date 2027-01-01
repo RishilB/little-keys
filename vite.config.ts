@@ -11,7 +11,7 @@ const OFFLINE = /\.(html|js|css|woff2|wav|mp3|json|webmanifest)$|^icons\/icon-19
 function offline(): Plugin {
   let outDir = 'dist';
   return {
-    name: 'little-keys-offline',
+    name: 'planet-of-tots-offline',
     apply: 'build',
     configResolved(config) {
       outDir = config.build.outDir;
@@ -32,7 +32,7 @@ function offline(): Plugin {
 export default defineConfig({
   plugins: [react(), offline()],
   // Relative asset paths, so the same build works at a domain root and under
-  // a sub-path such as GitHub Pages' https://<user>.github.io/little-keys/.
+  // a sub-path such as GitHub Pages' https://<user>.github.io/<repo>/.
   base: './',
   server: { port: 5173 },
 });

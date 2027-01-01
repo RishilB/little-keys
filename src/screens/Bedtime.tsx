@@ -116,7 +116,7 @@ export function Bedtime({ inputEnabled, onHome, onOpenSettings, onWake }: Props)
           <svg viewBox="0 0 100 100" className="asleep-moon" aria-hidden="true">
             <path d="M62 14A38 38 0 1 0 88 66A32 32 0 0 1 62 14Z" fill="#8f8a6a" />
           </svg>
-          <p>Little Keys is asleep</p>
+          <p>Planet of Tots is asleep</p>
           <button type="button" onClick={onWake}>
             Grown-ups: wake up
           </button>

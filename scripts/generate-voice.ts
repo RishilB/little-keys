@@ -64,7 +64,7 @@ async function synthesize(line: Line, key: string, region: string, voice: string
         'Ocp-Apim-Subscription-Key': key,
         'Content-Type': 'application/ssml+xml',
         'X-Microsoft-OutputFormat': 'audio-24khz-48kbitrate-mono-mp3',
-        'User-Agent': 'little-keys-voice-generator',
+        'User-Agent': 'voice-generator',
       },
       body: toSsml(line, voice),
     });

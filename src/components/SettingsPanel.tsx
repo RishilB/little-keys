@@ -164,7 +164,7 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
         <InstallSettings />
 
         <p className="privacy-note">
-          Little Keys saves profiles and settings only on this device. Nothing is sent anywhere.
+          Planet of Tots saves profiles and settings only on this device. Nothing is sent anywhere.
         </p>
         <p className="privacy-note">
           Most animal sounds are real recordings that people have kindly made free for everyone. <a href={`${import.meta.env.BASE_URL}sounds/CREDITS.md`} target="_blank" rel="noreferrer">All sound credits</a>

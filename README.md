@@ -1,4 +1,4 @@
-# Little Keys
+# Planet of Tots
 
 A gentle keyboard learning game for children aged about 2–4. A grown-up sets it up; the child presses keys.
 

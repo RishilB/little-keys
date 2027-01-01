@@ -53,7 +53,7 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
           <Avatar id={draft.avatar} size={88} className="hero-avatar" />
           <div>
             <p className="eyebrow">For grown-ups</p>
-            <h1>{child ? `Edit ${child.name}` : first ? 'Welcome to Little Keys' : 'Add a child'}</h1>
+            <h1>{child ? `Edit ${child.name}` : first ? 'Welcome to Planet of Tots' : 'Add a child'}</h1>
             <p className="muted">
               {child ? 'Changes are saved on this device only.' : 'Tell us a little about your child. This stays on this device.'}
             </p>
@@ -94,7 +94,7 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
               </label>
             ))}
           </div>
-          <p className="setting-hint">Little Keys is designed for children about 2 to 4 years old.</p>
+          <p className="setting-hint">Planet of Tots is designed for children about 2 to 4 years old.</p>
         </fieldset>
 
         <fieldset className="field">

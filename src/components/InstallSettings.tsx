@@ -1,7 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import { install, installWay, onInstallChange, worksOffline } from '../lib/install';
 
-/** How to put Little Keys on the home screen of this device. */
+/** How to put Planet of Tots on the home screen of this device. */
 export function InstallSettings() {
   const [, refresh] = useReducer((n: number) => n + 1, 0);
   useEffect(() => onInstallChange(refresh), []);
@@ -10,12 +10,12 @@ export function InstallSettings() {
   return (
     <section className="settings-section install-section">
       <h3>Install as an app</h3>
-      {way === 'installed' && <p>Little Keys is installed on this device.</p>}
+      {way === 'installed' && <p>Planet of Tots is installed on this device.</p>}
       {way === 'button' && (
         <>
-          <p>Put Little Keys on your home screen. It opens like any other app.</p>
+          <p>Put Planet of Tots on your home screen. It opens like any other app.</p>
           <button type="button" className="btn btn-primary" onClick={() => void install()}>
-            Install Little Keys
+            Install Planet of Tots
           </button>
         </>
       )}

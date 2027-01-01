@@ -24,7 +24,7 @@ export interface Settings {
   lastSequence: SequenceMode;
 }
 
-const SETTINGS_KEY = 'little-keys.settings.v1';
+const SETTINGS_KEY = 'planet-of-tots.settings.v1';
 
 export const DEFAULT_SETTINGS: Settings = {
   narration: true,
