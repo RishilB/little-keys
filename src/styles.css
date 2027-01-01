@@ -72,6 +72,17 @@ body,
   height: 100%;
 }
 
+/* The page only ever moves up and down. Small fingers pinch by accident, and a page left zoomed in slides sideways. */
+html {
+  overflow-x: hidden;
+  overscroll-behavior: none;
+  touch-action: pan-y;
+}
+
+body {
+  overflow-x: clip;
+}
+
 /* Clear of the notch when a phone is held sideways. */
 #root {
   padding-left: env(safe-area-inset-left);

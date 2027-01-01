@@ -12,6 +12,9 @@ import './styles.css';
 adoptOldNames();
 startInstall();
 
+// Older iPhones pinch-zoom whatever the page says. Only Safari has this event.
+document.addEventListener('gesturestart', (e) => e.preventDefault(), { passive: false });
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <AppProvider>
