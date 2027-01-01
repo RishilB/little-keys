@@ -1417,6 +1417,7 @@ input[aria-invalid='true'] {
 }
 
 .modal {
+  outline: none;
   width: 100%;
   max-width: 560px;
   padding: 22px 22px 18px;

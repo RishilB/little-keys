@@ -57,8 +57,12 @@ export function Gate({ reason, onPass, onClose }: Props) {
       if (/^\d$/.test(e.key)) pressRef.current(e.key);
       else if (e.key === 'Backspace') pressRef.current('back');
       else if (e.key === 'Escape') onClose();
-      // A focused button does its own thing with Enter.
-      else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) pressRef.current('ok');
+      // A button reached with Tab does its own thing with Enter.
+      else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
+        // Or the same press would go on to click whatever has the focus once this has closed.
+        e.preventDefault();
+        if (!e.repeat) pressRef.current('ok');
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -90,6 +94,8 @@ export function Gate({ reason, onPass, onClose }: Props) {
               type="button"
               className={k === 'ok' ? 'gate-key ok' : 'gate-key'}
               aria-label={k === 'back' ? 'Delete last digit' : undefined}
+              // Clicking a number doesn't select it, so Enter still means OK.
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => press(k)}
             >
               {k === 'back' ? '⌫' : k === 'ok' ? 'OK' : k}

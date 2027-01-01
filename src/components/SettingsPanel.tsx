@@ -37,10 +37,11 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
   const { profile, settings, updateSettings } = useApp();
   const voices = useVoices();
   const fullscreen = useFullscreen();
-  const closeRef = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
   // Once only: moving the focus on every change would scroll the panel back to the top.
-  useEffect(() => closeRef.current?.focus(), []);
+  // Not the Close button: an Enter still held down from the grown-ups check would press it.
+  useEffect(() => box.current?.focus(), []);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -61,10 +62,10 @@ export function SettingsPanel({ onClose, onAddChild, onEditChild }: Props) {
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
-      <div className="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
+      <div ref={box} tabIndex={-1} className="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" onClick={(e) => e.stopPropagation()}>
         <div className="modal-head">
           <h2 id="settings-title">Grown-up settings</h2>
-          <button ref={closeRef} type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
+          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close settings">
             <Icon name="close" />
           </button>
         </div>
