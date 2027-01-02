@@ -56,13 +56,29 @@ vec2 pits(vec3 q,float s,float few){vec3 p=q*s;ivec3 b=ivec3(floor(p));vec2 o=ve
   o.y+=step(.80,hash(c+13))*exp(-d*1.7)*.8;}
  return o;}
 float land(vec3 q){vec3 w=warp(q*9.)*.040+warp(q*24.)*.022;q=normalize(q+w);vec2 uv=vec2(atan(q.x,q.z)/6.2831853+.5,.5-asin(clamp(q.y,-1.,1.))/3.1415927);return textureLod(map,uv,0.).r;}
+vec3 ll(float la,float lo){la/=57.29578;lo/=57.29578;return vec3(sin(lo)*cos(la),sin(la),cos(lo)*cos(la));}
+float sea(vec3 q,float la,float lo,float r){return r/57.3-acos(clamp(dot(q,ll(la,lo)),-1.,1.));}
+// The dark seas of our own Moon, where they really are.
+float seas(vec3 q){vec3 p=normalize(q+warp(q*3.)*.16+warp(q*8.)*.10+warp(q*24.)*.03);float m=0.;
+ m+=exp(sea(p,33.,-16.,18.5)*26.);m+=exp(sea(p,27.,18.,11.)*26.);m+=exp(sea(p,8.,30.,13.5)*26.);m+=exp(sea(p,17.,59.,7.5)*26.);m+=exp(sea(p,-5.,51.,10.)*26.);m+=exp(sea(p,-14.,48.,6.)*26.);m+=exp(sea(p,-15.,34.,5.5)*26.);
+ m+=exp(sea(p,-24.,-39.,6.5)*26.);m+=exp(sea(p,-20.,-16.,10.5)*26.);m+=exp(sea(p,-9.,-23.,8.)*26.);m+=exp(sea(p,14.,-54.,15.)*26.);m+=exp(sea(p,34.,-58.,12.)*26.);m+=exp(sea(p,-4.,-46.,12.)*26.);m+=exp(sea(p,10.,-34.,12.)*26.);m+=exp(sea(p,13.,4.,5.)*26.);m+=exp(sea(p,1.,-5.,5.)*26.);
+ for(int i=-4;i<4;i++)m+=exp(sea(p,56.+2.*sin(float(i)),float(i)*11.,4.5)*26.);return log(m+1e-6)/26.;}
+float rays(vec3 q,float la,float lo,float r,float seed){vec3 c=ll(la,lo),e=normalize(cross(vec3(0.,1.,0.),c)),n=cross(c,e);float d=acos(clamp(dot(q,c),-1.,1.))*57.3/r;float a=atan(dot(q,n),dot(q,e));
+ float s=noise(vec3(cos(a)*5.,sin(a)*5.,seed))*.7+noise(vec3(cos(a)*13.,sin(a)*13.,seed+4.))*.3;return exp(-d*.55)*smoothstep(.45,.75,s)*.9+exp(-d*d*.9)*1.1;}
+float cracks(vec3 q){vec3 p=normalize(q+warp(q*1.3)*.16+warp(q*9.)*.010);float c=0.;for(int i=0;i<30;i++){vec3 a=normalize(vec3(hash(ivec3(i*7+3,11,5)),hash(ivec3(i*13+1,23,9)),hash(ivec3(i*29+5,37,2)))-.5);float off=(hash(ivec3(i,51,i*3))-.5)*1.1;
+  float w=mix(.005,.016,pow(hash(ivec3(i*5,3,71)),3.));float part=smoothstep(.40,.56,noise(p*1.5+float(i)*3.7));float d=abs(dot(p,a)-off);c=max(c,(exp(-pow(d/w,2.))+.30*exp(-pow(d/(w*3.),2.)))*part*mix(.45,1.,hash(ivec3(i,91,4))));}return min(c,1.);}
 float height(vec3 q){
  if(kind==1)return (pits(q,3.2,.25).x+pits(q,7.,.15).x+pits(q,15.,.1).x+pits(q,31.,.1).x)*1.05+fine(q*9.)*.022;
- if(kind==9)return (pits(q,3.,.45).x+pits(q,6.5,.3).x+pits(q,14.,.2).x+pits(q,29.,.1).x)*.85+fine(q*9.)*.016;
+ if(kind==9){float m=smoothstep(-.03,.05,seas(q));float t=acos(clamp(dot(q,ll(-43.,-11.)),-1.,1.))*57.3/2.6,k=acos(clamp(dot(q,ll(10.,-20.)),-1.,1.))*57.3/2.8;float o=min(t,k);return (pits(q,3.6,.62).x*(1.-m)+(pits(q,7.5,.3).x+pits(q,14.,.2).x)*mix(1.,.16,m)+pits(q,29.,.1).x*mix(1.,.4,m))*.85+fine(q*9.)*mix(.018,.005,m)+(o<1.?max(o*o-1.,-.7):0.)*.020+.007*exp(-pow((o-1.)/.2,2.));}
+ if(kind==18){vec3 s=ll(4.,-38.);float d=length(q-s)/.34;float big=(d<1.?max(d*d-1.,-.75):0.)*.15+.030*exp(-pow((d-1.)/(d<1.?.14:.3),2.));
+  vec3 g=normalize(q+warp(q*3.)*.05);float gr=0.;for(int i=0;i<7;i++){vec3 a=normalize(vec3(.16+.10*float(i),.9-.11*float(i),.32-.05*float(i)));gr+=smoothstep(.020,.0,abs(dot(g,a)-.06*float(i)+.16))*smoothstep(.1,.6,fine(q*3.+float(i)*4.));}
+  return big-gr*.010+(pits(q,2.6,.45).x+pits(q,5.5,.3).x+pits(q,12.,.2).x+pits(q,25.,.1).x)*.95+fine(q*7.)*.03+fine(q*2.2)*.20;}
+ if(kind==19)return fine(q*1.9+3.)*.30+(pits(q,3.,.6).x+pits(q,7.,.5).x+pits(q,16.,.4).x)*.45+fine(q*8.)*.014;
+ if(kind==20){vec3 w=q+warp(q*3.)*.10;float ca=smoothstep(.040,.0,abs(dot(w,normalize(vec3(.62,.30,-.20)))-.16))*smoothstep(.95,.5,abs(q.y+.1));return -.022*ca+(pits(q,3.4,.45).x+pits(q,7.,.25).x+pits(q,15.,.15).x+pits(q,30.,.1).x)*.85+fine(q*8.)*.016;}
  if(kind==11)return (pits(q,7.,.5).x+pits(q,15.,.4).x)*.5*smoothstep(-.1,.5,q.y)+fine(q*6.)*.03-.010*smoothstep(.030,0.,abs(fine(q*2.4)-.5));
  if(kind==14||kind==15)return (pits(q,5.,.35).x+pits(q,11.,.2).x+pits(q,23.,.1).x)*.8+fine(q*9.)*.016;
  if(kind==12||kind==16)return fine(q*7.)*.03;
- if(kind==13)return -.010*smoothstep(.02,0.,abs(fine(q*2.1)-.5))+fine(q*9.)*.010;
+ if(kind==13)return -.008*cracks(q)+fine(q*9.)*.010;
  if(kind==17)return fine(q*4.+warp(q*3.))*.16+pits(q,6.,.7).x*.5;
  if(kind==4)return (pits(q,5.,.55).x+pits(q,12.,.4).x+pits(q,27.,.3).x)*.55+fine(q*5.)*.075;
  if(kind==3){float l=smoothstep(.44,.52,land(q));return l*fine(q*11.)*.075;}
@@ -110,11 +126,15 @@ vec3 skin(vec3 q,out float gloss){gloss=0.;
  if(kind==8){vec3 w=warp(q*vec3(3.,7.,3.));float y=q.y+w.y*.05;vec3 c=mix(C(46.,92.,178.),C(96.,152.,224.),smoothstep(.34,.66,fine(vec3(q.x*.8,y*6.5,q.z*.8))));
   float ci=smoothstep(.62,.74,fine(vec3(q.x*2.4,y*19.,q.z*2.4)+w*2.))*smoothstep(.62,.3,abs(q.y+.15));c=mix(c,C(226.,238.,250.),ci*.85);
   vec3 s=normalize(vec3(-.32,-.36,.86));float e=length((q-s)*vec3(.8,1.7,.8));c=mix(c,C(28.,54.,122.),smoothstep(.20,.13,e+w.x*.05)*.85);c=mix(c,C(232.,242.,252.),smoothstep(.045,.0,abs(e-.205+w.y*.05))*smoothstep(-.02,-.10,q.y-s.y)*.8);return c;}
- if(kind==9){float m=fine(q*1.5+warp(q*3.)*.5+5.2);float ray=pits(q,3.,.45).y+pits(q,6.5,.3).y*.6;vec3 c=mix(C(172.,169.,164.),C(92.,91.,94.),smoothstep(.49,.58,m));return c*mix(.86,1.12,fine(q*17.))+ray*.15;}
+ if(kind==9){float m=smoothstep(-.035,.045,seas(q));vec3 c=mix(C(178.,175.,170.),mix(C(84.,84.,88.),C(112.,110.,110.),fine(q*3.)),m*.93);c*=mix(.84,1.14,fine(q*17.))*mix(.92,1.08,fine(q*4.));
+  float r=rays(q,-43.,-11.,15.,1.)+rays(q,10.,-20.,7.,9.)*.8+rays(q,8.,-38.,5.,15.)*.7+rays(q,24.,-47.,3.5,22.)+rays(q,-9.,61.,5.,30.)*.7;return mix(c,C(224.,221.,214.),clamp(r,0.,1.)*.62)+pits(q,7.5,.3).y*.05;}
+ if(kind==18){float d=length(q-ll(4.,-38.))/.34;vec3 c=mix(C(112.,98.,86.),C(152.,136.,120.),fine(q*3.));c=mix(c,C(150.,146.,146.),smoothstep(1.5,.9,d)*.5);return c*mix(.78,1.18,fine(q*15.))+(pits(q,5.5,.3).y+pits(q,12.,.2).y)*.07;}
+ if(kind==19){vec3 c=mix(C(146.,126.,104.),C(192.,172.,146.),smoothstep(.3,.68,fine(q*2.4)));return c*mix(.88,1.12,fine(q*12.))+pits(q,7.,.5).y*.08;}
+ if(kind==20){vec3 w=q+warp(q*3.)*.10;float ca=smoothstep(.050,.010,abs(dot(w,normalize(vec3(.62,.30,-.20)))-.16))*smoothstep(.95,.5,abs(q.y+.1));vec3 c=mix(C(136.,126.,120.),C(182.,170.,162.),smoothstep(.3,.66,fine(q*2.6)));c=mix(c,C(204.,194.,186.),ca*.5);return c*mix(.84,1.14,fine(q*16.))+(pits(q,3.4,.45).y+pits(q,7.,.25).y+pits(q,15.,.15).y*.6)*.26;}
  if(kind==10){return mix(C(196.,128.,50.),C(232.,172.,86.),smoothstep(-.7,.8,q.y+(fine(q*1.6)-.5)*.5));}
 
- if(kind==12){float f=fine(q*3.+warp(q*2.));vec3 c=mix(C(226.,186.,70.),C(246.,228.,150.),smoothstep(.34,.66,f));c=mix(c,C(206.,120.,50.),smoothstep(.54,.64,fine(q*4.+9.))*.7);for(int i=0;i<16;i++){vec3 v=normalize(vec3(hash(ivec3(i,1,40)),hash(ivec3(i,2,40)),hash(ivec3(i,3,40)))-.5);float d=length(q-v)/mix(.05,.16,hash(ivec3(i,4,40)));c=mix(c,C(250.,240.,206.),exp(-d*d*.5)*.5);c=mix(c,C(70.,44.,26.),smoothstep(.42,.25,d));}return c;}
- if(kind==13){float a=abs(fine(q*2.1)-.5),b=abs(fine(q*vec3(3.4,1.6,3.4)+7.)-.5);vec3 c=mix(C(214.,204.,186.),C(240.,236.,226.),smoothstep(.3,.66,fine(q*2.)));c=mix(c,C(150.,92.,60.),max(smoothstep(.022,.004,a),smoothstep(.016,.003,b))*.85);return mix(c,C(180.,140.,108.),smoothstep(.56,.68,fine(q*2.6+3.))*.45);}
+ if(kind==12){float f=fine(q*3.+warp(q*2.));vec3 c=mix(C(226.,186.,70.),C(246.,228.,150.),smoothstep(.34,.66,f));c=mix(c,C(206.,120.,50.),smoothstep(.54,.64,fine(q*4.+9.))*.7);{float d=length(q-ll(-16.,28.));c=mix(c,C(196.,70.,34.),exp(-pow((d-.25)/.05,2.))*.75);}for(int i=0;i<22;i++){float y=1.-(float(i)+.5)/11.;float an=float(i)*2.39996+.5*hash(ivec3(i,7,40));vec3 v=i==0?ll(-16.,28.):vec3(cos(an)*sqrt(1.-y*y),y*.94,sin(an)*sqrt(1.-y*y));v=normalize(v);float d=length(q-v)/mix(.05,.16,hash(ivec3(i,4,40)));c=mix(c,C(250.,240.,206.),exp(-d*d*.5)*.5);c=mix(c,C(70.,44.,26.),smoothstep(.42,.25,d));}return c;}
+ if(kind==13){float a=cracks(q);vec3 c=mix(C(214.,204.,186.),C(240.,236.,226.),smoothstep(.3,.66,fine(q*2.)));c=mix(c,C(146.,88.,58.),a*.85);return mix(c,C(180.,140.,108.),smoothstep(.56,.68,fine(q*2.6+3.))*.45);}
  if(kind==14){float m=fine(q*1.7+warp(q*3.)*.5+2.);vec3 c=mix(C(108.,96.,84.),C(172.,160.,144.),smoothstep(.46,.56,m));return c*mix(.86,1.12,fine(q*16.))+(pits(q,5.,.35).y+pits(q,11.,.2).y*.5)*.30;}
  if(kind==15){vec3 c=mix(C(66.,58.,50.),C(104.,92.,78.),fine(q*3.));return c*mix(.8,1.15,fine(q*18.))+(pits(q,5.,.35).y+pits(q,11.,.2).y+pits(q,23.,.3).y*.7)*.34;}
  if(kind==16){float f=fine(q*2.4+warp(q*3.));vec3 c=mix(C(206.,176.,166.),C(236.,222.,214.),smoothstep(.32,.62,f));return mix(c,C(150.,170.,178.),smoothstep(-.02,.22,q.y+(f-.5)*.5)*.6);}
@@ -236,7 +256,7 @@ for(const l of LANDS){tx.beginPath();l.forEach(([a,b],i)=>tx[i?'lineTo':'moveTo'
 gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,mc);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
 const out=(w,h,px)=>{const c=document.createElement('canvas');c.width=px*w;c.height=px*h;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(cv,0,0,c.width,c.height);return c};
 const size=(w,h)=>{cv.width=w;cv.height=h;gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)};
-const KINDS=['sun','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','moon','titan','enceladus','io','europa','ganymede','callisto','triton','venusground'];const WIDE={sun:2.1,saturn:2.34,uranus:2.05};
+const KINDS=['sun','mercury','venus','earth','mars','jupiter','saturn','uranus','neptune','moon','titan','enceladus','io','europa','ganymede','callisto','triton','venusground','phobos','deimos','titania'];const WIDE={sun:2.1,saturn:2.34,uranus:2.05};
 gl.getExtension('EXT_color_buffer_float');gl.getExtension('EXT_color_buffer_half_float');const fb=gl.createFramebuffer();const skins={};
 const start=performance.now();const jobs=KINDS.map((n,k)=>{const p=gl.createProgram();const hs=[[gl.VERTEX_SHADER,FULL],[gl.FRAGMENT_SHADER,PAINT(k)]].map(([t,c])=>{const h=gl.createShader(t);gl.shaderSource(h,c);gl.compileShader(h);gl.attachShader(p,h);return h});gl.linkProgram(p);return [n,p,hs]});
 const times=[];for(const[n,p,hs]of jobs){const t0=performance.now();if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(n+' '+hs.map(h=>gl.getShaderInfoLog(h)).join());
@@ -295,7 +315,9 @@ const cut=(e)=>`const c=${e};return c`;
 const SPOT={mercury:[234,708],venus:[66,558],earth:[222,578],mars:[338,664],jupiter:[112,424],saturn:[282,398],uranus:[102,246],neptune:[280,222]};
 await save('sun','return s.body("sun",105)',.6);
 for(const[k,[x,y]]of Object.entries(SPOT)){const dx=80-x,dy=742-y,d=Math.hypot(dx,dy);const t=k==='earth'?-.6:0;await save(k,`return s.body('${k}',75,{turn:${t}})`,.84);await save(k+'-tall',`return s.body('${k}',54,{turn:${t},light:[${dx/d*.72},${-dy/d*.72},.72]})`,.84)}
-for(const k of ['moon','titan','enceladus','io','europa','ganymede','callisto','triton'])await save(k,`return s.body('${k}',42)`,.84);
+// moons: their surfaces, and then each finished picture, drawn with the app's own Planets class at 880 pixels and saved at 220, .84
+for(const k of ['moon','phobos','deimos','io','europa','ganymede','callisto','titan','enceladus','titania','triton'])await save('skin-'+k,`return s.file('${k}',0,1024,${({ganymede:1.3,callisto:1.45})[k]||1})`,k==='titan'?.8:.72);
+for(const[k,m]of [['moon',1],['phobos',.8],['deimos',.8],['io',2],['europa',2],['ganymede',1],['callisto',1],['enceladus',2],['titania',1],['triton',2]])await save('slope-'+k,`return s.file('${k}',1,640,${m})`,.5);
 await save('earth-sea',`return s.body('earth',60,{turn:3.0})`,.84);
 await save('rocket',`return s.rocket(170,0,[-.62,.36,.72],true)`,.86);await save('flame',`return s.rocket(170,0,[-.62,.36,.72],false,true)`,.86);
 await save('rover','const c=s.rover(130,100),d=document.createElement("canvas");d.width=196;d.height=133;d.getContext("2d").drawImage(c,-25,-47);return d',.86);await save('ice','return s.ice(420,160)',.8);

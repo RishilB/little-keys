@@ -13,12 +13,20 @@ describe('the trip', () => {
     expect(order.map(nextStop)).toEqual([...order.slice(1), null]);
   });
 
-  it('has three short facts everywhere, and a file for every picture', () => {
+  it('has six short facts at every stop, and a file for every picture', () => {
     for (const { facts, moons } of STOPS) {
-      expect(facts).toHaveLength(3);
-      for (const f of facts) expect(f.says.length).toBeLessThanOrEqual(52);
-      const pictures = [...moons.map((m) => m.picture), ...facts.flatMap((f) => (typeof f.shows === 'string' ? [f.shows] : f.shows.map((t) => t.picture)))];
+      expect(facts).toHaveLength(6);
+      for (const m of moons) expect(m.facts.length, m.id).toBeGreaterThanOrEqual(3);
+      const all = [...facts, ...moons.flatMap((m) => m.facts)];
+      for (const f of all) expect(f.says.length, f.says).toBeLessThanOrEqual(52);
+      const pictures = [...moons.flatMap((m) => [m.id, `skin-${m.id}`]), ...all.flatMap((f) => (typeof f.shows === 'string' ? [f.shows] : f.shows.map((t) => t.picture)))];
       for (const p of pictures) expect(files, p).toContain(`/public/space/${p}.webp`);
+    }
+  });
+
+  it('never tells the same thing twice in one place', () => {
+    for (const { facts, moons } of STOPS) {
+      for (const told of [facts, ...moons.map((m) => m.facts)]) expect(new Set(told.map((f) => f.id)).size).toBe(told.length);
     }
   });
 
@@ -29,7 +37,7 @@ describe('the trip', () => {
       expect(said.get(id) ?? text, id).toBe(text);
       said.set(id, text);
     }
-    expect(said.size).toBe(1 + 9 * (3 + 3 + 2) + STOPS.flatMap((s) => s.moons).length + QUESTIONS.length * 2 + 1);
+    expect(said.size).toBe(2 + 9 * (3 + 6 + 2) + STOPS.flatMap((s) => s.moons.flatMap((m) => m.facts)).length + QUESTIONS.length * 2 + 1);
     expect(phrases.thisIs(STOPS[0]).text).toBe('This is the Sun!');
   });
 });

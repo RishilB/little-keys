@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { FactCard } from '../components/space/FactCard';
 import { Planet } from '../components/space/Planet';
 import { SpaceAsk } from '../components/space/SpaceAsk';
@@ -10,7 +11,7 @@ import { Icon } from '../components/Icon';
 import { ParentBar } from '../components/ParentBar';
 import { usePhoneBar } from '../components/Sky';
 import { phrases } from '../data/phrases';
-import { ASK_EVERY, askAbout, nextStop, roomOf, stopOf, type Asked, type StopId } from '../data/space';
+import { ASK_EVERY, askAbout, nextStop, roomOf, stopOf, type Asked, type Fact, type Moon, type MoonId, type StopId } from '../data/space';
 import { narrator } from '../lib/narrator';
 import { sfx } from '../lib/sfx';
 import { useApp } from '../state/AppContext';
@@ -30,6 +31,8 @@ const HINT_MS = 4500;
 const LEAVE_MS = 320;
 /** Without the window, planets only grow and shrink. */
 const PLAIN_MS = 900;
+/** How long a tap on a moon waits for its surface; then a picture has to do. */
+const MOON_WAIT_MS = 2500;
 
 /** A trip from the Sun to Neptune: fly there, play with it, and hear something about it. */
 export function RocketRide({ onHome, onOpenSettings }: Props) {
@@ -44,6 +47,14 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
   /** Where the rocket is, or was last. */
   const [last, setLast] = useState<StopId>('earth');
   const [fact, setFact] = useState(0);
+  /** Everywhere starts with the first thing a child hasn't heard there yet. */
+  const heard = useRef<Partial<Record<StopId | MoonId, number>>>({});
+  const fresh = (place: StopId | MoonId, facts: Fact[]) => (heard.current[place] ?? 0) % facts.length;
+  const tell = (place: StopId | MoonId, n: number) => void (heard.current[place] = n + 1);
+  /** The moon we are close to, and whether we are on the way back from it. */
+  const [moon, setMoon] = useState<Moon | null>(null);
+  const [near, setNear] = useState(false);
+  const [moonFact, setMoonFact] = useState(0);
   const [hint, setHint] = useState(false);
   const touched = useRef(false);
   const sinceAsked = useRef<StopId[]>([]);
@@ -118,7 +129,13 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
   useEffect(() => {
     if (!at || !here) return;
     const planet = stopOf(at);
-    narrator.speak([phrases.thisIs(planet), ...(older ? [phrases.spaceFact(planet, planet.facts[0])] : []), phrases.spacePlay(planet)]);
+    const first = fresh(at, planet.facts);
+    if (older) {
+      setFact(first);
+      tell(at, first);
+    }
+    narrator.speak([phrases.thisIs(planet), ...(older ? [phrases.spaceFact(planet, planet.facts[first])] : []), phrases.spacePlay(planet), ...(planet.moons.length ? [phrases.tapAMoon()] : [])]);
+    planet.moons.forEach((m) => void scene?.prepare(m.id).catch(() => undefined));
     const timer = window.setTimeout(() => setHint(!touched.current), HINT_MS);
     // The next planet is ready before the rocket gets there.
     const next = nextStop(at);
@@ -138,7 +155,9 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
 
   const land = (id: StopId) => {
     setLast(id);
-    setFact(0);
+    setFact(fresh(id, stopOf(id).facts));
+    setMoon(null);
+    setNear(false);
     setHint(false);
     setAsked(null);
     setBusy(false);
@@ -209,6 +228,41 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
     else if (plainTo.current) land(plainTo.current);
   };
 
+  const sayMoon = (m: Moon, n: number) => {
+    setMoonFact(n);
+    tell(m.id, n);
+    narrator.speak([phrases.moonFact(m, m.facts[n])]);
+  };
+  const toMoon = async (m: Moon, where: () => Spot | null) => {
+    if (busy || moon || !here) return;
+    touched.current = true;
+    setHint(false);
+    setBusy(true);
+    sfx.pop(5);
+    sayMoon(m, older ? fresh(m.id, m.facts) : 0);
+    if (scene && !scene.isReady(m.id)) await Promise.race([scene.prepare(m.id).catch(() => undefined), new Promise((done) => later(MOON_WAIT_MS, () => done(null)))]);
+    sfx.rocket(1.5);
+    setMoon(m);
+    setNear(true);
+    if (scene) scene.toMoon(m.id, where, () => setBusy(false));
+    else later(PLAIN_MS, () => setBusy(false));
+  };
+  const leaveMoon = () => {
+    if (busy || !moon || !stop) return;
+    setBusy(true);
+    setNear(false);
+    sfx.pop(2);
+    narrator.speak([phrases.thisIs(stop)]);
+    // In the same picture as the last of the window's moon, the small one is back.
+    const back = () =>
+      flushSync(() => {
+        setMoon(null);
+        setBusy(false);
+      });
+    if (scene) scene.leaveMoon(back);
+    else later(PLAIN_MS, back);
+  };
+
   const toMap = () => {
     if (busy) return;
     narrator.cancel();
@@ -233,8 +287,12 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
   usePhoneBar('#151829');
 
   const next = at && nextStop(at);
-  /** The planet on the button; Saturn needs room for its rings. */
-  const small = next === 'saturn' ? 26 : 42;
+  /** The planet on a button; Saturn needs room for its rings. */
+  const onButton = (id: StopId) => {
+    const small = id === 'saturn' ? 26 : 42;
+    const spare = (-small / 2) * (roomOf(id) - 1);
+    return { width: small * roomOf(id), margin: `${spare}px ${id === 'saturn' ? -4 : spare}px` };
+  };
   return (
     <div className="screen full-scene space-screen">
       <ParentBar title="Rocket Ride" onHome={onHome} onOpenSettings={onOpenSettings} />
@@ -247,7 +305,7 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
         )}
         {stop && (place === 'stop' || busy) && (
           <div key={stop.id} className={`space-stop ${scene ? phase : `plain ${phase}`}${older ? '' : ' little'}`}>
-            <h2 className="stop-name">{stop.name}</h2>
+            <h2 key={`name-${near && moon ? moon.id : stop.id}`} className="stop-name">{near && moon ? moon.name : stop.name}</h2>
             <Planet
               stop={stop}
               calm={calm}
@@ -258,49 +316,77 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
                 touched.current = true;
                 setHint(false);
               }}
-              onMoon={(moon) => {
-                sfx.pop(5);
-                narrator.speak(phrases.moon(moon));
-              }}
+              moon={moon}
+              near={near}
+              onMoon={toMoon}
+              onBack={leaveMoon}
               onClear={() => narrator.speak(phrases.underTheClouds())}
             />
-            {older && (
+            {older && near && moon && (
               <FactCard
+                key={`facts-${moon.id}`}
+                facts={moon.facts}
+                at={moonFact}
+                onSay={() => narrator.speak([phrases.moonFact(moon, moon.facts[moonFact])])}
+                onNext={() => {
+                  const to = (moonFact + 1) % moon.facts.length;
+                  sfx.pop(to * 3);
+                  sayMoon(moon, to);
+                }}
+              />
+            )}
+            {older && !(near && moon) && (
+              <FactCard
+                key={`facts-${stop.id}`}
                 facts={stop.facts}
                 at={fact}
                 onSay={() => narrator.speak([phrases.spaceFact(stop, stop.facts[fact])])}
                 onNext={() => {
                   const to = (fact + 1) % stop.facts.length;
                   setFact(to);
+                  tell(stop.id, to);
                   sfx.pop(to * 3);
                   narrator.speak([phrases.spaceFact(stop, stop.facts[to])]);
                 }}
               />
             )}
-            <div className="stop-row">
-              {next && (
-                <button type="button" className="stop-map" onClick={toMap} aria-label="All the planets">
-                  <svg viewBox="0 0 32 32" aria-hidden="true">
-                    <circle cx="16" cy="16" r="13" />
-                    <circle cx="16" cy="16" r="7.500" />
-                    <circle className="sun" cx="16" cy="16" r="3.600" />
-                    <circle className="dot" cx="23" cy="13.300" r="2.400" />
-                    <circle className="dot" cx="5.500" cy="23.500" r="2.800" />
+            {near && moon ? (
+              <div className="stop-row" key="moon">
+                <button type="button" className="btn btn-primary space-go space-back" onClick={leaveMoon}>
+                  <svg className="zoom-out" viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="13.500" cy="13.500" r="9.500" />
+                    <path d="M20.800 20.800 28 28M9 13.500h9" />
                   </svg>
+                  Back to {stop.name}
+                  <img src={picture(stop.id)} alt="" style={onButton(stop.id)} />
                 </button>
-              )}
-              {!next ? (
-                <button type="button" className="btn btn-primary space-go" onClick={toMap}>
-                  <Icon name="back" size={26} />
-                  All the planets
-                </button>
-              ) : (
-                <button type="button" className="btn btn-primary space-go" onClick={() => flyTo(next)}>
-                  Fly to {stopOf(next).name}
-                  <img src={picture(next)} alt="" style={{ width: small * roomOf(next), margin: `${(-small / 2) * (roomOf(next) - 1)}px ${next === 'saturn' ? -4 : (-small / 2) * (roomOf(next) - 1)}px` }} />
-                </button>
-              )}
-            </div>
+              </div>
+            ) : (
+              <div className="stop-row" key="stop">
+                {next && (
+                  <button type="button" className="stop-map" onClick={toMap} aria-label="All the planets">
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                      <circle cx="16" cy="16" r="13" />
+                      <circle cx="16" cy="16" r="7.500" />
+                      <circle className="sun" cx="16" cy="16" r="3.600" />
+                      <circle className="dot" cx="23" cy="13.300" r="2.400" />
+                      <circle className="dot" cx="5.500" cy="23.500" r="2.800" />
+                    </svg>
+                  </button>
+                )}
+                {!next ? (
+                  <button type="button" className="btn btn-primary space-go" onClick={toMap}>
+                    <Icon name="back" size={26} />
+                    All the planets
+                  </button>
+                ) : (
+                  <button type="button" className="btn btn-primary space-go" onClick={() => flyTo(next)}>
+                    Fly to {stopOf(next).name}
+                    <img src={picture(next)} alt="" style={onButton(next)} />
+                  </button>
+                )}
+              </div>
+            )}
           </div>
         )}
         {asked && <SpaceAsk key={asked.id} asked={asked} calm={calm} onDone={goOn} />}

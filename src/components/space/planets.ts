@@ -1,4 +1,4 @@
-import { roomOf, type StopId } from '../../data/space';
+import { roomOf, type MoonId, type StopId } from '../../data/space';
 import { program, type Program } from './ship';
 import { loadSkin, type Skin } from './skins';
 
@@ -6,6 +6,9 @@ import { loadSkin, type Skin } from './skins';
  * Lights and spins the planets. What it is made of was painted beforehand and waits in
  * public/space: here it is only wrapped round a ball and lit, which is little work for a phone.
  */
+
+/** Everything out here that is round, or nearly. */
+export type Ball = StopId | MoonId;
 
 export interface Pose {
   /** Turned round its own axis, and tipped towards us, in radians. */
@@ -30,9 +33,17 @@ interface Looks {
   /** Thick air: the edge is darker. */
   deep?: boolean;
   rings?: 1 | 2;
+  /** Not a ball but a potato: how long it is each way, beside its longest. */
+  lump?: [x: number, y: number, z: number];
 }
 
-const LOOKS: Record<StopId, Looks> = {
+/** How it stands in the picture: behind something else it is softer and darker. */
+export interface Stand {
+  soft?: number;
+  dim?: number;
+}
+
+const LOOKS: Record<Ball, Looks> = {
   sun: { lean: [-0.12, 0.1], dusk: 1, rich: 1 },
   mercury: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 1 },
   venus: { lean: [-0.12, 0.1], air: [1, 0.82, 0.52, 0.5], dusk: 0.16, rich: 1.08 },
@@ -42,9 +53,21 @@ const LOOKS: Record<StopId, Looks> = {
   saturn: { lean: [-0.3, 0.36], dusk: 0.1, rich: 1.22, deep: true, rings: 1 },
   uranus: { lean: [-1.44, 0.5], air: [0.55, 0.92, 1, 0.5], dusk: 0.16, rich: 1.22, deep: true, rings: 2 },
   neptune: { lean: [-0.12, 0.1], air: [0.3, 0.52, 1, 0.5], dusk: 0.16, rich: 1.22, deep: true },
+  moon: { lean: [0, 0.05], dusk: 0.1, rich: 1.1, rough: 1 },
+  phobos: { lean: [-0.34, 0.16], dusk: 0.1, rich: 1.2, rough: 1.25, lump: [1, 0.8, 0.74] },
+  deimos: { lean: [0.42, 0.1], dusk: 0.1, rich: 1.2, rough: 1.25, lump: [1, 0.78, 0.8] },
+  io: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 0.5 },
+  europa: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 0.5 },
+  ganymede: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 1 },
+  callisto: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 1 },
+  titan: { lean: [-0.12, 0.1], air: [1, 0.62, 0.22, 0.6], dusk: 0.3, rich: 1 },
+  enceladus: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 0.5 },
+  titania: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 1 },
+  triton: { lean: [-0.12, 0.1], dusk: 0.1, rich: 1.22, rough: 0.5 },
 };
 
-const KINDS: StopId[] = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
+/** The ones that do something of their own; every moon is -1. */
+const KINDS: Ball[] = ['sun', 'mercury', 'venus', 'earth', 'mars', 'jupiter', 'saturn', 'uranus', 'neptune'];
 
 const VERTEX = `#version 300 es
 layout(location = 0) in vec2 at;
@@ -53,11 +76,11 @@ void main() { gl_Position = vec4(at, 0., 1.); }`;
 const FRAGMENT = `#version 300 es
 precision highp float;
 precision highp int;
-uniform float radius, edge, fade, dusk, rich, rough, play, time, wide;
+uniform float radius, edge, fade, dusk, rich, rough, play, time, wide, soft, dim;
 uniform vec2 middle;
 uniform int kind, rings;
 uniform bool deep;
-uniform vec3 sun;
+uniform vec3 sun, lump;
 uniform vec4 air;
 uniform mat3 body;
 uniform sampler2D skin, slope, extra, ringed;
@@ -90,15 +113,26 @@ void main() {
   vec3 axis = body[1];
   vec4 o = vec4(0.);
   float z = far < 1. ? sqrt(1. - far * far) : -9.;
+  vec3 n = vec3(p, z), q = transpose(body) * n;
+  if (lump.y < 1.) {
+    // Where the line of sight meets the potato.
+    vec3 from = transpose(body) * vec3(p, 0.) / lump, along = transpose(body) * vec3(0., 0., 1.) / lump;
+    float a = dot(along, along), b = dot(from, along) / a;
+    far = sqrt(max(0., dot(from, from) - b * b * a));
+    if (far < 1.) {
+      q = from + along * (sqrt((1. - far * far) / a) - b);
+      n = normalize(body * (q / lump));
+      z = n.z;
+    }
+  }
   if (far < 1.) {
-    vec3 n = vec3(p, z), q = transpose(body) * n;
     if (kind == 5 && play > 0.) {
       // Stirs the red spot round and round.
       vec3 s = normalize(vec3(.34, -.385, .86));
       float a = play * 10. * smoothstep(.78, .05, length(q - s));
       q = q * cos(a) + cross(s, q) * sin(a) + s * dot(s, q) * (1. - cos(a));
     }
-    float lod = max(0., log2(wide / 6.2831853 * px));
+    float lod = max(0., log2(wide / 6.2831853 * px)) + soft;
     vec2 uv = place(q);
     vec3 base = textureLod(skin, uv, lod).rgb, c;
     if (kind == 0) {
@@ -127,7 +161,7 @@ void main() {
       }
       float facing = dot(n, sun);
       float key = max(dot(m, sun), 0.) * smoothstep(-dusk * .4, dusk, facing);
-      if (kind == 1) key = pow(key, .85);
+      if (kind == 1 || kind < 0) key = pow(key, .85);
       c = base * (vec3(1., .975, .94) * key * lit * 1.42 + vec3(.022, .027, .046));
       c = mix(c, air.rgb * smoothstep(-.18, .35, facing) * .95, pow(1. - z, 3.4) * air.a);
       if (kind == 3) {
@@ -139,7 +173,7 @@ void main() {
       c = 1. - exp(-c * 1.18);
       c = max(mix(vec3(dot(c, vec3(.3, .59, .11))), c, rich), 0.);
     }
-    o = vec4(c, 1.) * smoothstep(1., 1. - px * 1.5, far);
+    o = vec4(c, 1.) * smoothstep(1., 1. - px * 1.5 - soft * .009, far);
   }
   if (far > 1. - px * 2.) {
     float d = max(far - 1., 0.), fade = smoothstep(edge, edge - .25, far);
@@ -167,7 +201,7 @@ void main() {
       o = vec4(c * b.a, b.a) + o * (1. - b.a);
     }
   }
-  vec3 c = o.a > 0. ? o.rgb / o.a : vec3(0.);
+  vec3 c = o.a > 0. ? o.rgb / o.a * dim : vec3(0.);
   color = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)) * o.a, o.a) * fade;
 }`;
 
@@ -187,14 +221,14 @@ interface Dressed {
 }
 const PARTS: (keyof Skin)[] = ['skin', 'slope', 'extra', 'ringed'];
 
-export const newPose = (stop: StopId): Pose => ({ turn: stop === 'earth' ? -0.6 : 0, nod: 0, roll: 0, sun: 0, play: 0 });
+export const newPose = (stop: Ball): Pose => ({ turn: stop === 'earth' ? -0.6 : 0, nod: 0, roll: 0, sun: 0, play: 0 });
 
 /** Draws any planet, anywhere on the screen. */
 export class Planets {
   private paint: Program;
   private whole: WebGLVertexArrayObject;
-  private dressed = new Map<StopId, Dressed>();
-  private dressing = new Map<StopId, Promise<void>>();
+  private dressed = new Map<Ball, Dressed>();
+  private dressing = new Map<Ball, Promise<void>>();
 
   constructor(private gl: WebGL2RenderingContext) {
     this.paint = program(gl, VERTEX, FRAGMENT);
@@ -212,12 +246,12 @@ export class Planets {
     this.gl.drawArrays(this.gl.TRIANGLES, 0, 3);
   }
 
-  isDressed(stop: StopId): boolean {
+  isDressed(stop: Ball): boolean {
     return this.dressed.has(stop);
   }
 
-  /** Fetches a planet's pictures; rejects when one is missing. */
-  dress(stop: StopId): Promise<void> {
+  /** Fetches the pictures of a planet or a moon; rejects when one is missing. */
+  dress(stop: Ball): Promise<void> {
     const known = this.dressing.get(stop);
     if (known) return known;
     const ready = loadSkin(stop).then((pictures) => {
@@ -253,7 +287,7 @@ export class Planets {
   }
 
   /** Gives back the memory of all but these. */
-  keep(stops: StopId[]): void {
+  keep(stops: Ball[]): void {
     for (const [stop, { textures }] of this.dressed) {
       if (stops.includes(stop)) continue;
       Object.values(textures).forEach((t) => this.gl.deleteTexture(t));
@@ -263,7 +297,7 @@ export class Planets {
   }
 
   /** x, y and r are in pixels of the canvas, up from its foot. */
-  draw(stop: StopId, { turn, nod, roll, sun, play }: Pose, x: number, y: number, r: number, fade: number, time: number): void {
+  draw(stop: Ball, { turn, nod, roll, sun, play }: Pose, x: number, y: number, r: number, fade: number, time: number, { soft = 0, dim = 1 }: Stand = {}): void {
     const { gl, paint } = this;
     const dressed = this.dressed.get(stop);
     if (!dressed || r < 0.4 || fade <= 0) return;
@@ -273,7 +307,7 @@ export class Planets {
     const [x0, y0, x1, y1] = [Math.max(0, x - reach), Math.max(0, y - reach), Math.min(w, x + reach), Math.min(h, y + reach)].map(Math.round);
     if (x1 <= x0 || y1 <= y0) return;
 
-    const { lean, air = [0, 0, 0, 0], dusk, rich, rough = 0, deep, rings = 0 } = LOOKS[stop];
+    const { lean, air = [0, 0, 0, 0], dusk, rich, rough = 0, deep, rings = 0, lump = [1, 1, 1] } = LOOKS[stop];
     gl.useProgram(paint.made);
     PARTS.forEach((part, i) => {
       gl.activeTexture(gl.TEXTURE0 + i);
@@ -284,8 +318,9 @@ export class Planets {
     gl.uniform1i(paint.at('rings'), rings);
     gl.uniform1i(paint.at('deep'), deep ? 1 : 0);
     gl.uniform4f(paint.at('air'), ...air);
+    gl.uniform3f(paint.at('lump'), ...lump);
     gl.uniform2f(paint.at('middle'), x, y);
-    for (const [name, value] of Object.entries({ dusk, rich, rough, play, time, fade, radius: r, edge: room, wide: dressed.wide })) gl.uniform1f(paint.at(name), value);
+    for (const [name, value] of Object.entries({ dusk, rich, rough, play, time, fade, soft, dim, radius: r, edge: room, wide: dressed.wide })) gl.uniform1f(paint.at(name), value);
     gl.uniform3f(paint.at('sun'), SUN[0] * Math.cos(sun) - SUN[2] * Math.sin(sun), SUN[1], SUN[0] * Math.sin(sun) + SUN[2] * Math.cos(sun));
     gl.uniformMatrix3fv(paint.at('body'), false, mul(mul(aboutZ(lean[0] + roll), aboutX(lean[1] + nod)), aboutY(turn)));
     gl.enable(gl.SCISSOR_TEST);

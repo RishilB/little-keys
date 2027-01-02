@@ -1,7 +1,7 @@
-import { STOPS, type StopId } from '../../data/space';
+import { STOPS, type MoonId, type StopId } from '../../data/space';
 import type { Vec } from '../arrival/clay';
 import { AHEAD, clamp, ease, journey, journeyTime, mix, type Moment } from './journey';
-import { Planets, SUN, newPose, type Pose } from './planets';
+import { Planets, SUN, newPose, type Ball, type Pose, type Stand } from './planets';
 import { Ship, dot, program, unit, type Program } from './ship';
 import { picture } from './skins';
 
@@ -43,6 +43,18 @@ export function radiusIn(w: number, h: number, stop: StopId): number {
   return Math.max(r, 34);
 }
 
+/** Close to a moon, in a room of this size: the moon in front, and its planet large behind it. */
+export function closeUp(w: number, h: number, stop: StopId): { moon: Spot; planet: Spot } {
+  const r = radiusIn(w, h, stop);
+  if (fills()) {
+    return {
+      moon: { x: w * 0.44, y: h * 0.57, r: Math.min(w * 0.34, h * 0.42) },
+      planet: { x: w * 0.84, y: h * 0.12, r: r * (stop === 'saturn' ? 1.3 : 1.25) },
+    };
+  }
+  return { moon: { x: w * 0.42, y: h * 0.57, r: Math.min(w * 0.32, h * 0.37, 260) }, planet: { x: w * 0.78, y: h * 0.2, r: r * 1.15 } };
+}
+
 /** The rocket's circle, in planets, and how it leans: round Saturn it goes over the rings rather than through them. */
 const CIRCLE = 1.3;
 const LEAN: Partial<Record<StopId, [roll: number, tip: number]>> = { saturn: [1.22, 0.32], uranus: [0.12, 0.42] };
@@ -55,6 +67,11 @@ const DOOR: [number, number] = [0.12 * Math.PI, 0.62 * Math.PI];
 /** Where it is on its circle when it has arrived. */
 const MET = 0.74 * Math.PI;
 const ZOOM_S = 1;
+const MOON_S = 1.5;
+/** Behind the moon, so that the rocket comes out from there soon after we arrive. */
+const HIDDEN = -1.5;
+/** How much softer and darker the planet behind a moon is. */
+const BEHIND = { soft: 2.2, dim: 0.5 };
 /** Calm: one picture fades into the other. */
 const FADE_S = 0.8;
 const PARKED = 0.32 * Math.PI;
@@ -115,6 +132,7 @@ type Doing =
   | { name: 'map' }
   | { name: 'rest' }
   | { name: 'zoom'; out: boolean; at: number; waited: number; spot: Spot; done: () => void }
+  | { name: 'moon'; moon: MoonId; from: () => Spot | null; spot: Spot; k: number; out: boolean; done: (() => void) | null }
   | { name: 'fly'; to: StopId; passes: StopId[]; off: boolean; s: number; waited: number; ask?: () => void; asking: boolean; arrived: () => void; begun: number }
   | { name: 'fade'; to: StopId; at: number; ask?: () => void; asking: boolean; arrived: () => void };
 
@@ -151,10 +169,12 @@ export class SpaceWindow {
   private boxes = new Map<StopId, Box>();
   private lastBox: Box | null = null;
   private shown = new Map<StopId, Spot>();
-  private poses = new Map<StopId, Pose>();
+  private poses = new Map<Ball, Pose>();
   /** Whoever plays with a planet moves it; otherwise it only drifts. */
-  private played: StopId | null = null;
+  private played: Ball | null = null;
   private round = PARKED;
+  /** The same, round a moon. */
+  private moonRound = 0;
   private speed = ROUND;
   private burn = 0;
   /** Full turns of the sky, in pictures. */
@@ -234,12 +254,12 @@ export class SpaceWindow {
     this.lastBox = box;
   }
 
-  poseOf(stop: StopId): Pose {
+  poseOf(stop: Ball): Pose {
     if (!this.poses.has(stop)) this.poses.set(stop, newPose(stop));
     return this.poses.get(stop)!;
   }
 
-  play(stop: StopId | null): void {
+  play(stop: Ball | null): void {
     this.played = stop;
   }
 
@@ -250,10 +270,10 @@ export class SpaceWindow {
     return this.doing.name === 'rest' ? this.stop : null;
   }
 
-  isReady(stop: StopId): boolean {
+  isReady(stop: Ball): boolean {
     return this.planets.isDressed(stop);
   }
-  prepare(stop: StopId): Promise<void> {
+  prepare(stop: Ball): Promise<void> {
     return this.planets.dress(stop);
   }
 
@@ -290,6 +310,20 @@ export class SpaceWindow {
     this.doing = { name: 'fly', to, passes, off: false, s: 0, waited: 0, ask, asking: false, arrived, begun: this.turned };
   }
 
+  /** Closer, to one of its moons. `from` says where that is on the screen. */
+  toMoon(moon: MoonId, from: () => Spot | null, done: () => void): void {
+    const spot = from();
+    if (this.doing.name !== 'rest' || !spot) return done();
+    this.poses.delete(moon);
+    this.moonRound = HIDDEN;
+    this.doing = { name: 'moon', moon, from, spot, k: 0, out: false, done };
+  }
+  leaveMoon(done: () => void): void {
+    if (this.doing.name !== 'moon') return done();
+    this.doing.out = true;
+    this.doing.done = done;
+  }
+
   goOn(): void {
     if (this.doing.name === 'fly' || this.doing.name === 'fade') this.doing.asking = false;
   }
@@ -301,7 +335,8 @@ export class SpaceWindow {
   /** A tap on the rocket makes it dash round. */
   tapRocket(x: number, y: number): boolean {
     const c = this.craft;
-    if (this.doing.name !== 'rest' || !c || c.behind || Math.hypot(x - c.x, y - c.y) > Math.max(34, c.long * 0.55)) return false;
+    const { doing } = this;
+    if (!(doing.name === 'rest' || (doing.name === 'moon' && !doing.done)) || !c || c.behind || Math.hypot(x - c.x, y - c.y) > Math.max(34, c.long * 0.55)) return false;
     this.speed = this.calm ? ROUND : 4.6;
     this.burn = 1;
     return true;
@@ -348,15 +383,15 @@ export class SpaceWindow {
   }
 
   /** The rocket on its circle round a planet. */
-  private circling(stop: StopId, { x, y, r }: Spot, whole: number): Craft {
-    const [usual, tip] = LEAN[stop] ?? USUAL;
+  private circling(stop: Ball, { x, y, r }: Spot, whole: number, wide = this.boxes.get(stop as StopId)?.w ?? this.w, round = this.round): Craft {
+    const [usual, tip] = LEAN[stop as StopId] ?? USUAL;
     const big = fills();
     const roll = usual - (big && stop === 'saturn' ? LEANS_ON : 0);
     // Closer in where the planet nearly fills the screen, so that it stays in sight.
-    const wide = this.boxes.get(stop)?.w ?? this.w;
-    const reach = big && stop !== 'saturn' ? clamp((wide / 2 - 30) / whole, 1.05, CIRCLE) : CIRCLE;
+    const moon = round !== this.round;
+    const reach = moon || (big && stop !== 'saturn') ? clamp((wide / 2 - (big ? 30 : 56)) / whole, 1.05, CIRCLE) : CIRCLE;
     const lean = (a: number, b: number, c: number): Vec => [a * Math.cos(roll) - b * Math.sin(roll), a * Math.sin(roll) + b * Math.cos(roll), c];
-    const [s, c] = [Math.sin(this.round), Math.cos(this.round)];
+    const [s, c] = [Math.sin(round), Math.cos(round)];
     const at = lean(-c * reach, -s * Math.sin(tip) * reach, s * Math.cos(tip) * reach);
     const nose = lean(s, -c * Math.sin(tip), c * Math.cos(tip));
     const near = 1 / (1 - at[2] * 0.1);
@@ -371,7 +406,7 @@ export class SpaceWindow {
   private draw(dt: number): void {
     const { doing, gl } = this;
     for (const [stop, p] of this.poses) {
-      if (stop === this.played && doing.name === 'rest') continue;
+      if (stop === this.played && (doing.name === 'rest' || doing.name === 'moon')) continue;
       p.turn += this.calm ? 0 : DRIFT * dt;
       p.play *= Math.exp(-dt * 1.5);
     }
@@ -381,8 +416,9 @@ export class SpaceWindow {
     if (!this.calm && !(doing.name === 'fly' && doing.off)) {
       if (!leaving) this.speed = mix(this.speed, ROUND, 1 - Math.exp(-dt * 0.9));
       this.round = (this.round + this.speed * dt) % (Math.PI * 2);
+      this.moonRound += this.speed * dt;
     }
-    if (doing.name === 'rest' || doing.name === 'zoom') this.burn *= Math.exp(-dt * 1.4);
+    if (doing.name === 'rest' || doing.name === 'zoom' || doing.name === 'moon') this.burn *= Math.exp(-dt * 1.4);
 
     this.leaning = doing.name === 'zoom' ? ease(clamp(doing.out ? 1 - doing.at : doing.at)) : 1;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
@@ -390,6 +426,7 @@ export class SpaceWindow {
 
     if (doing.name === 'map') return this.paintSky();
     if (doing.name === 'fly') return this.flying(doing, dt);
+    if (doing.name === 'moon') return this.nearMoon(doing, dt);
 
     if (doing.name === 'rest') {
       const spot = this.spotOf(this.stop, dt);
@@ -443,6 +480,57 @@ export class SpaceWindow {
     this.doing = { name: 'rest' };
     doing.arrived();
   }
+
+  /** Gliding up to a moon, resting there, or gliding back. */
+  private nearMoon(doing: Extract<Doing, { name: 'moon' }>, dt: number): void {
+    const { calm, stop } = this;
+    doing.k = clamp(doing.k + ((doing.out ? -1 : 1) * dt) / (calm ? FADE_S : MOON_S));
+    const { k } = doing;
+    const e = calm ? Number(k > 0.5) : ease(k);
+    const fade = calm ? Math.abs(k * 2 - 1) : 1;
+
+    const rest = this.spotOf(stop, dt);
+    const box = this.boxes.get(stop) ?? { x: 0, y: 0, w: this.w, h: this.h };
+    const close = closeUp(box.w, box.h, stop);
+    if (k < 1) doing.spot = doing.from() ?? doing.spot;
+    const between = (a: Spot, b: Spot): Spot => ({ x: mix(a.x, box.x + b.x, e), y: mix(a.y, box.y + b.y, e), r: a.r * (b.r / a.r) ** e });
+    const planet = between(rest, close.planet);
+    const moon = between(doing.spot, close.moon);
+
+    if (doing.out) {
+      // Turns back to how it looked from further away.
+      const pose = this.poseOf(doing.moon);
+      const back = 1 - Math.exp(-dt * 5);
+      pose.turn -= Math.sin(pose.turn) * back;
+      pose.nod -= pose.nod * back;
+      if (e < 0.06) pose.turn = pose.nod = 0;
+    }
+
+    this.aside = calm ? 0 : e * 0.05;
+    this.paintSky();
+    // The rocket stays behind with the planet, and then is there again, coming round the moon.
+    const far = this.circling(stop, planet, rest.r);
+    const near = this.circling(doing.moon, moon, close.moon.r, close.moon.x * 2, this.moonRound);
+    const [farFade, nearFade] = [clamp(1 - e / 0.4) * fade, clamp((e - 0.45) / 0.3) * fade];
+    if (far.behind && farFade > 0) this.paintShip(far, farFade);
+    this.paintPlanet(stop, planet, fade, { soft: BEHIND.soft * e, dim: mix(1, BEHIND.dim, e) });
+    if (!far.behind && farFade > 0) this.paintShip(far, farFade);
+    if (near.behind && nearFade > 0) this.paintShip(near, nearFade);
+    this.paintBall(doing.moon, moon, fade, this.poseOf(doing.moon));
+    if (!near.behind && nearFade > 0) this.paintShip(near, nearFade);
+    this.craft = e > 0.5 ? near : far;
+
+    if (!doing.done || k !== Number(!doing.out)) return;
+    const { done } = doing;
+    doing.done = null;
+    if (doing.out) {
+      this.aside = 0;
+      this.doing = { name: 'rest' };
+    }
+    done();
+  }
+  /** The sky moves a little too as we get closer. */
+  private aside = 0;
 
   /** One moment of the flight. */
   private flying(doing: Extract<Doing, { name: 'fly' }>, dt: number): void {
@@ -594,7 +682,7 @@ export class SpaceWindow {
     gl.bindTexture(gl.TEXTURE_2D, this.sky);
     gl.uniform1i(backdrop.at('sky'), 0);
     gl.uniform2f(backdrop.at('screen'), this.canvas.width, this.canvas.height);
-    gl.uniform1f(backdrop.at('shift'), this.turned % 2);
+    gl.uniform1f(backdrop.at('shift'), (this.turned + this.aside) % 2);
     this.planets.cover();
   }
 
@@ -614,10 +702,14 @@ export class SpaceWindow {
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  private paintPlanet(stop: StopId, { x, y, r }: Spot, fade: number): void {
+  private paintPlanet(stop: StopId, spot: Spot, fade: number, stand?: Stand): void {
     const pose = this.poseOf(stop);
     const roll = stop === 'saturn' && fills() ? pose.roll - LEANS_ON * this.leaning : pose.roll;
-    this.planets.draw(stop, { ...pose, roll }, x * this.sharp, (this.h - y) * this.sharp, r * this.sharp, fade, this.time);
+    this.paintBall(stop, spot, fade, { ...pose, roll }, stand);
+  }
+
+  private paintBall(ball: Ball, { x, y, r }: Spot, fade: number, pose: Pose, stand?: Stand): void {
+    this.planets.draw(ball, pose, x * this.sharp, (this.h - y) * this.sharp, r * this.sharp, fade, this.time, stand);
   }
 
   /** Too small to see as a ball, a planet shines like a star. */

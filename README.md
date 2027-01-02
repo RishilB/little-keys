@@ -28,8 +28,9 @@ npm run build    # typecheck + production build in dist/
   words are our own.
 - **Animal Band** – tap an animal and it joins in on the beat: drums, trumpet, bass, piano, flute and
   shakers. Tap it again to stop. Nine traditional songs, and lights that ring in tune.
-- **Rocket Ride** – fly from the Sun to Neptune, spin each planet, set off its surprise and tap its moons. From four there
-  are facts read aloud and picture questions.
+- **Rocket Ride** – fly from the Sun to Neptune, spin each planet and set off its surprise. Tap a moon to glide up
+  to it, with its planet behind, and spin that too. From four there are facts read aloud, six for every stop and three
+  or four for every moon, and picture questions.
 - **Bedtime** – get three sleepy friends ready, one at a time: rub off the mud and pop the bubbles, brush their
   teeth, pick a cuddly toy, pull up the blanket and turn off the lamp. One of them always pops back up for a drink,
   a hug, a sock or a story. Every night brings different friends. The stars play notes, the moon yawns, and sleepers

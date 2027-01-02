@@ -351,21 +351,70 @@
   transform: translate(calc(-50% + var(--aside, 0px)), calc(-100% - var(--gap)));
 }
 
-/* Little lumps, not balls. */
-.is-phobos {
-  filter: sepia(0.5) brightness(0.8);
-  scale: 1.12 0.82;
-  rotate: -20deg;
+/* Close to a moon the others wait out of sight, and the window draws the one that was tapped. */
+.by-moon .planet-moon {
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.2s, visibility 0.2s;
 }
 
-.is-deimos {
-  filter: sepia(0.45) brightness(0.95);
-  scale: 1.1 0.86;
-  rotate: 25deg;
+.by-moon .chosen {
+  transition: none;
 }
 
-.is-titania {
-  filter: saturate(0.4) brightness(1.7);
+.near .planet-rover {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* The names come back gently. */
+.planet-moon .moon-name {
+  animation: moon-name-in 0.3s ease-out;
+}
+
+.by-moon .moon-name {
+  animation: none;
+}
+
+@keyframes moon-name-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Once, to say that they can be tapped. */
+.here .moon-spot {
+  animation: moon-nod 0.9s 5s ease-in-out 2;
+}
+
+@keyframes moon-nod {
+  50% {
+    scale: 1.35;
+  }
+}
+
+/* Only where there is no window to draw in. */
+.moon-drawn {
+  position: absolute;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  animation: moon-near 0.9s cubic-bezier(0.3, 0.6, 0.3, 1) backwards;
+}
+
+.plain .planet-drawn {
+  transition: left 0.9s ease, top 0.9s ease, width 0.9s ease, height 0.9s ease, filter 0.9s;
+}
+
+.near .planet-drawn {
+  filter: brightness(0.6) blur(2px);
+}
+
+@keyframes moon-near {
+  from {
+    opacity: 0;
+    scale: 0.12;
+  }
 }
 
 .planet-rover {
@@ -618,6 +667,16 @@
   flex: none;
 }
 
+.zoom-out {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.4;
+  stroke-linecap: round;
+}
+
 /* On phones, and tablets held upright, the planet is the picture. The words are a caption over space. */
 @media (orientation: portrait), (max-height: 500px) {
   .fact-card {
@@ -651,6 +710,12 @@
     min-height: 0;
     font-size: clamp(1.06rem, 4.7vw, 1.5rem);
     line-height: 1.22;
+  }
+}
+
+@media (max-width: 350px) {
+  .fact-card p {
+    font-size: 0.97rem;
   }
 }
 
@@ -956,6 +1021,6 @@
 
 /* ---------- Calm ---------- */
 
-[data-motion='reduced'] :is(.stop-name, .fact-card, .fact-picture, .rocket-flame, .ask-planet, .ask-choice, .planet-hint) {
+[data-motion='reduced'] :is(.stop-name, .fact-card, .fact-picture, .rocket-flame, .ask-planet, .ask-choice, .planet-hint, .moon-spot, .moon-drawn) {
   animation: none;
 }

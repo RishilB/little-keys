@@ -3,7 +3,7 @@ import { roomOf, type Moon, type Stop } from '../../data/space';
 import { sfx } from '../../lib/sfx';
 import { newPose } from './planets';
 import { picture } from './skins';
-import { LEANS_ON, fills, radiusIn, type SpaceWindow } from './spaceWindow';
+import { LEANS_ON, closeUp, fills, radiusIn, type SpaceWindow, type Spot } from './spaceWindow';
 
 interface Props {
   stop: Stop;
@@ -15,7 +15,13 @@ interface Props {
   /** Nothing has been touched yet, so show where to. */
   hint: boolean;
   onTouch: () => void;
-  onMoon: (moon: Moon) => void;
+  /** The moon we are close to; `near` stays false on the way back. */
+  moon: Moon | null;
+  near: boolean;
+  /** A tap on a moon. `where` finds it on the screen from then on. */
+  onMoon: (moon: Moon, where: () => Spot | null) => void;
+  /** A tap on the planet behind a moon. */
+  onBack: () => void;
   /** All the clouds of Venus have been rubbed away. */
   onClear: () => void;
 }
@@ -42,23 +48,26 @@ interface Size {
   rx: number;
   ry: number;
   moon: number;
+  /** Where both are, close to a moon. */
+  close: ReturnType<typeof closeUp>;
 }
 
 /** The planet, and a path for the moons where they and their names are clear of it. */
 export function fit(w: number, h: number, stop: Stop): Size {
   const r = radiusIn(w, h, stop.id);
+  const close = closeUp(w, h, stop.id);
   if (fills()) {
     // Close round the planet, and partly in front of it where there is no room beside it.
     const moon = clamp(r * 0.16, 12, 28);
-    return { x: w / 2, y: h / 2, r, moon, ry: Math.min(r + moon + 5, Math.max(h / 2 - moon - 26, r * 0.8)), rx: Math.min(w / 2 - moon - 8, r * (stop.id === 'saturn' ? 1.5 : 1) + moon + 24) };
+    return { x: w / 2, y: h / 2, r, moon, close, ry: Math.min(r + moon + 5, Math.max(h / 2 - moon - 26, r * 0.8)), rx: Math.min(w / 2 - moon - 8, r * (stop.id === 'saturn' ? 1.5 : 1) + moon + 24) };
   }
   const moon = clamp(r * 0.17, 10, 30);
   const ry = Math.max(h / 2 - moon - 24, r + moon);
-  return { x: w / 2, y: h / 2, r, moon, ry, rx: Math.min(w / 2 - 52, Math.max(ry * 1.25, r * (stop.id === 'saturn' ? 2.6 : 1.7))) };
+  return { x: w / 2, y: h / 2, r, moon, close, ry, rx: Math.min(w / 2 - 52, Math.max(ry * 1.25, r * (stop.id === 'saturn' ? 2.6 : 1.7))) };
 }
 
 /** The planet to spin and play with, and its moons going round. */
-export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear }: Props) {
+export function Planet({ stop, calm, scene, here, hint, onTouch, moon, near, onMoon, onBack, onClear }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const rover = useRef<HTMLImageElement>(null);
   const moons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -67,8 +76,8 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
   const [size, setSize] = useState<Size | null>(null);
   const live = !!scene?.isReady(stop.id);
   const [gusts, setGusts] = useState(0);
-  const now = useRef({ size, calm, here, onClear });
-  now.current = { size, calm, here, onClear };
+  const now = useRef({ size, calm, here, moon, onClear });
+  now.current = { size, calm, here, moon, onClear };
   const pose = useRef(newPose(stop.id));
   const moving = useRef({ speed: 0, held: false, rollTo: 0, sunTo: 0, since: -99, clear: 0, rubbed: -99, cleared: false, drive: -99, way: 1 });
   const clock = useRef(0);
@@ -91,13 +100,16 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
     return () => seen.disconnect();
   }, [stop, scene]);
 
-  // From now on it turns as the child likes.
+  // From now on it turns as the child likes, or the moon does.
+  const spun = useRef(pose.current);
   useEffect(() => {
+    moving.current.speed = 0;
     if (!here || !scene) return;
     pose.current = scene.poseOf(stop.id);
-    scene.play(stop.id);
+    spun.current = near && moon ? scene.poseOf(moon.id) : pose.current;
+    scene.play(near && moon ? moon.id : moon ? null : stop.id);
     return () => scene.play(null);
-  }, [here, scene, stop]);
+  }, [here, scene, stop, moon, near]);
 
   useEffect(() => {
     let frame = 0;
@@ -110,13 +122,14 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
       const t = (clock.current += dt);
       const p = pose.current;
       const m = moving.current;
-      const { size: s, calm: quiet, here: arrived } = now.current;
+      const { size: s, calm: quiet, here: arrived, moon: close } = now.current;
       if (!s) return;
 
       if (arrived && !m.held) {
-        p.turn += (m.speed + (quiet ? 0 : DRIFT)) * dt;
+        const ball = spun.current;
+        ball.turn += (m.speed + (quiet ? 0 : DRIFT)) * dt;
         m.speed *= Math.exp(-dt * 1.3);
-        p.nod *= Math.exp(-dt * 0.8);
+        ball.nod *= Math.exp(-dt * 0.8);
       }
       p.roll += (m.rollTo - p.roll) * (1 - Math.exp(-dt * 3.4));
       p.sun += (m.sunTo - p.sun) * (1 - Math.exp(-dt * 1.7));
@@ -131,7 +144,7 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
         p.play += (m.clear - p.play) * (1 - Math.exp(-dt * 6));
       }
 
-      if (arrived && !quiet) gone.current += dt * 0.13;
+      if (arrived && !quiet && !close) gone.current += dt * 0.13;
       moons.current.forEach((el, i) => {
         if (!el) return;
         const a = -0.75 + (i / stop.moons.length) * Math.PI * 2 + gone.current;
@@ -158,6 +171,11 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
   const poke = () => {
     const m = moving.current;
     const t = clock.current;
+    if (near) {
+      m.speed += 5;
+      sfx.gust();
+      return;
+    }
     switch (stop.id) {
       case 'sun':
         if (t - m.since < LASTS.sun) return;
@@ -214,6 +232,7 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
   /** On the planet, with a little room for small fingers, or on its rings. */
   const isOn = (x: number, y: number) => {
     if (!size) return false;
+    if (moon) return near && Math.hypot(x - size.close.moon.x, y - size.close.moon.y) < size.close.moon.r * 1.1;
     const [dx, dy] = [x - size.x, y - size.y];
     if (Math.hypot(dx, dy) < size.r * 1.12) return true;
     if (stop.id !== 'saturn') return false;
@@ -240,7 +259,9 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
     const [x, y] = spot(e);
     if (finger.current) return;
     if (!isOn(x, y)) {
-      tapRocket(x, y);
+      if (tapRocket(x, y) || !near || !size) return;
+      const { planet } = size.close;
+      if (Math.hypot(x - planet.x, y - planet.y) < planet.r) onBack();
       return;
     }
     box.current!.setPointerCapture(e.pointerId);
@@ -257,9 +278,10 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
     f.moved ||= Math.hypot(x - f.fromX, y - f.fromY) > TAP_PX;
     if (!f.moved) return;
     const m = moving.current;
-    pose.current.turn += dx / size.r;
-    pose.current.nod = clamp(pose.current.nod + dy / size.r / 1.6, -0.6, 0.6);
-    m.speed = m.speed * 0.7 + clamp(dx / size.r / 0.016, -12, 12) * 0.3;
+    const r = near ? size.close.moon.r : size.r;
+    spun.current.turn += dx / r;
+    spun.current.nod = clamp(spun.current.nod + dy / r / 1.6, -0.6, 0.6);
+    m.speed = m.speed * 0.7 + clamp(dx / r / 0.016, -12, 12) * 0.3;
     if (stop.id === 'venus') {
       sfx.rub('sponge');
       rub(Math.hypot(dx, dy) / size.r / 5);
@@ -276,13 +298,26 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
     poke();
   };
 
-  const across = size ? size.r * 2 * roomOf(stop.id) : 0;
-  const place: CSSProperties = size ? { left: size.x, top: size.y, width: across, height: across } : { opacity: 0 };
+  /** Where a moon is on the glass, for as long as it is on this screen. */
+  const whereIs = (i: number, { size: beside }: Moon) => (): Spot | null => {
+    const spot = moons.current[i]?.firstElementChild;
+    const stage = spot?.closest('.space-stage');
+    const s = now.current.size;
+    if (!spot || !stage || !s) return null;
+    const [me, all] = [spot.getBoundingClientRect(), stage.getBoundingClientRect()];
+    return { x: me.left + me.width / 2 - all.left, y: me.top + me.height / 2 - all.top, r: s.moon * beside };
+  };
+
+  const put = ({ x, y, r }: Spot, room: number): CSSProperties => ({ left: x, top: y, width: r * 2 * room, height: r * 2 * room });
+  const place: CSSProperties = size ? put(near ? size.close.planet : size, roomOf(stop.id)) : { opacity: 0 };
+  /** Without the window, or its surface, a moon is a picture too. */
+  const pictured = moon && near && size && !scene?.isReady(moon.id);
   return (
-    <div className={`space-planet of-${stop.id}`} ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+    <div className={`space-planet of-${stop.id}${moon ? ` by-moon${near ? ' near' : ''}` : ''}`} ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {!live && <img className="planet-drawn" src={picture(stop.id)} alt="" style={stop.id === 'saturn' && fills() ? { ...place, transform: `translate(-50%, -50%) rotate(${LEANS_ON}rad)` } : place} draggable={false} />}
+      {pictured && <img className="moon-drawn" src={picture(moon.id)} alt="" style={put(size.close.moon, roomOf(moon.id))} draggable={false} />}
       {/* For anyone without a finger or a mouse. */}
-      <button type="button" className="planet-play" aria-label={stop.play} style={size ? { left: size.x, top: size.y, width: size.r * 2, height: size.r * 2 } : undefined}
+      <button type="button" className="planet-play" aria-label={near && moon ? `Spin ${moon.name}` : stop.play} style={size ? put(near ? size.close.moon : size, 1) : undefined}
         onClick={(e) => {
           if (e.detail) return;
           onTouch();
@@ -296,12 +331,12 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
         </span>
       )}
       {size &&
-        stop.moons.map((moon, i) => (
-          <button key={moon.id} type="button" className="planet-moon" ref={(el) => void (moons.current[i] = el)} onPointerDown={(e) => e.stopPropagation()} onClick={() => onMoon(moon)}>
+        stop.moons.map((m, i) => (
+          <button key={m.id} type="button" className={`planet-moon${m === moon ? ' chosen' : ''}`} ref={(el) => void (moons.current[i] = el)} onPointerDown={(e) => e.stopPropagation()} onClick={() => onMoon(m, whereIs(i, m))}>
             <span className="moon-spot">
-              <img className={`is-${moon.id}`} src={picture(moon.picture)} alt="" draggable={false} style={{ width: size.moon * moon.size * 2 * 1.3 }} />
+              <img src={picture(m.id)} alt="" draggable={false} style={{ width: size.moon * m.size * 2 * roomOf(m.id) }} />
             </span>
-            <span className="moon-name" style={{ '--gap': `${size.moon * moon.size + 2}px` } as CSSProperties}>{moon.name}</span>
+            <span className="moon-name" style={{ '--gap': `${size.moon * m.size + 2}px` } as CSSProperties}>{m.name}</span>
           </button>
         ))}
       {hint && size && <span className={`planet-hint${stop.id === 'mercury' || stop.id === 'venus' ? ' rub' : ''}`} aria-hidden="true" style={{ left: size.x, top: size.y + size.r * 0.25 }} />}
