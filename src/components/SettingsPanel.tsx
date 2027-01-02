@@ -20,10 +20,11 @@ interface Props {
   onClose: () => void;
   onAddChild: () => void;
   onEditChild: (id: string) => void;
+  onTour: () => void;
 }
 
 /** For grown-ups: a short menu, with one thing on each page behind it. */
-export function SettingsPanel({ startAt, onClose, onAddChild, onEditChild }: Props) {
+export function SettingsPanel({ startAt, onClose, onAddChild, onEditChild, onTour }: Props) {
   const { family } = useApp();
   const [page, setPage] = useState<SettingsPage | null>(startAt ?? null);
   /** Stays the same from page to page. */
@@ -101,6 +102,9 @@ export function SettingsPanel({ startAt, onClose, onAddChild, onEditChild }: Pro
                 </li>
               ))}
             </ul>
+            <button type="button" className="btn btn-soft tour-again" onClick={onTour}>
+              <Icon name="play" size={18} /> Show me around
+            </button>
             <p className="privacy-note">Profiles, settings, playtime and family recordings are saved only on this device. Nothing is sent anywhere.</p>
           </>
         )}

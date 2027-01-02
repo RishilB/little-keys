@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Arrival } from './components/arrival/Arrival';
 import { Gate } from './components/Gate';
 import { LastGame } from './components/LastGame';
@@ -6,10 +6,13 @@ import { MoreTime } from './components/MoreTime';
 import { PlaytimeOver } from './components/PlaytimeOver';
 import { Sky } from './components/Sky';
 import { SettingsPanel, type SettingsPage } from './components/SettingsPanel';
+import { Tour } from './components/Tour';
 import type { ActivityId } from './data/activities';
 import type { ContentId } from './data/characters';
 import { phrases } from './data/phrases';
+import { tourFor } from './data/tour';
 import { usePlayClock } from './hooks/usePlayClock';
+import { installWay } from './lib/install';
 import { narrator } from './lib/narrator';
 import { playTime } from './lib/playTime';
 import type { SequenceMode } from './lib/sequence';
@@ -80,7 +83,12 @@ export default function App() {
   const [settingsPage, setSettingsPage] = useState<SettingsPage>();
   /** Shows where the grown-ups' menu is, on the first home screen of a visit. */
   const [tip, setTip] = useState(tips.due);
-  const tipSeen = !arrival && tip && screen.name === 'home';
+  /** How far a new grown-up has got in the tour. */
+  const [tourAt, setTourAt] = useState<number | null>(null);
+  const touring = tourAt !== null;
+  const tour = useMemo(() => (touring && profile ? tourFor(profile, installWay() === 'installed') : null), [touring, profile]);
+  const tourPage = tour?.[tourAt!].page;
+  const tipSeen = !arrival && !touring && tip && screen.name === 'home';
   /** What to do once a grown-up has answered. */
   const [gate, setGate] = useState<{ reason: string; then: () => void } | null>(null);
 
@@ -88,7 +96,7 @@ export default function App() {
   const [resting, setResting] = useState(false);
   const [lastGame, setLastGame] = useState(false);
   const [moreTime, setMoreTime] = useState(false);
-  const inputEnabled = !arrival && !settingsOpen && !gate && !moreTime;
+  const inputEnabled = !arrival && !touring && !settingsOpen && !gate && !moreTime;
   const where = activityOf(screen) ?? (screen.name === 'home' ? 'home' : null);
 
   usePlayClock({
@@ -139,11 +147,28 @@ export default function App() {
   const arrived = () => {
     if (arrival?.first) ignoreLateTaps();
     setArrival(null);
+    if (tips.tourDue() && profile) {
+      startTour();
+      return;
+    }
     // With several children, each is greeted as their picture is tapped.
     if (screen.name === 'home' && profile) narrator.greet(phrases.greeting(profile.name));
   };
 
   const goHome = useCallback(() => setScreen({ name: 'home' }), []);
+  const startTour = () => {
+    setSettingsOpen(false);
+    goHome();
+    setTourAt(0);
+  };
+  const endTour = () => {
+    // They have been shown the button, so it needs no tip as well.
+    if (tour && tourAt! >= tour.findIndex((s) => s.id === 'grownups')) readTip();
+    tips.tourDone();
+    ignoreLateTaps();
+    setTourAt(null);
+    if (profile) narrator.greet(phrases.greeting(profile.name));
+  };
   const closeGate = useCallback(() => setGate(null), []);
   const openSettings = useCallback(
     () =>
@@ -285,6 +310,7 @@ export default function App() {
           onReveal={() => setRevealed(true)}
           onChild={(child) => {
             saveChild(child);
+            tips.newFamily();
             sfx.unlock();
             goHome();
           }}
@@ -303,7 +329,14 @@ export default function App() {
           }}
         />
       )}
-      {settingsOpen && <SettingsPanel startAt={settingsPage} onClose={closeSettings} onAddChild={() => openForm()} onEditChild={openForm} />}
+      {settingsOpen && <SettingsPanel startAt={settingsPage} onClose={closeSettings} onAddChild={() => openForm()} onEditChild={openForm} onTour={startTour} />}
+      {tour && (
+        <>
+          {/* The real menu, to look at only. */}
+          {tourPage && <SettingsPanel key={tourPage} startAt={tourPage === 'menu' ? undefined : tourPage} onClose={endTour} onAddChild={endTour} onEditChild={endTour} onTour={endTour} />}
+          <Tour steps={tour} at={tourAt!} onTurn={setTourAt} onEnd={endTour} />
+        </>
+      )}
       {gate && (
         <Gate
           reason={gate.reason}

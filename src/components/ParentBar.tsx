@@ -34,7 +34,7 @@ export function ParentBar({ title, onHome, onOpenSettings, onTipRead, children }
         {children}
         <button
           type="button"
-          className="pbtn"
+          className="pbtn voice"
           aria-pressed={settings.narration}
           onClick={() => updateSettings({ narration: !settings.narration })}
           title={settings.narration ? 'Turn voice off' : 'Turn voice on'}
@@ -44,7 +44,7 @@ export function ParentBar({ title, onHome, onOpenSettings, onTipRead, children }
         </button>
         <button
           type="button"
-          className="pbtn"
+          className="pbtn sounds"
           aria-pressed={settings.sfx}
           onClick={() => updateSettings({ sfx: !settings.sfx })}
           title={settings.sfx ? 'Turn sounds off' : 'Turn sounds on'}
