@@ -44,8 +44,8 @@ The **Grown-ups** button is on every screen, always with its name. It opens a sh
 What they love, Family voices, Sound and screen, Grown-ups check, and Install as an app. A tip points it out on the
 home screen until a grown-up has answered it, for three visits at most.
 Under Games a grown-up can show, lock or hide each activity for each child. The menu and locked
-activities open after a grown-ups check: a sum, or a 4-digit PIN. A forgotten PIN can be replaced
-by a harder sum, so nobody is locked out.
+activities open after a grown-ups check: a multiplication, or a 4-digit PIN. A forgotten PIN can be replaced
+by a harder multiplication, so nobody is locked out.
 
 Each child also has, in that menu:
 

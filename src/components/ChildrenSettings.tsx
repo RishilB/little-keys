@@ -162,7 +162,7 @@ export function PlaytimePage({ child }: { child: ChildProfile }) {
   );
 }
 
-/** A sum, or the grown-up's own PIN. */
+/** A multiplication, or the grown-up's own PIN. */
 export function GateSettings() {
   const { family, setPin } = useApp();
   const [editing, setEditing] = useState(false);
@@ -181,7 +181,7 @@ export function GateSettings() {
         label="To open this menu or a locked game"
         value={editing || family.pin ? 'pin' : 'sum'}
         options={[
-          { value: 'sum', label: 'Answer a sum' },
+          { value: 'sum', label: 'Multiplication' },
           { value: 'pin', label: 'Enter my PIN' },
         ]}
         onChange={(v) => {
@@ -203,7 +203,7 @@ export function GateSettings() {
           <button type="submit" className="btn btn-primary" disabled={!isPin(draft)}>
             Save PIN
           </button>
-          <p className="setting-hint">Please don’t use your bank or phone PIN. The sum stays in use until you save.</p>
+          <p className="setting-hint">Please don’t use your bank or phone PIN. The multiplication stays in use until you save.</p>
         </form>
       ) : (
         family.pin && (

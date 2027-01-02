@@ -14,7 +14,7 @@ const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'back', '0', 'ok'];
 /** Then it closes, so a child pressing everything gets nowhere. */
 const TRIES = 3;
 
-/** "Grown-ups only": a PIN if one is set, otherwise a sum. */
+/** "Grown-ups only": a PIN if one is set, otherwise a multiplication. */
 export function Gate({ reason, onPass, onClose }: Props) {
   const { family } = useApp();
   const [forgot, setForgot] = useState(false);
@@ -114,7 +114,7 @@ export function Gate({ reason, onPass, onClose }: Props) {
               box.current?.focus();
             }}
           >
-            Forgot your PIN? Answer a harder sum
+            Forgot your PIN? Try a harder multiplication
           </button>
         )}
       </div>

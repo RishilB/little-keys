@@ -26,7 +26,7 @@ export interface Family {
   /** Who is playing now; null only when there are no children. */
   activeId: string | null;
   /**
-   * Four digits, or null to use a sum. It keeps small children out of the settings and
+   * Four digits, or null to use a multiplication. It keeps small children out of the settings and
    * protects nothing secret, so it is stored as it is.
    */
   pin: string | null;

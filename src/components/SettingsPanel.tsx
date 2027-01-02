@@ -63,7 +63,7 @@ export function SettingsPanel({ startAt, onClose, onAddChild, onEditChild, onTou
     { id: 'loves', icon: 'heart', name: `What ${only?.name ?? 'they'} ${only ? 'loves' : 'love'}`, now: 'Favourites and ideas to try' },
     { id: 'voices', icon: 'mic', name: 'Family voices', now: 'Record your own voice' },
     { id: 'sound', icon: 'speaker', name: 'Sound and screen', now: 'Voice, sounds, animations' },
-    { id: 'check', icon: 'lock', name: 'Grown-ups check', now: family.pin ? 'Opens with your PIN' : 'Opens with a sum' },
+    { id: 'check', icon: 'lock', name: 'Grown-ups check', now: family.pin ? 'Opens with your PIN' : 'Opens with multiplication' },
     { id: 'install', icon: 'download', name: 'Install as an app', now: installWay() === 'installed' ? 'Installed on this device' : 'Put it on your home screen' },
   ];
   const title = page === 'loves' ? `What ${child.name} loves` : (menu.find((m) => m.id === page)?.name ?? 'Grown-ups');
