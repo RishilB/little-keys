@@ -9,6 +9,7 @@ import '../components/wizard/wizard.css';
 import { AppAsleep } from '../components/AppAsleep';
 import { Friend } from '../components/Friend';
 import { ParentBar } from '../components/ParentBar';
+import { usePhoneBar } from '../components/Sky';
 import { Hat } from '../components/wizard/Wizards';
 import { ASKS, DREAMS, GUESTS, TOYS, planNight, type Night, type ToyId } from '../data/bedtime';
 import { SLEEPERS, type SleeperId } from '../data/buddies';
@@ -212,8 +213,11 @@ export function Bedtime({ inputEnabled, onHome, onOpenSettings, onWake }: Props)
   const lampOn = !asleep;
   const naps = useMemo(() => inBed.map((id, i) => ({ id, toy: toys[i] })), [inBed, toys]);
 
+  // The top of the wall, or the dark once the app itself is asleep.
+  usePhoneBar(dark ? '#04050d' : washing ? '#57a9b8' : '#5b6bb5');
+
   return (
-    <div className="screen bedtime-screen">
+    <div className="screen full-scene bedtime-screen">
       {!dark && <ParentBar title="Bedtime" onHome={onHome} onOpenSettings={onOpenSettings} />}
       <main className="stage bedtime-stage" style={{ '--night': level } as CSSProperties}>
         <div className={`bedroom${washing ? ' washroom' : ''}${lampOn ? '' : ' lamp-off'}${childsTurn ? ' full' : ''}`} aria-hidden={dark}>

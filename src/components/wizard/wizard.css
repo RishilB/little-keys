@@ -1,8 +1,8 @@
 /* Wizard Magic: the castle, the wizards and their spells.
    Drawings move around their own (0, 0), so joints need no transform-origin. */
 
-.wizard-stage {
-  padding: 0;
+.stage.wizard-stage {
+  padding: calc(var(--bar) + 16px) 16px 16px;
   container-type: size;
   background: linear-gradient(180deg, #120c33 0%, #33226a 48%, #6b4596 82%, #8d5aa8 100%);
 }
@@ -118,7 +118,7 @@
 /* ---------- Witches ---------- */
 
 .witch-path {
-  top: 14cqh;
+  top: calc(var(--bar) + 14cqh);
   left: 0;
   width: max(var(--u) * 17, 92px);
   transform: translate(8cqw, 0);
@@ -126,7 +126,7 @@
 }
 
 .witch-path.w1 {
-  top: 30cqh;
+  top: calc(var(--bar) + 30cqh);
   width: max(var(--u) * 14, 78px);
   transform: translate(62cqw, 0) scaleX(-1);
   animation: witch-left 25s linear -9s infinite;
@@ -134,7 +134,7 @@
 
 /* The little one darts about. */
 .witch-path.w2 {
-  top: 24cqh;
+  top: calc(var(--bar) + 24cqh);
   width: max(var(--u) * 13.5, 62px);
   transform: translate(44cqw, 0);
   animation: witch-zigzag 17s linear -12.5s infinite;
@@ -142,7 +142,7 @@
 
 /* Granny bounces along slowly, going left. */
 .witch-path.w3 {
-  top: 37cqh;
+  top: calc(var(--bar) + 37cqh);
   width: max(var(--u) * 15.5, 72px);
   transform: translate(10cqw, 0) scaleX(-1);
   animation: witch-bounce 34s linear -20s infinite;
@@ -150,7 +150,7 @@
 
 /* Drifts down from the clouds and up again. */
 .witch-path.w4 {
-  top: 0;
+  top: var(--bar);
   width: max(var(--u) * 13, 58px);
   transform: translate(84cqw, 36cqh);
   animation: witch-drift 29s ease-in-out -11s infinite;
@@ -158,7 +158,7 @@
 
 /* Rides the big waves, then is gone for a while. */
 .witch-path.w5 {
-  top: 7cqh;
+  top: calc(var(--bar) + 7cqh);
   width: max(var(--u) * 16, 84px);
   transform: translate(36cqw, 0);
   animation: witch-surf 23s linear -14s infinite;
@@ -538,7 +538,7 @@
 }
 
 .shooting-star {
-  top: 9cqh;
+  top: calc(var(--bar) + 9cqh);
   left: 12cqw;
   width: 90px;
   height: 3px;
@@ -566,7 +566,7 @@
 }
 
 .castle-moon {
-  top: 8cqh;
+  top: calc(var(--bar) + 8cqh);
   left: 64%;
   width: max(var(--u) * 25, 84px);
   overflow: visible;
@@ -616,7 +616,7 @@
 }
 
 .night-cloud {
-  top: 13cqh;
+  top: calc(var(--bar) + 13cqh);
   left: 0;
   width: calc(var(--u) * 40);
   height: calc(var(--u) * 9);
@@ -626,7 +626,7 @@
 }
 
 .night-cloud.two {
-  top: 23cqh;
+  top: calc(var(--bar) + 23cqh);
   width: calc(var(--u) * 54);
   animation-duration: 64s;
   animation-delay: -44s;
@@ -1104,7 +1104,7 @@
 }
 
 .bat {
-  top: calc(9cqh + var(--n) * 9cqh);
+  top: calc(var(--bar) + 9cqh + var(--n) * 9cqh);
   left: 0;
   width: max(var(--u) * 6 - var(--n) * 4px, 26px);
   animation: bat-fly calc(14s + var(--n) * 4s) linear calc(var(--n) * -6.3s) infinite;
@@ -2174,7 +2174,7 @@
   }
   100% {
     opacity: 0;
-    transform: translate(-10px, 98cqh);
+    transform: translate(-10px, calc(var(--bar) + 98cqh));
   }
 }
 
@@ -2278,7 +2278,7 @@
 
 .stage > .spell-shout.spell-shout {
   position: absolute;
-  top: 3cqh;
+  top: calc(var(--bar) + 3cqh);
   left: 0;
   right: 0;
   margin: 0;
@@ -2624,7 +2624,7 @@
 }
 
 .big-bubble {
-  top: var(--y);
+  top: calc(var(--bar) + var(--y));
   left: var(--x);
   width: max(var(--size), 76px);
   height: max(var(--size), 76px);
@@ -2718,7 +2718,7 @@ html[data-motion='reduced'] .big-bubble {
 }
 
 .firework {
-  top: var(--y);
+  top: calc(var(--bar) + var(--y));
   left: var(--x);
   width: 46cqmin;
   height: 46cqmin;
@@ -2789,7 +2789,7 @@ html[data-motion='reduced'] .ripple {
 }
 
 .sweet {
-  top: var(--y);
+  top: calc(var(--bar) + var(--y));
   left: var(--x);
   width: max(7cqmin, 32px);
   transform: rotate(var(--turn));
@@ -2799,7 +2799,7 @@ html[data-motion='reduced'] .ripple {
 @keyframes sweet-fall {
   0% {
     opacity: 1;
-    transform: translateY(-104cqh);
+    transform: translateY(calc(-104cqh - var(--bar)));
     animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
   }
   26% {

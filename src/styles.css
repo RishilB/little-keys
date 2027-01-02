@@ -270,6 +270,7 @@ button {
   color: #fff;
   text-shadow: 0 1px 5px rgba(40, 20, 110, 0.75);
   font-weight: 700;
+  line-height: 1.5;
   margin-left: 6px;
   white-space: nowrap;
   overflow: hidden;
@@ -348,6 +349,23 @@ button {
   .parent-bar-title {
     display: none;
   }
+}
+
+/* A scene that fills the whole screen, with the buttons floating on it. Each scene keeps its own things
+   clear of them: the height of the bar is padding, so that cqh still measures what is beneath it. */
+.full-scene {
+  --bar: calc(52px + max(10px, env(safe-area-inset-top, 0px)));
+}
+
+.full-scene > .parent-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 4;
+  pointer-events: none;
+}
+
+.full-scene > .parent-bar button {
+  pointer-events: auto;
 }
 
 /* ---------- Profile form ---------- */
@@ -613,6 +631,8 @@ input[aria-invalid='true'] {
   /* Card size follows the space the stage actually has (e.g. with the on-screen keyboard open). */
   --card: min(62vh, 80vw, 520px);
   --card: min(calc(100cqh - 140px), 86cqw, 520px);
+  /* The card's thick lower edge is a shadow, which takes up no room of its own. */
+  margin-bottom: 12px;
   position: relative;
   display: grid;
   place-items: center;
@@ -1064,11 +1084,11 @@ input[aria-invalid='true'] {
 /* Find the Key: the card and message shrink to fit the room the keys leave. */
 .with-big-keys .find-stage {
   padding: 8px;
-  gap: 8px;
+  gap: 12px;
 }
 
 .with-big-keys .target-wrap {
-  --card: min(calc(100cqh - 76px), 86cqw, 520px);
+  --card: min(calc(100cqh - 88px), 86cqw, 520px);
 }
 
 .with-big-keys .target-card {
@@ -1081,17 +1101,20 @@ input[aria-invalid='true'] {
 }
 
 .with-big-keys .feedback {
-  min-height: 60px;
+  min-height: 64px;
 }
 
 .with-big-keys .feedback-msg {
   gap: 10px;
-  font-size: 1.5rem;
+  padding: 8px 18px;
+  /* Always one line, however narrow the space beside or above the keys. */
+  font-size: min(1.5rem, calc((100cqw - 96px) / 9.4));
+  white-space: nowrap;
 }
 
 .with-big-keys .feedback-msg > :first-child:is(svg, img, .avatar) {
-  width: 56px;
-  height: 56px;
+  width: 48px;
+  height: 48px;
 }
 
 /* Sideways: the keys sit beside the picture, so both are tall enough. */

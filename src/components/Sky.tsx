@@ -10,14 +10,29 @@ const CLOUDS = [
   [88, 46, 20],
 ];
 
+const phoneBar = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+const skyColour = () => getComputedStyle(document.documentElement).getPropertyValue('--sky-top').trim();
+
+/** The phone's own bar at the top in the colour of a scene that covers the sky, for as long as it does. */
+export function usePhoneBar(colour: string) {
+  useEffect(() => {
+    const meta = phoneBar();
+    if (!meta) return;
+    meta.content = colour;
+    return () => {
+      meta.content = skyColour();
+    };
+  }, [colour]);
+}
+
 /** Behind everything: a sky with clouds and hills, in the colours of the child's theme. */
 export function Sky({ hidden }: { hidden: boolean }) {
   const { profile } = useApp();
 
   // The phone's own bar at the top takes the colour of the sky. The opening sets its own.
   useEffect(() => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    if (meta && !hidden) meta.content = getComputedStyle(document.documentElement).getPropertyValue('--sky-top').trim();
+    const meta = phoneBar();
+    if (meta && !hidden) meta.content = skyColour();
   }, [hidden, profile?.theme]);
 
   return (

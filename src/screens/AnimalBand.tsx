@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { Musician } from '../components/buddies/Musician';
 import '../components/buddies/band.css';
 import { ParentBar } from '../components/ParentBar';
+import { usePhoneBar } from '../components/Sky';
 import { PLAYERS, SONGS, type Song, type SongId } from '../data/band';
 import type { BuddyId } from '../data/buddies';
 import { phrases } from '../data/phrases';
@@ -191,8 +192,10 @@ export function AnimalBand({ inputEnabled, onHome, onOpenSettings }: Props) {
 
   const count = Object.keys(playing).length;
 
+  usePhoneBar('#3a1c58');
+
   return (
-    <div className="screen band-screen">
+    <div className="screen full-scene band-screen">
       <ParentBar title="Animal Band" onHome={onHome} onOpenSettings={onOpenSettings} />
       <main className="stage band-stage" style={{ '--beat': `${beat}ms` } as CSSProperties}>
         <div className={`band-show${count ? ' on' : ''}${count === PLAYERS.length ? ' full' : ''}`}>

@@ -5,6 +5,7 @@ import { Castle } from '../components/wizard/Castle';
 import { BREWS, Bubble, Butterflies, Cauldron, Chest, Feather, SpellIcon, Stump, Teapot } from '../components/wizard/Props';
 import { Disco, Egg, NapCloud, Rainbow, Snowfall, Snowman, Zzz } from '../components/wizard/Magic';
 import { Bouquet, FallingIngredient, RubberDuck, Surprise } from '../components/wizard/Potion';
+import { usePhoneBar } from '../components/Sky';
 import { Hat, Wizard, type Mood } from '../components/wizard/Wizards';
 import '../components/wizard/wizard.css';
 import type { SoundId } from '../data/alphabet';
@@ -240,8 +241,10 @@ export function WizardMagic({ inputEnabled, onHome, onOpenSettings }: Props) {
     onClick: () => swap(id),
   });
 
+  usePhoneBar('#120c33');
+
   return (
-    <div className="screen wizard-screen">
+    <div className="screen full-scene wizard-screen">
       <ParentBar title="Wizard Magic" onHome={onHome} onOpenSettings={onOpenSettings} />
         <main className="stage wizard-stage">
           <Castle onSound={sceneSound} />

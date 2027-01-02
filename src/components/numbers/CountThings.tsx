@@ -6,7 +6,7 @@ const STAR = Array.from({ length: 10 }, (_, i) => {
   const a = (i * 36 - 90) * (Math.PI / 180);
   const r = i % 2 ? 48 : 100;
   return `${i ? 'L' : 'M'}${(Math.cos(a) * r).toFixed(1)} ${(Math.sin(a) * r).toFixed(1)}`;
-}).join('');
+}).join('') + 'Z';
 
 const Star = () => (
   <g transform="translate(200 156)">
