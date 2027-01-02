@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { ACTIVITIES, AGE_BANDS, accessChanges, sameAccess, suggestedFor, type Access } from '../data/activities';
 import { MAX_CHILDREN, isPin, type ChildProfile } from '../lib/family';
-import { passport } from '../lib/passport';
 import { PLAY_MINUTES, playTime, type PlayMinutes } from '../lib/playTime';
 import { useApp } from '../state/AppContext';
 import { Avatar } from './Avatar';
@@ -139,7 +138,6 @@ export function PlaytimePage({ child }: { child: ChildProfile }) {
   const setMinutes = (text: string) => {
     // A new limit starts counting from now.
     playTime.forget(child.id);
-    passport.forget(child.id);
     saveChild({ ...child, minutes: Number(text) as PlayMinutes });
   };
 

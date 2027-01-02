@@ -1,17 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import { STOPS, roomOf, type StopId } from '../../data/space';
-import { Icon } from '../Icon';
 import { Rocket } from './Rocket';
 import { picture } from './skins';
 
 interface Props {
-  been: StopId[];
   /** Where the rocket is waiting. */
   from: StopId;
   /** The rocket is on its way, or on its way back. */
   busy: boolean;
   onFly: (stop: StopId) => void;
-  onPassport: () => void;
 }
 
 interface Spot {
@@ -46,13 +43,7 @@ export function plan(w: number, h: number): { spots: Record<StopId, Spot>; uprig
   return { spots, upright, name: Math.max(14, Math.min(24, (upright ? 17 : 20) * big)) };
 }
 
-const Star = () => (
-  <svg className="map-star" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.5 1.2 6.4L12 17.100l-5.700 3.100 1.200-6.400L2.800 9.300l6.400-.8z" />
-  </svg>
-);
-
-export function SpaceMap({ been, from, busy, onFly, onPassport }: Props) {
+export function SpaceMap({ from, busy, onFly }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<[number, number] | null>(null);
 
@@ -102,12 +93,6 @@ export function SpaceMap({ been, from, busy, onFly, onPassport }: Props) {
               >
                 <img src={picture(map.upright && id !== 'sun' ? `${id}-tall` : id)} alt="" draggable={false} style={{ width: wide, height: wide }} />
                 <span className="map-name" style={id === 'sun' ? { top: tap / 2 + r * 0.5 } : { top: tap / 2 + r * (id === 'uranus' ? 1.72 : id === 'saturn' ? 1.16 : 1) + 4 }}>{id === 'sun' ? 'Sun' : name}</span>
-                {been.includes(id) && (
-                  <>
-                    <Star />
-                    <span className="sr-only">You have been here</span>
-                  </>
-                )}
               </button>
             );
           })}
@@ -115,11 +100,6 @@ export function SpaceMap({ been, from, busy, onFly, onPassport }: Props) {
           <Rocket className="map-rocket" style={rocketAt()} />
         </>
       )}
-      <button type="button" className="map-passport" onClick={onPassport} disabled={busy} aria-label={`My passport: ${been.length} of ${STOPS.length}`}>
-        <Star />
-        {been.length}/{STOPS.length}
-        <Icon name="next" size={20} />
-      </button>
     </div>
   );
 }

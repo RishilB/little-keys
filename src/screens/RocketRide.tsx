@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FactCard } from '../components/space/FactCard';
-import { Passport } from '../components/space/Passport';
 import { Planet } from '../components/space/Planet';
 import { SpaceAsk } from '../components/space/SpaceAsk';
 import { SpaceMap, plan } from '../components/space/SpaceMap';
@@ -11,9 +10,8 @@ import { Icon } from '../components/Icon';
 import { ParentBar } from '../components/ParentBar';
 import { usePhoneBar } from '../components/Sky';
 import { phrases } from '../data/phrases';
-import { ASK_EVERY, STOPS, askAbout, nextStop, roomOf, stopOf, type Asked, type StopId } from '../data/space';
+import { ASK_EVERY, askAbout, nextStop, roomOf, stopOf, type Asked, type StopId } from '../data/space';
 import { narrator } from '../lib/narrator';
-import { passport } from '../lib/passport';
 import { sfx } from '../lib/sfx';
 import { useApp } from '../state/AppContext';
 
@@ -23,7 +21,7 @@ interface Props {
 }
 
 /** What is in front of the window. Between planets there is nothing: only space. */
-type Place = 'map' | 'stop' | 'passport';
+type Place = 'map' | 'stop';
 /** The words and buttons of a planet wait out of sight until the rocket is there. */
 type Phase = 'here' | 'leaving' | 'coming';
 
@@ -36,7 +34,6 @@ const PLAIN_MS = 900;
 /** A trip from the Sun to Neptune: fly there, play with it, and hear something about it. */
 export function RocketRide({ onHome, onOpenSettings }: Props) {
   const { profile, reducedMotion: calm } = useApp();
-  const child = profile?.id ?? '';
   /** Under four it is names, spinning and sounds; the facts and questions come later. */
   const older = profile?.age === '4' || profile?.age === '5to6';
   const [place, setPlace] = useState<Place>('map');
@@ -44,13 +41,10 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
   const [phase, setPhase] = useState<Phase>('coming');
   const [busy, setBusy] = useState(false);
   const [asked, setAsked] = useState<Asked | null>(null);
-  const [been, setBeen] = useState(() => passport.of(child));
   /** Where the rocket is, or was last. */
   const [last, setLast] = useState<StopId>('earth');
   const [fact, setFact] = useState(0);
   const [hint, setHint] = useState(false);
-  /** The passport has just been filled. */
-  const [filled, setFilled] = useState(false);
   const touched = useRef(false);
   const sinceAsked = useRef<StopId[]>([]);
   const already = useRef<string[]>([]);
@@ -143,9 +137,6 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
   };
 
   const land = (id: StopId) => {
-    const now = passport.stamp(child, id);
-    setFilled(now.length === STOPS.length && been.length < STOPS.length);
-    setBeen(now);
     setLast(id);
     setFact(0);
     setHint(false);
@@ -201,9 +192,8 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
       later(LEAVE_MS, coming);
       return;
     }
-    // Out of the map, or from the passport: first to where the rocket is.
+    // Out of the map: first to where the rocket is.
     coming();
-    if (place === 'passport') setPlace('stop');
     scene.zoomIn(last, spotOf(last), () => {
       setPlace('stop');
       go();
@@ -239,12 +229,6 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
     });
   };
 
-  const toPassport = () => {
-    narrator.cancel();
-    setFilled(false);
-    setPlace('passport');
-  };
-
   // Above the scene, and the same colour as the top of it.
   usePhoneBar('#151829');
 
@@ -258,7 +242,7 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
         <div className="space-glass" ref={glass} aria-hidden="true" />
         {place === 'map' && (
           <div ref={showMap} className="map-zoom">
-            <SpaceMap been={been} from={last} busy={busy} onFly={flyTo} onPassport={toPassport} />
+            <SpaceMap from={last} busy={busy} onFly={flyTo} />
           </div>
         )}
         {stop && (place === 'stop' || busy) && (
@@ -294,23 +278,21 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
               />
             )}
             <div className="stop-row">
-              <button type="button" className="stop-map" onClick={toMap} aria-label="All the planets">
-                <svg viewBox="0 0 32 32" aria-hidden="true">
-                  <circle cx="16" cy="16" r="13" />
-                  <circle cx="16" cy="16" r="7.500" />
-                  <circle className="sun" cx="16" cy="16" r="3.600" />
-                  <circle className="dot" cx="23" cy="13.300" r="2.400" />
-                  <circle className="dot" cx="5.500" cy="23.500" r="2.800" />
-                </svg>
-              </button>
-              {filled || !next ? (
-                <button
-                  type="button"
-                  className="btn btn-primary space-go"
-                  onClick={toPassport}
-                >
-                  My passport
-                  <Icon name="next" size={26} />
+              {next && (
+                <button type="button" className="stop-map" onClick={toMap} aria-label="All the planets">
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <circle cx="16" cy="16" r="13" />
+                    <circle cx="16" cy="16" r="7.500" />
+                    <circle className="sun" cx="16" cy="16" r="3.600" />
+                    <circle className="dot" cx="23" cy="13.300" r="2.400" />
+                    <circle className="dot" cx="5.500" cy="23.500" r="2.800" />
+                  </svg>
+                </button>
+              )}
+              {!next ? (
+                <button type="button" className="btn btn-primary space-go" onClick={toMap}>
+                  <Icon name="back" size={26} />
+                  All the planets
                 </button>
               ) : (
                 <button type="button" className="btn btn-primary space-go" onClick={() => flyTo(next)}>
@@ -322,7 +304,6 @@ export function RocketRide({ onHome, onOpenSettings }: Props) {
           </div>
         )}
         {asked && <SpaceAsk key={asked.id} asked={asked} calm={calm} onDone={goOn} />}
-        {place === 'passport' && <Passport name={profile?.name ?? ''} been={been} calm={calm} onFly={flyTo} onBack={toMap} />}
       </main>
     </div>
   );

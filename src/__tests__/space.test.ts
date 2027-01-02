@@ -1,9 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { ACTIVITIES, FIRST_GAMES, suggestedFor } from '../data/activities';
 import { allLines, phrases } from '../data/phrases';
-import { QUESTIONS, STOPS, askAbout, nextStop, type StopId } from '../data/space';
+import { QUESTIONS, STOPS, askAbout, nextStop } from '../data/space';
 import { readFamily } from '../lib/family';
-import { passport } from '../lib/passport';
 
 const files = Object.keys(import.meta.glob('/public/space/*.webp'));
 const order = STOPS.map((s) => s.id);
@@ -30,7 +29,7 @@ describe('the trip', () => {
       expect(said.get(id) ?? text, id).toBe(text);
       said.set(id, text);
     }
-    expect(said.size).toBe(1 + 9 * (3 + 3 + 2) + STOPS.flatMap((s) => s.moons).length + QUESTIONS.length * 2 + 2);
+    expect(said.size).toBe(1 + 9 * (3 + 3 + 2) + STOPS.flatMap((s) => s.moons).length + QUESTIONS.length * 2 + 1);
     expect(phrases.thisIs(STOPS[0]).text).toBe('This is the Sun!');
   });
 });
@@ -56,26 +55,6 @@ describe('questions', () => {
     expect(askAbout(['jupiter'], ['big'])!.id).toBe('spot');
     expect(askAbout(['jupiter'], ['big', 'spot'])).not.toBeNull();
     expect(askAbout([], [])).toBeNull();
-  });
-});
-
-describe('the passport', () => {
-  beforeEach(() => {
-    const kept: Record<string, string> = {};
-    vi.stubGlobal('window', { localStorage: { getItem: (k: string) => kept[k] ?? null, setItem: (k: string, v: string) => void (kept[k] = v) } });
-  });
-
-  it('keeps one stamp for each place, for each child', () => {
-    for (const stop of ['mars', 'sun', 'mars'] as StopId[]) passport.stamp('a', stop);
-    passport.stamp('b', 'earth');
-    expect(passport.of('a')).toEqual(['sun', 'mars']);
-    passport.forget('a');
-    expect([passport.of('a'), passport.of('b')]).toEqual([[], ['earth']]);
-  });
-
-  it('survives damaged data', () => {
-    window.localStorage.setItem('planet-of-tots.space.v1', '{"a":["pluto","mars",4],"b":7}');
-    expect([passport.of('a'), passport.of('b')]).toEqual([['mars'], []]);
   });
 });
 
