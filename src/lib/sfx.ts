@@ -93,10 +93,17 @@ class Sfx {
   }
 
   /** `size` 1 is a cat or duck; bigger is deeper. */
-  /** A rocket going by. */
-  rocket() {
-    this.puff(260, 0.16, 0.35, 1.5, { q: 0.7, glideTo: 1500 });
-    this.note(70, 0, 1.3, { type: 'triangle', gain: 0.07, glideTo: 190 });
+  /** A rocket's engine lighting, and dying away into the distance. */
+  rocket(seconds = 4.5) {
+    this.puff(150, 0.26, 0.5, seconds, { q: 0.6, glideTo: 620 });
+    this.puff(900, 0.05, 0.9, seconds * 0.8, { q: 0.5, glideTo: 320 });
+    this.note(58, 0, seconds * 0.7, { type: 'triangle', gain: 0.08, glideTo: 120 });
+  }
+
+  /** Coming gently to a stop beside a planet. */
+  arrive() {
+    this.puff(520, 0.1, 0.9, 2.6, { q: 0.6, glideTo: 150 });
+    [392, 523.3, 659.3].forEach((f, i) => this.note(f, 1.7 + i * 0.16, 1.1, { gain: 0.045 }));
   }
 
   /** A warm hum that swells, for the Sun. */

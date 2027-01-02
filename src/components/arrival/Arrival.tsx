@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react';
+import { colourPhoneBar } from '../Sky';
 import type { ChildProfile } from '../../lib/family';
 import { sfx } from '../../lib/sfx';
 import { useApp, useMediaQuery } from '../../state/AppContext';
@@ -61,12 +62,8 @@ export function Arrival({ first, skipFilm = false, onReveal, onChild, onDone }: 
 
   // The phone's own bar at the top takes the colour of the sky.
   useEffect(() => {
-    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-    const before = meta?.content ?? '';
-    if (meta) meta.content = SKY;
-    return () => {
-      if (meta) meta.content = before;
-    };
+    colourPhoneBar(SKY);
+    return () => colourPhoneBar(null);
   }, []);
 
   // During the film the name is beneath the planet; then it moves to its place on the landing page.

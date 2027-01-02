@@ -86,7 +86,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
 | `src/data/activities.ts` | The home-screen activities and the ages each one suits (this decides a new child's tiles) |
 | `src/data/themes.ts`, `src/components/ThemeScene.tsx`, `src/components/themes.css` | Each child's theme: names, pictures and colours |
-| `src/data/space.ts`, `src/components/space/`, `src/lib/passport.ts` | Planets, moons, facts and questions; the live planet (`planetView.ts`), map, cards and passport; stamps per child |
+| `src/data/space.ts`, `src/components/space/`, `src/lib/passport.ts` | Planets, moons, facts and questions; one continuous scene (`spaceWindow.ts`) with the live planets (`planets.ts`), the 3D rocket (`ship.ts`) and the timing of a flight (`journey.ts`); map, cards and passport; stamps per child |
 | `public/space/`, `scripts/space-painter.js` | Our own paintings of the planets, moons, rocket and sky, and the code that draws them |
 | `src/data/bedtime.ts`, `src/components/buddies/Wash.tsx`, `Sky.tsx`, `BedtimeArt.tsx` | Who comes each night and what they ask for, bath and teeth, the window, and the drawings |
 | `src/data/friends.ts`, `src/components/Friend.tsx` | The floating characters each theme offers, and their drawings |

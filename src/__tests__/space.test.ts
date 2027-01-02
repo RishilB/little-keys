@@ -30,7 +30,7 @@ describe('the trip', () => {
       expect(said.get(id) ?? text, id).toBe(text);
       said.set(id, text);
     }
-    expect(said.size).toBe(1 + 9 * (2 + 3 + 2) + STOPS.flatMap((s) => s.moons).length + QUESTIONS.length * 2 + 2);
+    expect(said.size).toBe(1 + 9 * (3 + 3 + 2) + STOPS.flatMap((s) => s.moons).length + QUESTIONS.length * 2 + 2);
     expect(phrases.thisIs(STOPS[0]).text).toBe('This is the Sun!');
   });
 });

@@ -2,7 +2,18 @@
 
 .stage.space-stage {
   padding: 0;
-  background: #070b19;
+  background: #151829;
+}
+
+/* The same colour as the phone's own strip above it, so that the sky has no edge there. */
+.space-stage::after {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 0;
+  height: 90px;
+  background: linear-gradient(#151829, rgba(21, 24, 41, 0));
+  content: '';
+  pointer-events: none;
 }
 
 /* The painted sky, which any screen shape can crop. */
@@ -35,7 +46,27 @@
   font-weight: 700;
 }
 
-/* ---------- The rocket ---------- */
+/* ---------- The window ---------- */
+
+.space-glass canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.map-zoom {
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+
+.space-map {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- The rocket, waiting on the map ---------- */
 
 .space-rocket {
   position: absolute;
@@ -168,15 +199,6 @@
   z-index: 2;
 }
 
-.flying .map-rocket {
-  transition: transform 1.1s cubic-bezier(0.5, 0, 0.6, 1);
-}
-
-.map-stop.chosen {
-  scale: 1.12;
-  transition-duration: 1s;
-}
-
 .map-passport {
   position: absolute;
   right: calc(14px + env(safe-area-inset-right, 0px));
@@ -216,7 +238,6 @@
   line-height: 1.1;
   text-align: center;
   pointer-events: none;
-  animation: stop-words 0.6s 0.35s ease-out backwards;
 }
 
 .space-planet {
@@ -229,16 +250,70 @@
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   cursor: grab;
-  animation: stop-planet 1.25s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
 }
 
 .space-planet:active {
   cursor: grabbing;
 }
 
-@keyframes stop-planet {
+/* Words and moons come once the rocket is there, and go before it leaves. */
+.space-stop.coming {
+  visibility: hidden;
+}
+
+.space-stop.leaving {
+  opacity: 0;
+  transition: opacity 0.28s;
+  pointer-events: none;
+}
+
+.here .stop-name {
+  animation: stop-words 0.5s ease-out backwards;
+}
+
+.here .planet-moon,
+.here .planet-rover {
+  animation: moon-in 0.7s 0.15s ease-out backwards;
+}
+
+.here .fact-card {
+  animation: stop-words 0.5s 0.25s ease-out backwards;
+}
+
+.here .stop-row {
+  animation: stop-words 0.5s 0.4s ease-out backwards;
+}
+
+@keyframes moon-in {
   from {
-    transform: scale(0.06);
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
+/* Where the window can't be drawn, the old planet shrinks away and the next one grows. */
+.plain.leaving {
+  opacity: 1;
+}
+
+.plain.leaving > :not(.space-planet) {
+  opacity: 0;
+  transition: opacity 0.28s;
+}
+
+.plain.leaving .space-planet {
+  scale: 0.03;
+  opacity: 0;
+  transition: scale 0.9s cubic-bezier(0.6, 0, 0.9, 0.5), opacity 0.2s 0.7s;
+}
+
+.plain.here .space-planet {
+  animation: plain-planet 1.2s cubic-bezier(0.2, 0.7, 0.25, 1) backwards;
+}
+
+@keyframes plain-planet {
+  from {
+    scale: 0.03;
   }
 }
 
@@ -254,12 +329,6 @@
   max-width: none;
   transform: translate(-50%, -50%);
   pointer-events: none;
-}
-
-.planet-drawn canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .planet-play {
@@ -425,32 +494,6 @@
   }
 }
 
-/* Flies past as the planet comes closer. */
-.stop-rocket {
-  bottom: 0;
-  left: 0;
-  width: 170px;
-  height: 170px;
-  opacity: 0;
-  animation: fly-past 1.5s ease-in;
-}
-
-@keyframes fly-past {
-  from {
-    opacity: 1;
-    transform: translate(-60%, 20%) rotate(38deg) scale(1.5);
-  }
-
-  85% {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: translate(62vw, -66vh) rotate(38deg) scale(0.25);
-  }
-}
-
 /* ---------- Something to know ---------- */
 
 .fact-card {
@@ -466,7 +509,6 @@
   background: #fff;
   color: var(--ink);
   box-shadow: var(--shadow);
-  animation: stop-words 0.6s 0.55s ease-out backwards;
 }
 
 .fact-card p {
@@ -671,10 +713,6 @@
   .space-planet {
     margin: 0;
   }
-
-  .stop-rocket {
-    bottom: 0;
-  }
 }
 
 @media (orientation: landscape) and (min-height: 501px) {
@@ -789,6 +827,27 @@
   border-radius: 30px;
   background: none;
   transition: scale 0.25s, filter 0.3s;
+  animation: ask-near 0.9s cubic-bezier(0.2, 0.7, 0.3, 1) backwards;
+}
+
+.ask-words {
+  animation: stop-words 0.4s ease-out backwards;
+}
+
+.ask-choice:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.ask-choice:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+/* Out of the distance, as everything does out here. */
+@keyframes ask-near {
+  from {
+    opacity: 0;
+    transform: scale(0.1);
+  }
 }
 
 .ask-choice:nth-child(1),
@@ -918,6 +977,7 @@
 /* ---------- The passport ---------- */
 
 .space-passport {
+  background: rgba(7, 11, 25, 0.55);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1025,6 +1085,6 @@
 
 /* ---------- Calm ---------- */
 
-[data-motion='reduced'] :is(.space-planet, .stop-name, .fact-card, .fact-picture, .rocket-flame, .ask-planet, .planet-hint) {
+[data-motion='reduced'] :is(.stop-name, .fact-card, .fact-picture, .rocket-flame, .ask-planet, .ask-choice, .planet-hint) {
   animation: none;
 }

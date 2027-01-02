@@ -10,18 +10,22 @@ const CLOUDS = [
   [88, 46, 20],
 ];
 
-const phoneBar = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+/**
+ * The strip behind the phone's clock. Some phones ask the page's meta tag for its colour, and newer iPhones
+ * take the page's own background instead, so both are told. Null gives it back to the child's sky.
+ */
+export function colourPhoneBar(colour: string | null) {
+  document.documentElement.style.setProperty('--phone-bar', colour ?? 'var(--sky-top)');
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (meta) meta.content = colour ?? skyColour();
+}
 const skyColour = () => getComputedStyle(document.documentElement).getPropertyValue('--sky-top').trim();
 
 /** The phone's own bar at the top in the colour of a scene that covers the sky, for as long as it does. */
 export function usePhoneBar(colour: string) {
   useEffect(() => {
-    const meta = phoneBar();
-    if (!meta) return;
-    meta.content = colour;
-    return () => {
-      meta.content = skyColour();
-    };
+    colourPhoneBar(colour);
+    return () => colourPhoneBar(null);
   }, [colour]);
 }
 
@@ -31,8 +35,7 @@ export function Sky({ hidden }: { hidden: boolean }) {
 
   // The phone's own bar at the top takes the colour of the sky. The opening sets its own.
   useEffect(() => {
-    const meta = phoneBar();
-    if (meta && !hidden) meta.content = skyColour();
+    if (!hidden) colourPhoneBar(null);
   }, [hidden, profile?.theme]);
 
   return (

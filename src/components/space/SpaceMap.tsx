@@ -8,9 +8,9 @@ interface Props {
   been: StopId[];
   /** Where the rocket is waiting. */
   from: StopId;
-  calm: boolean;
-  onLeave: () => void;
-  onArrive: (stop: StopId) => void;
+  /** The rocket is on its way, or on its way back. */
+  busy: boolean;
+  onFly: (stop: StopId) => void;
   onPassport: () => void;
 }
 
@@ -31,10 +31,9 @@ const SIDEWAYS: Plan = {
   sun: [92, 238, 168], mercury: [312, 130, 25], venus: [386, 338, 37], earth: [506, 142, 42], mars: [600, 360, 31],
   jupiter: [742, 148, 82], saturn: [898, 360, 56], uranus: [1048, 110, 48], neptune: [1186, 320, 46],
 };
-const FLY_MS = 1100;
 
 /** The Sun and its planets in their true order. Sizes and distances can't be true on a screen. */
-function plan(w: number, h: number): { spots: Record<StopId, Spot>; upright: boolean; name: number } {
+export function plan(w: number, h: number): { spots: Record<StopId, Spot>; upright: boolean; name: number } {
   const upright = h > w * 0.95;
   const top = h < 500 ? 62 : Math.max(118, Math.min(150, h * 0.178));
   const [fromW, fromH] = upright ? [390, 694] : [1280, 550];
@@ -53,12 +52,9 @@ const Star = () => (
   </svg>
 );
 
-export function SpaceMap({ been, from, calm, onLeave, onArrive, onPassport }: Props) {
+export function SpaceMap({ been, from, busy, onFly, onPassport }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [room, setRoom] = useState<[number, number] | null>(null);
-  const [to, setTo] = useState<StopId | null>(null);
-  const arrive = useRef(onArrive);
-  arrive.current = onArrive;
 
   useEffect(() => {
     const el = box.current!;
@@ -69,12 +65,6 @@ export function SpaceMap({ been, from, calm, onLeave, onArrive, onPassport }: Pr
     return () => seen.disconnect();
   }, []);
 
-  useEffect(() => {
-    if (!to) return;
-    const timer = window.setTimeout(() => arrive.current(to), calm ? 250 : FLY_MS);
-    return () => window.clearTimeout(timer);
-  }, [to, calm]);
-
   const map = room && room[1] > 200 ? plan(...room) : null;
   const rocketAt = () => {
     const here = map!.spots[from];
@@ -82,14 +72,12 @@ export function SpaceMap({ been, from, calm, onLeave, onArrive, onPassport }: Pr
     const big = Math.max(58, size * Math.min(1, map!.name / (map!.upright ? 17 : 20)));
     // Waits beside its planet, on the side away from the name.
     const wait = { x: here.x - here.r * 0.72 - big * 0.2, y: here.y + here.r * (map!.upright ? 0.95 : 1.15) + big * 0.08 };
-    const there = to ? map!.spots[to] : { x: here.x, y: here.y };
-    const turn = Math.atan2(there.x - wait.x, wait.y - there.y);
-    const at = to ? there : wait;
-    return { width: big, height: big, transform: `translate(${at.x}px, ${at.y}px) translate(-50%, -50%) rotate(${turn}rad) scale(${to ? 0.35 : 1})` };
+    const turn = Math.atan2(here.x - wait.x, wait.y - here.y);
+    return { width: big, height: big, transform: `translate(${wait.x}px, ${wait.y}px) translate(-50%, -50%) rotate(${turn}rad)` };
   };
 
   return (
-    <div className={`space-map${to ? ' flying' : ''}`} ref={box}>
+    <div className="space-map" ref={box}>
       <h2 className="map-title">Where shall we fly?</h2>
       {map && (
         <>
@@ -107,13 +95,10 @@ export function SpaceMap({ been, from, calm, onLeave, onArrive, onPassport }: Pr
               <button
                 key={id}
                 type="button"
-                className={`map-stop of-${id}${to === id ? ' chosen' : ''}`}
+                className={`map-stop of-${id}`}
                 style={{ left: x, top: y, width: tap, height: tap, fontSize: map.name }}
-                disabled={!!to}
-                onClick={() => {
-                  onLeave();
-                  setTo(id);
-                }}
+                disabled={busy}
+                onClick={() => onFly(id)}
               >
                 <img src={picture(map.upright && id !== 'sun' ? `${id}-tall` : id)} alt="" draggable={false} style={{ width: wide, height: wide }} />
                 <span className="map-name" style={id === 'sun' ? { top: tap / 2 + r * 0.5 } : { top: tap / 2 + r * (id === 'uranus' ? 1.72 : id === 'saturn' ? 1.16 : 1) + 4 }}>{id === 'sun' ? 'Sun' : name}</span>
@@ -130,7 +115,7 @@ export function SpaceMap({ been, from, calm, onLeave, onArrive, onPassport }: Pr
           <Rocket className="map-rocket" style={rocketAt()} />
         </>
       )}
-      <button type="button" className="map-passport" onClick={onPassport} disabled={!!to} aria-label={`My passport: ${been.length} of ${STOPS.length}`}>
+      <button type="button" className="map-passport" onClick={onPassport} disabled={busy} aria-label={`My passport: ${been.length} of ${STOPS.length}`}>
         <Star />
         {been.length}/{STOPS.length}
         <Icon name="next" size={20} />

@@ -145,6 +145,7 @@ export const phrases = {
   allAsleep: (name: string): Line[] => [{ id: 'all-asleep', text: `Good night, ${name}. Sleep tight.`, clip: 'Good night. Sleep tight.', own: 'night' }],
   whereToFly: (): Line[] => [{ id: 'space-where', text: 'Where shall we fly?' }],
   thisIs: ({ id }: Stop): Line => ({ id: `space-${id}`, text: `This is ${stopName(id)}!` }),
+  letsFly: ({ id }: Stop): Line => ({ id: `space-${id}-go`, text: `Let's fly to ${stopName(id)}!` }),
   spacePlay: ({ id, play }: Stop): Line => ({ id: `space-${id}-play`, text: play }),
   spaceFact: (stop: Stop, { id, says }: Fact): Line => ({ id: `space-${stop.id}-${id}`, text: says }),
   moon: ({ id, says }: Moon): Line[] => [{ id: `space-moon-${id}`, text: says }],
@@ -199,6 +200,7 @@ export function allLines(): Line[] {
     ...phrases.allAsleep(''),
     ...phrases.whereToFly(),
     ...STOPS.flatMap((s) => [
+      phrases.letsFly(s),
       phrases.thisIs(s),
       phrases.spacePlay(s),
       ...s.facts.map((f) => phrases.spaceFact(s, f)),

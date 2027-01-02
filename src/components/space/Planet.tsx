@@ -1,12 +1,17 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { roomOf, type Moon, type Stop } from '../../data/space';
 import { sfx } from '../../lib/sfx';
-import { PlanetView } from './planetView';
+import { newPose } from './planets';
 import { picture } from './skins';
+import { radiusIn, type SpaceWindow } from './spaceWindow';
 
 interface Props {
   stop: Stop;
   calm: boolean;
+  /** Draws it; without one there is a picture. */
+  scene: SpaceWindow | null;
+  /** The rocket is here, and the child can play. */
+  here: boolean;
   /** Nothing has been touched yet, so show where to. */
   hint: boolean;
   onTouch: () => void;
@@ -39,78 +44,50 @@ interface Size {
   moon: number;
 }
 
-/** As big as it can be, with its rings on the screen and its moons and their names clear of it. */
+/** The planet, and a path for the moons where they and their names are clear of it. */
 export function fit(w: number, h: number, stop: Stop): Size {
-  let r = Math.min(h * 0.42, w * 0.38, 230);
-  if (stop.moons.length) r = Math.min(r, (h / 2 - 34) / 1.34);
-  if (stop.id === 'saturn') r = Math.min(r, (w / 2 - 6) / 2.19);
-  if (stop.id === 'uranus') r = Math.min(r, (h / 2 - 4) / 1.9);
-  r = Math.max(r, 34);
+  const r = radiusIn(w, h, stop.id);
   const moon = clamp(r * 0.17, 10, 30);
   const ry = Math.max(h / 2 - moon - 24, r + moon);
   return { x: w / 2, y: h / 2, r, moon, ry, rx: Math.min(w / 2 - 52, Math.max(ry * 1.25, r * (stop.id === 'saturn' ? 2.6 : 1.7))) };
 }
 
 /** The planet to spin and play with, and its moons going round. */
-export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
+export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear }: Props) {
   const box = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLSpanElement>(null);
   const rover = useRef<HTMLImageElement>(null);
   const moons = useRef<(HTMLButtonElement | null)[]>([]);
-  const view = useRef<PlanetView | null>(null);
   const [size, setSize] = useState<Size | null>(null);
-  /** Drawn by the device; until then, or where it can't, there is a picture. */
-  const [live, setLive] = useState(false);
+  const live = !!scene?.isReady(stop.id);
   const [gusts, setGusts] = useState(0);
-  const now = useRef({ size, calm, onClear });
-  now.current = { size, calm, onClear };
-  const pose = useRef({ turn: stop.id === 'earth' ? -0.6 : 0, nod: 0, roll: 0, sun: 0, play: 0 });
+  const now = useRef({ size, calm, here, onClear });
+  now.current = { size, calm, here, onClear };
+  const pose = useRef(newPose(stop.id));
   const moving = useRef({ speed: 0, held: false, rollTo: 0, sunTo: 0, since: -99, clear: 0, rubbed: -99, cleared: false, drive: -99, way: 1 });
   const clock = useRef(0);
 
   useEffect(() => {
     const el = box.current!;
-    const measure = () => setSize(fit(el.clientWidth, el.clientHeight, stop));
+    const measure = () => {
+      const stage = el.closest('.space-stage');
+      if (!stage) return;
+      setSize(fit(el.clientWidth, el.clientHeight, stop));
+      const [me, all] = [el.getBoundingClientRect(), stage.getBoundingClientRect()];
+      scene?.place(stop.id, { x: me.left - all.left, y: me.top - all.top, w: me.width, h: me.height });
+    };
     measure();
     const seen = new ResizeObserver(measure);
     seen.observe(el);
     return () => seen.disconnect();
-  }, [stop]);
+  }, [stop, scene]);
 
+  // From now on it turns as the child likes.
   useEffect(() => {
-    let gone = false;
-    let made: PlanetView | null = null;
-    const lost = () => setLive(false);
-    // A new one each time: a canvas that has given its memory back can't be drawn on again.
-    const el = document.createElement('canvas');
-    frame.current!.append(el);
-    el.addEventListener('webglcontextlost', lost);
-    try {
-      made = new PlanetView(el, stop.id);
-      made
-        .dress()
-        .then(() => {
-          if (gone) return;
-          view.current = made;
-          if (now.current.size) made!.resize(now.current.size.r * 2 * roomOf(stop.id));
-          setLive(true);
-        })
-        .catch(() => undefined);
-    } catch {
-      // The picture stays.
-    }
-    return () => {
-      gone = true;
-      view.current = null;
-      el.removeEventListener('webglcontextlost', lost);
-      made?.close();
-      el.remove();
-    };
-  }, [stop]);
-
-  useEffect(() => {
-    if (size) view.current?.resize(size.r * 2 * roomOf(stop.id));
-  }, [size, stop]);
+    if (!here || !scene) return;
+    pose.current = scene.poseOf(stop.id);
+    scene.play(stop.id);
+    return () => scene.play(null);
+  }, [here, scene, stop]);
 
   useEffect(() => {
     let frame = 0;
@@ -123,10 +100,10 @@ export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
       const t = (clock.current += dt);
       const p = pose.current;
       const m = moving.current;
-      const { size: s, calm: quiet } = now.current;
+      const { size: s, calm: quiet, here: arrived } = now.current;
       if (!s) return;
 
-      if (!m.held) {
+      if (arrived && !m.held) {
         p.turn += (m.speed + (quiet ? 0 : DRIFT)) * dt;
         m.speed *= Math.exp(-dt * 1.3);
         p.nod *= Math.exp(-dt * 0.8);
@@ -143,9 +120,6 @@ export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
         if (m.clear < 0.3) m.cleared = false;
         p.play += (m.clear - p.play) * (1 - Math.exp(-dt * 6));
       }
-
-      view.current?.pace(ms);
-      view.current?.draw(p, roomOf(stop.id), t);
 
       moons.current.forEach((el, i) => {
         if (!el) return;
@@ -232,6 +206,15 @@ export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
     return Math.hypot(u / 2.3, v / 0.85) < size.r;
   };
 
+  /** The rocket is on the other side of the glass, so it is the window that knows where it is. */
+  const tapRocket = (x: number, y: number) => {
+    const [me, all] = [box.current!.getBoundingClientRect(), box.current!.closest('.space-stage')!.getBoundingClientRect()];
+    if (!scene?.tapRocket(x + me.left - all.left, y + me.top - all.top)) return false;
+    onTouch();
+    sfx.rocket(1.4);
+    return true;
+  };
+
   const finger = useRef<{ id: number; x: number; y: number; fromX: number; fromY: number; at: number; moved: boolean } | null>(null);
   const spot = (e: PointerEvent) => {
     const r = box.current!.getBoundingClientRect();
@@ -239,7 +222,11 @@ export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
   };
   const down = (e: PointerEvent) => {
     const [x, y] = spot(e);
-    if (finger.current || !isOn(x, y)) return;
+    if (finger.current) return;
+    if (!isOn(x, y)) {
+      tapRocket(x, y);
+      return;
+    }
     box.current!.setPointerCapture(e.pointerId);
     finger.current = { id: e.pointerId, x, y, fromX: x, fromY: y, at: e.timeStamp, moved: false };
     moving.current.held = true;
@@ -268,7 +255,9 @@ export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
     if (!f || f.id !== e.pointerId) return;
     finger.current = null;
     moving.current.held = false;
-    if (!f.moved && e.type === 'pointerup' && e.timeStamp - f.at < TAP_MS) poke();
+    if (f.moved || e.type !== 'pointerup' || e.timeStamp - f.at >= TAP_MS) return;
+    if (tapRocket(f.x, f.y)) return;
+    poke();
   };
 
   const across = size ? size.r * 2 * roomOf(stop.id) : 0;
@@ -276,7 +265,6 @@ export function Planet({ stop, calm, hint, onTouch, onMoon, onClear }: Props) {
   return (
     <div className={`space-planet of-${stop.id}`} ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
       {!live && <img className="planet-drawn" src={picture(stop.id)} alt="" style={place} draggable={false} />}
-      <span className="planet-drawn" ref={frame} style={live ? place : { ...place, opacity: 0 }} />
       {/* For anyone without a finger or a mouse. */}
       <button type="button" className="planet-play" aria-label={stop.play} style={size ? { left: size.x, top: size.y, width: size.r * 2, height: size.r * 2 } : undefined}
         onClick={(e) => {

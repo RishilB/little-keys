@@ -54,8 +54,8 @@ body {
 
 body {
   margin: 0;
-  /* Shows for a moment when a page is pulled past its end. */
-  background: var(--hill-near);
+  /* Newer iPhones paint the strip behind the clock with this. */
+  background: var(--phone-bar, var(--sky-top));
   color: var(--ink);
   font-family: var(--font);
   font-size: 18px;
