@@ -23,8 +23,19 @@ export interface Spot {
   r: number;
 }
 
+/** On phones, and tablets held upright, the planet takes the width of the screen and the words float over space. */
+export const fills = (): boolean => window.matchMedia('(orientation: portrait), (max-height: 500px)').matches;
+/** There, Saturn leans over further, so that its rings fit from corner to corner. */
+export const LEANS_ON = 0.5;
+
 /** As big as a planet can be, with its rings, its moons' names and the rocket's circle on the screen. */
 export function radiusIn(w: number, h: number, stop: StopId): number {
+  if (fills()) {
+    if (stop === 'saturn') return Math.min((w / 2 - 6) / 1.68, (h / 2 + 8) / 1.72);
+    if (stop === 'uranus') return Math.min(w * 0.39, h / 2 / 1.5);
+    if (STOPS.find((s) => s.id === stop)!.moons.length) return Math.min(w * 0.39, (h / 2 - 8) / 1.12);
+    return Math.min(w * 0.41, h * 0.47);
+  }
   let r = Math.min(h * 0.42, w * 0.38, (w / 2 - 24) / 1.3, 230);
   if (STOPS.find((s) => s.id === stop)!.moons.length) r = Math.min(r, (h / 2 - 34) / 1.34);
   if (stop === 'saturn') r = Math.min(r, (w / 2 - 6) / 2.19);
@@ -338,17 +349,22 @@ export class SpaceWindow {
 
   /** The rocket on its circle round a planet. */
   private circling(stop: StopId, { x, y, r }: Spot, whole: number): Craft {
-    const [roll, tip] = LEAN[stop] ?? USUAL;
+    const [usual, tip] = LEAN[stop] ?? USUAL;
+    const big = fills();
+    const roll = usual - (big && stop === 'saturn' ? LEANS_ON : 0);
+    // Closer in where the planet nearly fills the screen, so that it stays in sight.
+    const wide = this.boxes.get(stop)?.w ?? this.w;
+    const reach = big && stop !== 'saturn' ? clamp((wide / 2 - 30) / whole, 1.05, CIRCLE) : CIRCLE;
     const lean = (a: number, b: number, c: number): Vec => [a * Math.cos(roll) - b * Math.sin(roll), a * Math.sin(roll) + b * Math.cos(roll), c];
     const [s, c] = [Math.sin(this.round), Math.cos(this.round)];
-    const at = lean(-c * CIRCLE, -s * Math.sin(tip) * CIRCLE, s * Math.cos(tip) * CIRCLE);
+    const at = lean(-c * reach, -s * Math.sin(tip) * reach, s * Math.cos(tip) * reach);
     const nose = lean(s, -c * Math.sin(tip), c * Math.cos(tip));
     const near = 1 / (1 - at[2] * 0.1);
     // Dark where the planet keeps the Sun off it.
     const along = dot(at, SUN);
     const aside = Math.hypot(...(at.map((v, i) => v - SUN[i] * along) as Vec));
     const lit = along < 0 && stop !== 'sun' ? clamp((aside - 0.85) / 0.3, 0.06, 1) : 1;
-    const long = clamp(whole * 0.62, 60, 132) * (r / whole);
+    const long = (big ? clamp(whole * 0.52, 56, 120) : clamp(whole * 0.62, 60, 132)) * (r / whole);
     return { x: x + at[0] * r * near, y: y - at[1] * r * near, long: long * near, nose, top: at, burn: this.burn, lit, behind: at[2] < 0 };
   }
 
@@ -368,6 +384,7 @@ export class SpaceWindow {
     }
     if (doing.name === 'rest' || doing.name === 'zoom') this.burn *= Math.exp(-dt * 1.4);
 
+    this.leaning = doing.name === 'zoom' ? ease(clamp(doing.out ? 1 - doing.at : doing.at)) : 1;
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
@@ -564,6 +581,8 @@ export class SpaceWindow {
     this.gone = [this.gone[0] + this.rush[0] * far * 0.6, this.gone[1], this.gone[2] + this.rush[2] * far];
   }
   private rush: Vec = [0, 0, 1];
+  /** On the map Saturn lies flatter, and it leans over as it grows. */
+  private leaning = 1;
 
   // ---------- Painting ----------
 
@@ -596,7 +615,9 @@ export class SpaceWindow {
   }
 
   private paintPlanet(stop: StopId, { x, y, r }: Spot, fade: number): void {
-    this.planets.draw(stop, this.poseOf(stop), x * this.sharp, (this.h - y) * this.sharp, r * this.sharp, fade, this.time);
+    const pose = this.poseOf(stop);
+    const roll = stop === 'saturn' && fills() ? pose.roll - LEANS_ON * this.leaning : pose.roll;
+    this.planets.draw(stop, { ...pose, roll }, x * this.sharp, (this.h - y) * this.sharp, r * this.sharp, fade, this.time);
   }
 
   /** Too small to see as a ball, a planet shines like a star. */

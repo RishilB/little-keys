@@ -3,7 +3,7 @@ import { roomOf, type Moon, type Stop } from '../../data/space';
 import { sfx } from '../../lib/sfx';
 import { newPose } from './planets';
 import { picture } from './skins';
-import { radiusIn, type SpaceWindow } from './spaceWindow';
+import { LEANS_ON, fills, radiusIn, type SpaceWindow } from './spaceWindow';
 
 interface Props {
   stop: Stop;
@@ -47,6 +47,11 @@ interface Size {
 /** The planet, and a path for the moons where they and their names are clear of it. */
 export function fit(w: number, h: number, stop: Stop): Size {
   const r = radiusIn(w, h, stop.id);
+  if (fills()) {
+    // Close round the planet, and partly in front of it where there is no room beside it.
+    const moon = clamp(r * 0.16, 12, 28);
+    return { x: w / 2, y: h / 2, r, moon, ry: Math.min(r + moon + 5, Math.max(h / 2 - moon - 26, r * 0.8)), rx: Math.min(w / 2 - moon - 8, r * (stop.id === 'saturn' ? 1.5 : 1) + moon + 24) };
+  }
   const moon = clamp(r * 0.17, 10, 30);
   const ry = Math.max(h / 2 - moon - 24, r + moon);
   return { x: w / 2, y: h / 2, r, moon, ry, rx: Math.min(w / 2 - 52, Math.max(ry * 1.25, r * (stop.id === 'saturn' ? 2.6 : 1.7))) };
@@ -57,6 +62,8 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
   const box = useRef<HTMLDivElement>(null);
   const rover = useRef<HTMLImageElement>(null);
   const moons = useRef<(HTMLButtonElement | null)[]>([]);
+  /** How wide each moon's name is. */
+  const names = useRef<number[]>([]);
   const [size, setSize] = useState<Size | null>(null);
   const live = !!scene?.isReady(stop.id);
   const [gusts, setGusts] = useState(0);
@@ -65,6 +72,8 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
   const pose = useRef(newPose(stop.id));
   const moving = useRef({ speed: 0, held: false, rollTo: 0, sunTo: 0, since: -99, clear: 0, rubbed: -99, cleared: false, drive: -99, way: 1 });
   const clock = useRef(0);
+  /** How far the moons have gone. They wait for the rocket, which then has the side of the planet to itself. */
+  const gone = useRef(0);
 
   useEffect(() => {
     const el = box.current!;
@@ -72,6 +81,7 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
       const stage = el.closest('.space-stage');
       if (!stage) return;
       setSize(fit(el.clientWidth, el.clientHeight, stop));
+      names.current = [];
       const [me, all] = [el.getBoundingClientRect(), stage.getBoundingClientRect()];
       scene?.place(stop.id, { x: me.left - all.left, y: me.top - all.top, w: me.width, h: me.height });
     };
@@ -121,10 +131,15 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
         p.play += (m.clear - p.play) * (1 - Math.exp(-dt * 6));
       }
 
+      if (arrived && !quiet) gone.current += dt * 0.13;
       moons.current.forEach((el, i) => {
         if (!el) return;
-        const a = -0.75 + (i / stop.moons.length) * Math.PI * 2 + (quiet ? 0 : t * 0.13);
-        el.style.transform = `translate(${s.x + Math.cos(a) * s.rx}px, ${s.y + Math.sin(a) * s.ry}px) translate(-50%, -28px)`;
+        const a = -0.75 + (i / stop.moons.length) * Math.PI * 2 + gone.current;
+        const x = s.x + Math.cos(a) * s.rx;
+        el.style.transform = `translate(${x}px, ${s.y + Math.sin(a) * s.ry}px) translate(-50%, -28px)`;
+        // At the edge of the screen the name stays on it.
+        const half = (names.current[i] ||= (el.lastElementChild as HTMLElement).offsetWidth) / 2 + 8;
+        el.style.setProperty('--aside', `${clamp(x, half, Math.max(half, s.x * 2 - half)) - x}px`);
         // The name keeps to the outside, clear of the planet.
         el.classList.toggle('above', Math.sin(a) < 0);
       });
@@ -202,7 +217,8 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
     const [dx, dy] = [x - size.x, y - size.y];
     if (Math.hypot(dx, dy) < size.r * 1.12) return true;
     if (stop.id !== 'saturn') return false;
-    const [u, v] = [dx * Math.cos(0.3) + dy * Math.sin(0.3), dy * Math.cos(0.3) - dx * Math.sin(0.3)];
+    const lean = 0.3 + (fills() ? LEANS_ON : 0);
+    const [u, v] = [dx * Math.cos(lean) + dy * Math.sin(lean), dy * Math.cos(lean) - dx * Math.sin(lean)];
     return Math.hypot(u / 2.3, v / 0.85) < size.r;
   };
 
@@ -264,7 +280,7 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
   const place: CSSProperties = size ? { left: size.x, top: size.y, width: across, height: across } : { opacity: 0 };
   return (
     <div className={`space-planet of-${stop.id}`} ref={box} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-      {!live && <img className="planet-drawn" src={picture(stop.id)} alt="" style={place} draggable={false} />}
+      {!live && <img className="planet-drawn" src={picture(stop.id)} alt="" style={stop.id === 'saturn' && fills() ? { ...place, transform: `translate(-50%, -50%) rotate(${LEANS_ON}rad)` } : place} draggable={false} />}
       {/* For anyone without a finger or a mouse. */}
       <button type="button" className="planet-play" aria-label={stop.play} style={size ? { left: size.x, top: size.y, width: size.r * 2, height: size.r * 2 } : undefined}
         onClick={(e) => {
@@ -273,7 +289,7 @@ export function Planet({ stop, calm, scene, here, hint, onTouch, onMoon, onClear
           poke();
         }}
       />
-      {stop.id === 'mars' && size && <img className="planet-rover" ref={rover} src={picture('rover')} alt="" draggable={false} style={{ width: size.r * 0.78 }} />}
+      {stop.id === 'mars' && size && <img className="planet-rover" ref={rover} src={picture('rover')} alt="" draggable={false} style={{ width: size.r * (fills() ? 0.58 : 0.78) }} />}
       {gusts > 0 && size && (
         <span key={gusts} className="planet-gusts" aria-hidden="true" style={{ left: size.x, top: size.y, width: size.r * 2.6, height: size.r * 1.5 }}>
           <i /><i /><i /><i /><i />

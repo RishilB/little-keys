@@ -338,7 +338,7 @@
   position: absolute;
   top: 28px;
   left: 50%;
-  transform: translate(-50%, var(--gap));
+  transform: translate(calc(-50% + var(--aside, 0px)), var(--gap));
   transition: transform 0.35s;
   font-size: clamp(0.95rem, 2.3vh, 1.2rem);
   font-weight: 700;
@@ -348,7 +348,7 @@
 }
 
 .above .moon-name {
-  transform: translate(-50%, calc(-100% - var(--gap)));
+  transform: translate(calc(-50% + var(--aside, 0px)), calc(-100% - var(--gap)));
 }
 
 /* Little lumps, not balls. */
@@ -618,35 +618,63 @@
   flex: none;
 }
 
-/* A shorter phone: the picture sits beside the words. */
-@media (max-height: 740px) and (orientation: portrait), (max-height: 500px) {
+/* On phones, and tablets held upright, the planet is the picture. The words are a caption over space. */
+@media (orientation: portrait), (max-height: 500px) {
   .fact-card {
-    grid-template-columns: 112px minmax(0, 1fr);
-    gap: 8px 12px;
-    padding: 10px;
-    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 560px;
+    min-height: 82px;
+    padding: 9px;
+    border-radius: 99px;
+    background: rgba(13, 16, 36, 0.72);
+    color: #fff;
+    box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2);
   }
 
-  .fact-picture {
-    height: 84px;
-    border-radius: 16px;
-  }
-
-  .fact-card p {
-    min-height: 0;
-    font-size: 1.08rem;
-    line-height: 1.25;
-    text-align: left;
+  .fact-picture,
+  .fact-dots {
+    display: none;
   }
 
   .fact-row {
-    grid-column: 1 / -1;
+    display: contents;
+  }
+
+  .fact-say {
+    order: -1;
+  }
+
+  .fact-card p {
+    flex: 1;
+    min-height: 0;
+    font-size: clamp(1.06rem, 4.7vw, 1.5rem);
+    line-height: 1.22;
+  }
+}
+
+/* Less room, as inside a phone's browser. */
+@media (max-height: 740px) and (orientation: portrait), (max-height: 500px) {
+  .space-stop {
+    gap: 6px;
+    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .stop-name {
+    font-size: 2.1rem;
+  }
+
+  .fact-card {
+    gap: 9px;
+    min-height: 82px;
+    padding: 7px;
   }
 
   .fact-say,
   .fact-next {
-    width: 48px;
-    height: 48px;
+    width: 50px;
+    height: 50px;
   }
 
   .stop-map {
@@ -656,7 +684,7 @@
 
   .btn.space-go {
     min-height: 54px;
-    font-size: 1.12rem;
+    font-size: 1.15rem;
   }
 }
 
@@ -698,8 +726,12 @@
     font-size: 1.8rem;
   }
 
+  .fact-card p {
+    font-size: 1.15rem;
+  }
+
   .space-planet {
-    margin: 46px 0 6px;
+    margin: 4px 0;
   }
 
   .little .stop-name {
