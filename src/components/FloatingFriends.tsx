@@ -28,8 +28,8 @@ const SLOTS: Record<Variant, Slot[]> = {
   homeWide: [
     { x: 5, y: 22 },
     { x: 95, y: 25 },
-    { x: 21, y: 20 },
-    { x: 79, y: 20 },
+    { x: 21, y: 16 },
+    { x: 79, y: 16 },
     { x: 4.5, y: 54 },
   ],
   // A phone held sideways.

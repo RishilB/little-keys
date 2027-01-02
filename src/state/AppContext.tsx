@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import type { ContentId } from '../data/characters';
 import { loadFamily, saveFamily, withChild, withoutChild, type ChildProfile, type Family } from '../lib/family';
 import { diary } from '../lib/diary';
@@ -143,7 +143,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     familyVoice.child = diary.child = profile?.id ?? null;
   }, [profile?.id]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.dataset.theme = profile?.theme ?? 'sunshine';
   }, [profile?.theme]);
 

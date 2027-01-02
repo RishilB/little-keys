@@ -183,7 +183,7 @@ export function ThemeScene({ variant }: { variant: 'roam' | 'home' }) {
     <div className="theme-scene" aria-hidden="true">
       {SPOTS.map(([x, y, size, tilt], i) =>
         friends.some((f) => Math.abs(f.x - x) < 11 && Math.abs(f.y - y) < 14) ? null : (
-          <span key={i} style={{ left: `${x}%`, top: `${y}%`, '--size': size, '--tilt': `${tilt}deg`, '--i': i } as CSSProperties}>
+          <span key={i} className={i === 1 || i === 2 ? 'by-name' : undefined} style={{ left: `${x}%`, top: `${y}%`, '--size': size, '--tilt': `${tilt}deg`, '--i': i } as CSSProperties}>
             <ThemePicture theme={theme} n={i} />
           </span>
         ),

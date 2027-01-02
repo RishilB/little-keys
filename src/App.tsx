@@ -4,6 +4,7 @@ import { Gate } from './components/Gate';
 import { LastGame } from './components/LastGame';
 import { MoreTime } from './components/MoreTime';
 import { PlaytimeOver } from './components/PlaytimeOver';
+import { Sky } from './components/Sky';
 import { SettingsPanel, type SettingsPage } from './components/SettingsPanel';
 import type { ActivityId } from './data/activities';
 import type { ContentId } from './data/characters';
@@ -276,6 +277,7 @@ export default function App() {
 
   return (
     <>
+      <Sky hidden={!!arrival} />
       {(!arrival || revealed) && (resting ? <PlaytimeOver onWake={wake} /> : content)}
       {arrival && (
         <Arrival

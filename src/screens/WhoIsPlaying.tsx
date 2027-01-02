@@ -26,8 +26,10 @@ export function WhoIsPlaying({ onPick, onOpenSettings }: { onPick: () => void; o
         <div className={`who-grid count-${family.children.length}`}>
           {family.children.map((c) => (
             <button key={c.id} type="button" className="who-card" data-theme={c.theme} onClick={() => pick(c)}>
-              <Avatar id={c.avatar} size={150} />
-              <span>{c.name}</span>
+              <span className="who-art">
+                <Avatar id={c.avatar} size={150} />
+              </span>
+              <span className="who-name">{c.name}</span>
             </button>
           ))}
         </div>

@@ -2457,27 +2457,6 @@
   }
 }
 
-/* ---------- Home card ---------- */
-
-.activity-card.wizards {
-  background: linear-gradient(170deg, #3b2878, #7a4fa3);
-  color: #fff;
-}
-
-.activity-card.wizards .activity-desc {
-  color: #e6dbfb;
-}
-
-.wizard-card-art {
-  height: 130px;
-  overflow: visible;
-}
-
-@media (max-width: 640px) {
-  .wizard-card-art {
-    height: 92px;
-  }
-}
 
 /* ---------- Star trail ---------- */
 

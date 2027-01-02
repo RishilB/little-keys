@@ -122,7 +122,7 @@ export function Setup({ onBack, onDone }: Props) {
                   setError('');
                 }}
               />
-              <span className={`theme-preview ${id}`}>
+              <span className="theme-preview" data-theme={id}>
                 <ThemePicture theme={id} />
               </span>
               {label}

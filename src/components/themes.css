@@ -1,144 +1,4 @@
-/* Themes with pictures. `--scene` is behind the home screen; `--scene-ink` is for words straight on it. */
-
-:root[data-theme='spooky'] {
-  --bg: #f7f1fc;
-  --bg-2: #ece0f7;
-  --line: #e2d4ef;
-  --muted: #565b74;
-  --primary: #7a3fb8;
-  --primary-strong: #562a87;
-  --primary-soft: #eee2fa;
-  --primary-soft-ink: #5a2a8c;
-  --card-a: #ffdcb5;
-  --card-b: #e4d3fa;
-  --card-c: #d6f0c4;
-  --canvas-a: #fffaf3;
-  --canvas-b: #eee0fb;
-  --parent-bg: #eee4f8;
-  --parent-line: #dccbee;
-  --scene: linear-gradient(180deg, #24124a 0%, #4b2372 48%, #a34a5c 82%, #e07a3c 100%);
-  --scene-ink: #fff;
-}
-
-:root[data-theme='space'] {
-  --bg: #f1f3fd;
-  --bg-2: #e1e5f9;
-  --line: #d8dcf1;
-  --muted: #565b74;
-  --primary: #3f4fc9;
-  --primary-strong: #2b379a;
-  --primary-soft: #e2e5fc;
-  --primary-soft-ink: #2f3cab;
-  --card-a: #c9e4ff;
-  --card-b: #ffe0ba;
-  --card-c: #e5d8ff;
-  --canvas-a: #f9faff;
-  --canvas-b: #e4e6fd;
-  --parent-bg: #e6e9f9;
-  --parent-line: #ced4f0;
-  --scene: radial-gradient(70% 50% at 80% 12%, #5a3f9e 0, transparent 70%), radial-gradient(70% 50% at 10% 85%, #1f5f9e 0, transparent 70%), linear-gradient(180deg, #0f1440, #232a72);
-  --scene-ink: #fff;
-}
-
-:root[data-theme='dino'] {
-  --bg: #f6f8ec;
-  --bg-2: #e8efd8;
-  --line: #dde5cb;
-  --muted: #565b74;
-  --primary: #3a7a38;
-  --primary-strong: #285a27;
-  --primary-soft: #e0f0d8;
-  --primary-soft-ink: #2d652b;
-  --card-a: #cfeabb;
-  --card-b: #ffdfb0;
-  --card-c: #c6e9df;
-  --canvas-a: #fdfff7;
-  --canvas-b: #e9f4dc;
-  --parent-bg: #ebf2df;
-  --parent-line: #d5e1c3;
-  --scene: linear-gradient(180deg, #d3effa 0%, #eef8dc 45%, #cfe8a9 80%, #a9d483 100%);
-}
-
-:root[data-theme='candy'] {
-  --bg: #fff3fa;
-  --bg-2: #fde3f1;
-  --line: #f5d9e9;
-  --muted: #565b74;
-  --primary: #c2358a;
-  --primary-strong: #942366;
-  --primary-soft: #fde0f1;
-  --primary-soft-ink: #96246a;
-  --card-a: #c4f2e4;
-  --card-b: #ffcfe4;
-  --card-c: #ffefb0;
-  --canvas-a: #fffafd;
-  --canvas-b: #e6fbf5;
-  --parent-bg: #fdeaf5;
-  --parent-line: #f6d0e5;
-  --scene: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.45) 0 44px, transparent 44px 88px), linear-gradient(180deg, #ffd9ea, #d3f6ec);
-}
-
-:root[data-theme='rainbow'] {
-  --bg: #f7f8ff;
-  --bg-2: #e9ecfd;
-  --line: #dfe2f6;
-  --muted: #565b74;
-  --primary: #6a4be0;
-  --primary-strong: #4b31b3;
-  --primary-soft: #eae4ff;
-  --primary-soft-ink: #4c33b0;
-  --card-a: #ffd6d6;
-  --card-b: #cff2d3;
-  --card-c: #fff0b0;
-  --canvas-a: #fffefb;
-  --canvas-b: #eaf3ff;
-  --parent-bg: #eef0ff;
-  --parent-line: #d8dcf8;
-  --scene: linear-gradient(180deg, #a9dcff 0%, #d9ecff 40%, #fff3d1 72%, #ffdbe7 100%);
-}
-
-:root[data-theme='snowy'] {
-  --bg: #f3fafd;
-  --bg-2: #e1f1f8;
-  --line: #d5e6ef;
-  --muted: #565b74;
-  --primary: #1b7699;
-  --primary-strong: #135a76;
-  --primary-soft: #dcf1f9;
-  --primary-soft-ink: #14607d;
-  --card-a: #cdeff5;
-  --card-b: #dfe2fb;
-  --card-c: #ffdfe3;
-  --canvas-a: #fcfeff;
-  --canvas-b: #e6f4fb;
-  --parent-bg: #e6f3f9;
-  --parent-line: #cbe2ed;
-  --scene: linear-gradient(180deg, #b9dff2 0%, #dcf1fa 55%, #ffffff 88%);
-}
-
-.who-card[data-theme='spooky'] {
-  background: #e0cbf7;
-}
-
-.who-card[data-theme='space'] {
-  background: #ccd6fb;
-}
-
-.who-card[data-theme='dino'] {
-  background: #d3ebc0;
-}
-
-.who-card[data-theme='candy'] {
-  background: #ffcfe4;
-}
-
-.who-card[data-theme='rainbow'] {
-  background: linear-gradient(150deg, #ffd6d6, #fff0b0 40%, #cff2d3 68%, #cfe4ff);
-}
-
-.who-card[data-theme='snowy'] {
-  background: #d3edf7;
-}
+/* Pictures that go with a theme. Its colours are in sky.css. */
 
 /* ---------- Behind the home screen ---------- */
 
@@ -147,7 +7,6 @@
   inset: 0;
   z-index: 0;
   overflow: hidden;
-  background: var(--scene);
   pointer-events: none;
 }
 
@@ -173,24 +32,11 @@
   }
 }
 
-.theme-scene ~ .home h1,
-.theme-scene ~ .home .home-empty {
-  color: var(--scene-ink, var(--ink));
-}
-
-/* The bar lets the picture through. */
-.theme-scene ~ .parent-bar {
-  border-color: transparent;
-  background: none;
-}
-
-.theme-scene ~ .parent-bar .pbtn[aria-pressed='false'] {
-  background: rgba(255, 255, 255, 0.8);
-}
-
-/* A thin light edge, so the dark cards stand out from a dark sky. */
-.theme-scene ~ .home .activity-card {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.55), 0 10px 24px rgba(20, 16, 50, 0.22);
+/* On an upright phone these would be behind the child's name. */
+@media (max-width: 640px) {
+  .theme-scene > .by-name {
+    display: none;
+  }
 }
 
 /* ---------- Choosing one ---------- */
@@ -239,46 +85,10 @@
   width: 100%;
   height: 68px;
   border-radius: 13px;
-  background: var(--preview);
+  background: radial-gradient(circle at 20% 0, var(--sun), transparent 60%), var(--sky);
 }
 
 .theme-preview svg {
   width: 50px;
   height: 50px;
-}
-
-.theme-preview.sunshine {
-  --preview: linear-gradient(135deg, #ffe4d1, #d8f3ea);
-}
-
-.theme-preview.blossom {
-  --preview: linear-gradient(135deg, #fce1eb, #ede3fb);
-}
-
-.theme-preview.ocean {
-  --preview: linear-gradient(135deg, #ddeefa, #c3ebe0);
-}
-
-.theme-preview.spooky {
-  --preview: linear-gradient(180deg, #24124a 0%, #4b2372 48%, #a34a5c 82%, #e07a3c 100%);
-}
-
-.theme-preview.space {
-  --preview: radial-gradient(70% 50% at 80% 12%, #5a3f9e 0, transparent 70%), radial-gradient(70% 50% at 10% 85%, #1f5f9e 0, transparent 70%), linear-gradient(180deg, #0f1440, #232a72);
-}
-
-.theme-preview.dino {
-  --preview: linear-gradient(180deg, #d3effa 0%, #eef8dc 45%, #cfe8a9 80%, #a9d483 100%);
-}
-
-.theme-preview.candy {
-  --preview: repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.45) 0 44px, transparent 44px 88px), linear-gradient(180deg, #ffd9ea, #d3f6ec);
-}
-
-.theme-preview.rainbow {
-  --preview: linear-gradient(180deg, #a9dcff 0%, #d9ecff 40%, #fff3d1 72%, #ffdbe7 100%);
-}
-
-.theme-preview.snowy {
-  --preview: linear-gradient(180deg, #b9dff2 0%, #dcf1fa 55%, #ffffff 88%);
 }

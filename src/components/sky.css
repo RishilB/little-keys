@@ -1,0 +1,116 @@
+/* Each theme's sky, sunlight and hills. Also used for the little previews when choosing a theme. */
+
+:root,
+[data-theme='sunshine'] {
+  --sky-top: #3da2f0;
+  --sky: linear-gradient(var(--sky-top), #8fd2ff 60%, #fff0cf);
+  --sun: rgba(255, 240, 170, 0.95);
+  --hill-far: #9be07c;
+  --hill-near: #63c968;
+  --clouds: 1;
+}
+
+[data-theme='blossom'] {
+  --sky-top: #f07fb4;
+  --sky: linear-gradient(var(--sky-top), #ffaccd 60%, #ffe9dc);
+  --sun: rgba(255, 235, 200, 0.8);
+  --hill-far: #ffc0d8;
+  --hill-near: #f590b8;
+}
+
+[data-theme='ocean'] {
+  --sky-top: #2f8fe0;
+  --sky: linear-gradient(var(--sky-top), #3fb9e8 55%, #8fe6ea);
+  --sun: rgba(190, 250, 255, 0.75);
+  --hill-far: #2fa9d6;
+  --hill-near: #1c86c4;
+}
+
+[data-theme='spooky'] {
+  --sky-top: #2b1658;
+  --sky: linear-gradient(var(--sky-top), #6a2f8c 50%, #f08a4b);
+  --sun: rgba(255, 190, 120, 0.35);
+  --hill-far: #5a2f80;
+  --hill-near: #3a1c60;
+  --clouds: 0;
+}
+
+[data-theme='space'] {
+  --sky-top: #2c2068;
+  --sky: linear-gradient(var(--sky-top), #5138a8 60%, #8b62dc);
+  --sun: rgba(255, 170, 190, 0.45);
+  --hill-far: #6c52cc;
+  --hill-near: #4d37a6;
+  --clouds: 0;
+}
+
+[data-theme='dino'] {
+  --sky-top: #37b3c9;
+  --sky: linear-gradient(var(--sky-top), #9fe3c8 60%, #fff2c0);
+  --sun: rgba(255, 245, 180, 0.85);
+  --hill-far: #8fd06a;
+  --hill-near: #4fa855;
+}
+
+[data-theme='candy'] {
+  --sky-top: #f774b0;
+  --sky: linear-gradient(var(--sky-top), #ffb3d6 55%, #c9f7ea);
+  --sun: rgba(255, 245, 210, 0.8);
+  --hill-far: #8fe6d0;
+  --hill-near: #57cdb4;
+}
+
+[data-theme='rainbow'] {
+  --sky-top: #5a8ff5;
+  --sky: linear-gradient(var(--sky-top), #a9c8ff 55%, #ffe3ef);
+  --sun: rgba(255, 240, 170, 0.9);
+  --hill-far: #c6b0ff;
+  --hill-near: #9a7cf0;
+}
+
+[data-theme='snowy'] {
+  --sky-top: #3f93d2;
+  --sky: linear-gradient(var(--sky-top), #a6daf4 60%, #eefaff);
+  --sun: rgba(255, 255, 255, 0.75);
+  --hill-far: #d4edfa;
+  --hill-near: #ffffff;
+}
+
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: radial-gradient(circle at 15vmax 0, var(--sun), transparent 45vmax), var(--sky);
+  pointer-events: none;
+}
+
+.sky img {
+  position: absolute;
+  max-width: 290px;
+  opacity: var(--clouds);
+}
+
+.sky svg {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 30vh;
+}
+
+.sky .far {
+  fill: var(--hill-far);
+}
+
+.sky .near {
+  fill: var(--hill-near);
+}
+
+/* Clear of the greeting and the headings. */
+@media (max-width: 640px) {
+  .sky img:nth-child(2) {
+    left: 84% !important;
+    top: 9% !important;
+  }
+}

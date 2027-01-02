@@ -359,7 +359,7 @@
 .idea {
   padding: 14px 16px;
   border-radius: 16px;
-  background: var(--card-c);
+  background: var(--note);
 }
 
 .idea p {
@@ -430,7 +430,7 @@
 .voices-off {
   padding: 10px 14px;
   border-radius: 14px;
-  background: var(--card-c);
+  background: var(--note);
 }
 
 .rec-btn {

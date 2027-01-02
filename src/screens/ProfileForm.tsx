@@ -186,7 +186,7 @@ export function ProfileForm({ child, onDone, onCancel }: Props) {
             {THEMES.map(({ id, label }) => (
               <label key={id} className={draft.theme === id ? 'theme-option active' : 'theme-option'}>
                 <input type="radio" name="theme" value={id} checked={draft.theme === id} onChange={() => setTheme(id)} />
-                <span className={`theme-preview ${id}`}>
+                <span className="theme-preview" data-theme={id}>
                   <ThemePicture theme={id} />
                 </span>
                 {label}
