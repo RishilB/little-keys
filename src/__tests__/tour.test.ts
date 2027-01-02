@@ -9,7 +9,7 @@ describe('the steps of the tour', () => {
     const steps = tourFor({ name: 'Mia', access: ALL_OPEN }, false);
     expect(steps).toHaveLength(13);
     expect([steps[0].show, steps[12].show]).toEqual([[], []]);
-    expect(steps.flatMap((s) => s.show).filter((s) => s.startsWith('.activity-card'))).toHaveLength(6);
+    expect(steps.flatMap((s) => s.show).filter((s) => s.startsWith('.activity-card'))).toHaveLength(7);
     expect(steps.flatMap((s) => s.page ?? [])).toEqual(['menu', 'games', 'playtime', 'voices', 'children', 'menu']);
   });
 

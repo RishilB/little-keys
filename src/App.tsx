@@ -27,6 +27,7 @@ import { Playground } from './screens/Playground';
 import { ProfileForm } from './screens/ProfileForm';
 import { AnimalBand } from './screens/AnimalBand';
 import { Bedtime } from './screens/Bedtime';
+import { RocketRide } from './screens/RocketRide';
 import { WhoIsPlaying } from './screens/WhoIsPlaying';
 import { WizardMagic } from './screens/WizardMagic';
 
@@ -40,6 +41,7 @@ type Screen =
   | { name: 'animals' }
   | { name: 'wizards' }
   | { name: 'band' }
+  | { name: 'rocket' }
   | { name: 'bedtime' };
 
 /** The first screen of a visit: the games, or everyone's pictures when there is a choice. */
@@ -51,6 +53,7 @@ const OPENS: Record<ActivityId, Screen> = {
   animals: { name: 'animals' },
   wizards: { name: 'wizards' },
   band: { name: 'band' },
+  rocket: { name: 'rocket' },
   bedtime: { name: 'bedtime' },
 };
 
@@ -287,6 +290,9 @@ export default function App() {
       break;
     case 'band':
       content = <AnimalBand inputEnabled={inputEnabled} onHome={goHome} onOpenSettings={openSettings} />;
+      break;
+    case 'rocket':
+      content = <RocketRide onHome={goHome} onOpenSettings={openSettings} />;
       break;
     case 'bedtime':
       content = (

@@ -100,6 +100,10 @@
   --rows: 3;
 }
 
+.activity-grid.count-7 {
+  --rows: 4;
+}
+
 .activity-card {
   position: relative;
   display: flex;
@@ -213,6 +217,22 @@
   }
 
   .activity-grid.count-5 .activity-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+
+  /* Every game at once: four, then three in the middle. */
+  .activity-grid.count-7 {
+    --across: 4;
+    --rows: 2;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .activity-grid.count-7 .activity-card,
+  .activity-grid.count-7 .activity-card:last-child:nth-child(odd) {
+    grid-column: span 2;
+  }
+
+  .activity-grid.count-7 .activity-card:nth-child(5) {
     grid-column: 2 / span 2;
   }
 }
@@ -346,6 +366,30 @@
 
 .bedtime .activity-art {
   background: radial-gradient(circle at 76% 24%, rgba(255, 232, 150, 0.5), transparent 42%), linear-gradient(#232c78, #6a68cf);
+}
+
+.rocket .activity-art {
+  background: radial-gradient(circle at 14% 110%, rgba(255, 150, 60, 0.5), transparent 46%), url('/space/sky.webp') center / 420px #0b1024;
+}
+
+.art-saturn {
+  top: 44%;
+  height: min(118cqh, 82cqw);
+  transform: translate(-38%, -50%);
+}
+
+.art-mars {
+  top: 76%;
+  left: 84%;
+  height: min(34cqh, 30cqw);
+  transform: translate(-50%, -50%);
+}
+
+.art-rocket {
+  top: 64%;
+  left: 24%;
+  height: min(92cqh, 74cqw);
+  transform: translate(-50%, -50%) rotate(38deg);
 }
 
 .art-find,

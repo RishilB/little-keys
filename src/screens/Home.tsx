@@ -20,6 +20,9 @@ interface Props {
 /** The toys are pictures of the ones in the opening. */
 const Toy = ({ of, as }: { of: string; as: string }) => <img className={as} src={`${import.meta.env.BASE_URL}planet/card-${of}.webp`} alt="" />;
 
+/** From the game itself. */
+const Space = ({ of, as }: { of: string; as: string }) => <img className={as} src={`${import.meta.env.BASE_URL}space/${of}.webp`} alt="" />;
+
 const ART: Record<ActivityId, JSX.Element> = {
   find: <Toy of="find" as="art-find" />,
   playground: <Toy of="keys" as="art-keys" />,
@@ -57,6 +60,13 @@ const ART: Record<ActivityId, JSX.Element> = {
       <text x={-54} y={-34} fontSize={38} fill="#ffe795">♪</text>
       <text x={42} y={-34} fontSize={38} fill="#a8f0dc">♫</text>
     </svg>
+  ),
+  rocket: (
+    <>
+      <Space of="saturn" as="art-saturn" />
+      <Space of="mars" as="art-mars" />
+      <Space of="rocket" as="art-rocket" />
+    </>
   ),
   bedtime: (
     <>

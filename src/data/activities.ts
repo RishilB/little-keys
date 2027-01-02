@@ -1,6 +1,6 @@
 /** Everything on the home screen, and who it suits. */
 
-export type ActivityId = 'find' | 'playground' | 'animals' | 'wizards' | 'band' | 'bedtime';
+export type ActivityId = 'find' | 'playground' | 'animals' | 'wizards' | 'band' | 'rocket' | 'bedtime';
 
 /** What a grown-up chose for one activity: open, open after the grown-ups check, or not there at all. */
 export type Access = 'show' | 'lock' | 'hide';
@@ -23,14 +23,17 @@ export interface Activity {
   desc: string;
   /** The youngest and oldest it suits. Aim for six at most at any age: little ones don't scroll. */
   ages: [AgeBand, AgeBand];
+  /** Came after children already had their games: theirs stay as they are, and a grown-up can add it. */
+  later?: boolean;
 }
 
 export const ACTIVITIES: Activity[] = [
   { id: 'find', name: 'Find the Key', desc: 'Match the one you see', ages: ['3', '5to6'] },
-  { id: 'playground', name: 'Keyboard Playground', desc: 'Press any key and see', ages: ['under2', '5to6'] },
+  { id: 'playground', name: 'Keyboard Playground', desc: 'Press any key and see', ages: ['under2', '3'] },
   { id: 'animals', name: 'Animals & Birds', desc: 'Tap one and hear it', ages: ['under2', '5to6'] },
   { id: 'wizards', name: 'Wizard Magic', desc: 'Pick a silly spell', ages: ['2', '5to6'] },
   { id: 'band', name: 'Animal Band', desc: 'Tap to start the music', ages: ['under2', '5to6'] },
+  { id: 'rocket', name: 'Rocket Ride', desc: 'Fly to the planets', ages: ['4', '5to6'], later: true },
   { id: 'bedtime', name: 'Bedtime', desc: 'Tuck everyone in', ages: ['under2', '5to6'] },
 ];
 
@@ -39,6 +42,8 @@ export type AccessMap = Record<ActivityId, Access>;
 const accessFrom = (pick: (a: Activity) => Access) => Object.fromEntries(ACTIVITIES.map((a) => [a.id, pick(a)])) as AccessMap;
 
 export const ALL_OPEN: AccessMap = accessFrom(() => 'show');
+/** What every child had before there were choices. */
+export const FIRST_GAMES: AccessMap = accessFrom((a) => (a.later ? 'hide' : 'show'));
 
 const rank = (age: AgeBand) => AGE_BANDS.findIndex((b) => b.value === age);
 

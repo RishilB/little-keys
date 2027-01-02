@@ -5,6 +5,7 @@ import { NUMBER_SCENES, type NumberScene } from './numbers';
 import { INGREDIENTS, MISHAPS, SPELLS, SURPRISES, TURN_SAYS, WIZARDS, wizardsOf, type Spell, type WizardInfo } from './wizards';
 import { ASKS, DREAMS } from './bedtime';
 import { SLEEPERS, type SleeperId } from './buddies';
+import { QUESTIONS, STOPS, type Fact, type Moon, type Question, type Stop } from './space';
 import { CREATURES, type CreatureInfo } from './creatures';
 
 /**
@@ -100,6 +101,9 @@ function spellResultLine({ id, names, result }: Spell, friend: string, foe: stri
 const praiseLine = (k: number): Line => ({ id: `praise-${k + 1}`, text: PRAISE[k] });
 const tryAgainLine = (k: number): Line => ({ id: `tryagain-${k + 1}`, text: TRY_AGAIN[k] });
 
+/** In the middle of a sentence. */
+const stopName = (id: Stop['id']) => STOPS.find((s) => s.id === id)!.name.replace(/^The /, 'the ');
+
 export const phrases = {
   greeting: (name: string): Line[] => [{ id: 'greeting', text: `Hi ${name}! Let's play!`, clip: "Hi there! Let's play!", own: 'hello' }],
   findIntro: (): Line[] => [{ id: 'find-intro', text: "Let's find the keys!" }],
@@ -139,6 +143,19 @@ export const phrases = {
   yourTurn: (): Line[] => [{ id: 'bed-your-turn', text: "Now it's your turn. Pull up your blanket." }],
   tuckIn: (id: SleeperId, name: string): Line[] => [{ id: `night-${id}`, text: `Good night, ${name}.` }],
   allAsleep: (name: string): Line[] => [{ id: 'all-asleep', text: `Good night, ${name}. Sleep tight.`, clip: 'Good night. Sleep tight.', own: 'night' }],
+  whereToFly: (): Line[] => [{ id: 'space-where', text: 'Where shall we fly?' }],
+  thisIs: ({ id }: Stop): Line => ({ id: `space-${id}`, text: `This is ${stopName(id)}!` }),
+  spacePlay: ({ id, play }: Stop): Line => ({ id: `space-${id}-play`, text: play }),
+  spaceFact: (stop: Stop, { id, says }: Fact): Line => ({ id: `space-${stop.id}-${id}`, text: says }),
+  moon: ({ id, says }: Moon): Line[] => [{ id: `space-moon-${id}`, text: says }],
+  spaceAsk: ({ id, says }: Question): Line[] => [{ id: `space-ask-${id}`, text: says }],
+  spaceRight: ({ id }: Stop, k: number): Line[] => [praiseLine(k), { id: `space-${id}-yes`, text: `That's ${stopName(id)}!` }],
+  spaceWrong: ({ id: tapped }: Stop, { id, hint }: Question): Line[] => [
+    { id: `space-${tapped}-no`, text: `That's ${stopName(tapped)}.` },
+    { id: `space-hint-${id}`, text: hint },
+  ],
+  underTheClouds: (): Line[] => [{ id: 'space-venus-ground', text: 'Look! Under the clouds it is hot and rocky.' }],
+  allPlanets: (): Line[] => [{ id: 'space-all', text: 'You have been to them all! What a space explorer!' }],
   lastGame: (): Line[] => [{ id: 'last-game', text: "One more game, then it's time to rest.", own: 'last' }],
   friendsSleepy: (): Line[] => [{ id: 'friends-sleepy', text: 'All your friends are sleepy now.' }],
   seeYouSoon: (name: string): Line[] => [{ id: 'see-you-soon', text: `See you soon, ${name}!`, clip: 'See you soon!' }],
@@ -180,6 +197,18 @@ export function allLines(): Line[] {
     ...ASKS.flatMap((a) => phrases.bedAsk(a)),
     ...phrases.yourTurn(),
     ...phrases.allAsleep(''),
+    ...phrases.whereToFly(),
+    ...STOPS.flatMap((s) => [
+      phrases.thisIs(s),
+      phrases.spacePlay(s),
+      ...s.facts.map((f) => phrases.spaceFact(s, f)),
+      ...s.moons.flatMap((m) => phrases.moon(m)),
+      ...phrases.spaceRight(s, 0).slice(1),
+      ...phrases.spaceWrong(s, QUESTIONS[0]).slice(0, 1),
+    ]),
+    ...QUESTIONS.flatMap((q) => [...phrases.spaceAsk(q), ...phrases.spaceWrong(STOPS[0], q).slice(1)]),
+    ...phrases.underTheClouds(),
+    ...phrases.allPlanets(),
     ...phrases.lastGame(),
     ...phrases.friendsSleepy(),
     ...phrases.seeYouSoon(''),

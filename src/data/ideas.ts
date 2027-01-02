@@ -52,6 +52,7 @@ const GAMES: Record<ActivityId, string> = {
   animals: 'Take turns to make an animal’s sound, and guess who it is.',
   wizards: 'Stir a pretend potion in a bowl. What goes in it?',
   band: 'Make a band with wooden spoons and pots.',
+  rocket: 'Look for the Moon together tonight. What shape is it?',
   bedtime: 'Tuck in a cuddly toy together tonight, and brush its teeth.',
 };
 

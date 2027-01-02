@@ -28,6 +28,8 @@ npm run build    # typecheck + production build in dist/
   words are our own.
 - **Animal Band** – tap an animal and it joins in on the beat: drums, trumpet, bass, piano, flute and
   shakers. Tap it again to stop. Nine traditional songs, and lights that ring in tune.
+- **Rocket Ride** – fly from the Sun to Neptune, spin each planet, set off its surprise and tap its moons. From four there
+  are facts read aloud and picture questions. Each stop earns a stamp in the child's space passport.
 - **Bedtime** – get three sleepy friends ready, one at a time: rub off the mud and pop the bubbles, brush their
   teeth, pick a cuddly toy, pull up the blanket and turn off the lamp. One of them always pops back up for a drink,
   a hug, a sock or a story. Every night brings different friends. The stars play notes, the moon yawns, and sleepers
@@ -84,6 +86,8 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/data/wizards.ts`, `src/components/wizard/*` | Wizards and spells, their artwork, the castle and motion |
 | `src/data/activities.ts` | The home-screen activities and the ages each one suits (this decides a new child's tiles) |
 | `src/data/themes.ts`, `src/components/ThemeScene.tsx`, `src/components/themes.css` | Each child's theme: names, pictures and colours |
+| `src/data/space.ts`, `src/components/space/`, `src/lib/passport.ts` | Planets, moons, facts and questions; the live planet (`planetView.ts`), map, cards and passport; stamps per child |
+| `public/space/`, `scripts/space-painter.js` | Our own paintings of the planets, moons, rocket and sky, and the code that draws them |
 | `src/data/bedtime.ts`, `src/components/buddies/Wash.tsx`, `Sky.tsx`, `BedtimeArt.tsx` | Who comes each night and what they ask for, bath and teeth, the window, and the drawings |
 | `src/data/friends.ts`, `src/components/Friend.tsx` | The floating characters each theme offers, and their drawings |
 | `src/lib/family.ts` | Children, who is playing, the PIN, and moving old profiles over |
@@ -103,7 +107,7 @@ Recordings don't include the child's name; the on-screen text still shows it.
 | `src/hooks/useCharInput.ts` | Window-level key listener; ignores held-key repeats |
 | `src/state/AppContext.tsx` | Family + settings, saved in `localStorage` |
 | `src/components/arrival/*` | The opening film, landing page and three questions. `toys.ts` models the little world in code, `world.ts` draws it, `film.ts` says what happens when |
-| `src/screens/*` | Profile form, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic, Animal Band, Bedtime |
+| `src/screens/*` | Profile form, Who's playing, Home, Find setup, Find the Key, Playground, Animals & Birds, Wizard Magic, Animal Band, Rocket Ride, Bedtime |
 
 To add a new content set later (e.g. animals), add an entry to `CONTENT_SETS` and phrases for it;
 the Find the Key flow reads everything from the set.

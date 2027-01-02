@@ -93,6 +93,35 @@ class Sfx {
   }
 
   /** `size` 1 is a cat or duck; bigger is deeper. */
+  /** A rocket going by. */
+  rocket() {
+    this.puff(260, 0.16, 0.35, 1.5, { q: 0.7, glideTo: 1500 });
+    this.note(70, 0, 1.3, { type: 'triangle', gain: 0.07, glideTo: 190 });
+  }
+
+  /** A warm hum that swells, for the Sun. */
+  glow() {
+    [196, 246.9, 293.7, 392].forEach((f, i) => this.note(f, i * 0.06, 1.5, { gain: 0.04 }));
+  }
+
+  /** Little wheels over stones. */
+  drive() {
+    for (let i = 0; i < 9; i++) this.note(120 + (i % 3) * 18, i * 0.19, 0.16, { type: 'triangle', gain: 0.05, glideTo: 90 });
+    this.puff(900, 0.03, 0.2, 1.8, { q: 2 });
+  }
+
+  /** Wind round a planet: `deep` for a storm. */
+  gust(deep = false) {
+    this.puff(deep ? 220 : 520, 0.2, 0.5, 1.9, { q: 2.5, glideTo: deep ? 420 : 1100 });
+    this.puff(deep ? 380 : 900, 0.1, 0.4, 1.4, { q: 4, glideTo: deep ? 180 : 480, delay: 0.5 });
+  }
+
+  /** Slides up and down again as something tips over. */
+  tip() {
+    this.note(330, 0, 0.5, { glideTo: 760, gain: 0.06 });
+    this.note(760, 0.42, 0.6, { glideTo: 392, gain: 0.05 });
+  }
+
   yawn(size = 1) {
     this.note(300 / size, 0, 0.5, { type: 'triangle', gain: 0.05, glideTo: 520 / size });
     this.note(520 / size, 0.38, 1, { type: 'triangle', gain: 0.06, glideTo: 190 / size });

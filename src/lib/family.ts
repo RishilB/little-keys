@@ -1,4 +1,4 @@
-import { ACTIVITIES, AGE_BANDS, ALL_OPEN, suggestedFor, type AccessMap, type AgeBand } from '../data/activities';
+import { ACTIVITIES, AGE_BANDS, FIRST_GAMES, suggestedFor, type AccessMap, type AgeBand } from '../data/activities';
 import { AVATARS, type AvatarId } from '../data/avatars';
 import { friendsFor, type FriendId } from '../data/friends';
 import { THEMES, type ThemeId } from '../data/themes';
@@ -49,6 +49,9 @@ export function bandForYears(years: unknown): AgeBand {
   return years >= 3 ? '3' : '2';
 }
 
+/** Games that wait for a grown-up to add them for a child who was here before. */
+const later = Object.fromEntries(ACTIVITIES.filter((a) => a.later).map((a) => [a.id, 'hide'])) as Partial<AccessMap>;
+
 /** Makes a safe child out of anything that was stored, or null when there is no name to go by. */
 function readChild(value: unknown, fallbackId: string): ChildProfile | null {
   if (!value || typeof value !== 'object') return null;
@@ -59,8 +62,9 @@ function readChild(value: unknown, fallbackId: string): ChildProfile | null {
   const age = AGE_BANDS.some((b) => b.value === stored) ? (stored as AgeBand) : bandForYears(v.ageYears);
   const theme = THEMES.some((t) => t.id === v.theme) ? (v.theme as ThemeId) : 'sunshine';
   const access = (v.access ?? {}) as Partial<AccessMap>;
-  // A game added since this was saved appears if it suits the child. Profiles from before there were choices had everything.
-  const unset = v.access ? suggestedFor(age) : ALL_OPEN;
+  // A game added since this was saved appears if it suits the child, unless it would be one too many. Profiles from
+  // before there were choices had everything.
+  const unset = v.access ? { ...suggestedFor(age), ...later } : FIRST_GAMES;
   return {
     id: typeof v.id === 'string' && v.id ? v.id : fallbackId,
     name: v.name.trim(),

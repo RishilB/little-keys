@@ -31,9 +31,10 @@ const GAMES: { title: string; says: [ActivityId, (name: string) => string][] }[]
     ],
   },
   {
-    title: 'Magic and bedtime',
+    title: 'Magic, space and bedtime',
     says: [
       ['wizards', () => 'Wizard Magic is full of silly spells.'],
+      ['rocket', () => 'Rocket Ride flies to the planets.'],
       ['bedtime', () => 'Bedtime is a calm end to the day.'],
     ],
   },
@@ -46,7 +47,7 @@ export function tourFor({ name, access }: Pick<ChildProfile, 'name' | 'access'>,
     return [
       {
         id: `games-${i + 1}`,
-        title: here.length > 1 ? title : ACTIVITIES.find((a) => a.id === here[0][0])!.name,
+        title: here.length > 1 ? (here.some(([id]) => id === 'rocket') ? title : title.replace(', space', '')) : ACTIVITIES.find((a) => a.id === here[0][0])!.name,
         text: here.map(([, say]) => say(name)).join(' '),
         show: here.map(([id]) => `.activity-card.${id}`),
       },

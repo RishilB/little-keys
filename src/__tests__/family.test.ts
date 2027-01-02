@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CHARACTERS, THEME_FRIENDS, friendsFor } from '../data/friends';
 import { THEMES } from '../data/themes';
-import { ACTIVITIES, AGE_BANDS, ALL_OPEN, accessAtNewAge, accessChanges, suggestedFor } from '../data/activities';
+import { ACTIVITIES, AGE_BANDS, ALL_OPEN, FIRST_GAMES, accessAtNewAge, accessChanges, suggestedFor } from '../data/activities';
 import { MAX_CHILDREN, NO_FAMILY, bandForYears, isPin, makeSum, readFamily, withChild, withoutChild, type ChildProfile } from '../lib/family';
 
 const child = (id: string, more: Partial<ChildProfile> = {}): ChildProfile => ({
@@ -12,7 +12,7 @@ describe('family', () => {
   it('carries over the single profile from earlier versions, without gender or exact age', () => {
     const old = { name: ' Aarav ', ageYears: 3, ageMonths: 4, gender: 'boy', avatar: 'bear', theme: 'ocean', friends: ['bear'] };
     const { children, activeId } = readFamily(null, old);
-    expect(children).toEqual([{ id: 'child-1', name: 'Aarav', age: '3', avatar: 'bear', theme: 'ocean', friends: ['fish'], access: ALL_OPEN, minutes: 0 }]);
+    expect(children).toEqual([{ id: 'child-1', name: 'Aarav', age: '3', avatar: 'bear', theme: 'ocean', friends: ['fish'], access: FIRST_GAMES, minutes: 0 }]);
     expect(activeId).toBe('child-1');
   });
   it('prefers the stored family to an old profile', () => {
@@ -110,6 +110,7 @@ describe('games by age', () => {
     const at3 = accessAtNewAge(at2, '2', '3');
     expect(at3).toEqual({ ...at2, find: 'show' });
     expect(accessChanges(at2, at3)).toEqual({ show: ['Find the Key'], hide: [] });
-    expect(accessAtNewAge(at3, '3', '4')).toEqual(at3);
+    // The planets take the keyboard's place, and nothing else moves.
+    expect(accessAtNewAge(at3, '3', '4')).toEqual({ ...at3, playground: 'hide', rocket: 'show' });
   });
 });
